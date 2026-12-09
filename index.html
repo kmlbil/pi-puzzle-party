@@ -856,15 +856,27 @@
     function showTip(html){ steps.innerHTML=html; tip.classList.add("show"); }
     el("installTipClose").onclick=()=> tip.classList.remove("show");
     tip.onclick=e=>{ if(e.target===tip) tip.classList.remove("show"); };
+    // Kurulu açılmadıysa düğme her zaman görünür
+    btn.style.display="block";
     if(isIOS){
-      btn.style.display="block";
       btn.onclick=()=> showTip('<li>Alttaki <span class="share">Paylaş ⬆︎</span> düğmesine dokun</li>'
         +'<li><b>Ana Ekrana Ekle</b>\'yi seç</li><li>Sağ üstte <b>Ekle</b>\'ye dokun</li>');
       return;
     }
-    window.addEventListener("beforeinstallprompt", e=>{
-      e.preventDefault(); deferred=e; btn.style.display="block";
-    });
+    window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); deferred=e; });
+    const isAndroid=/android/i.test(ua), isFirefox=/firefox|fxios/i.test(ua),
+          isSamsung=/samsungbrowser/i.test(ua), isEdge=/edg\//i.test(ua);
+    function fallbackSteps(){
+      if(isFirefox && !isAndroid) return '<li>Firefox masaüstünde uygulama kurulumunu desteklemiyor.</li>'
+        +'<li>Bu sayfayı <b>Chrome</b> ya da <b>Edge</b> ile aç, veya telefonundan kur.</li>';
+      if(isSamsung) return '<li>Alttaki menüyü (<b>≡</b>) aç</li><li><b>Sayfa ekle → Ana ekran</b>\'ı seç</li>';
+      if(isAndroid) return '<li>Sağ üstteki menüyü (<b>⋮</b>) aç</li>'
+        +'<li><b>Uygulamayı yükle</b> ya da <b>Ana ekrana ekle</b>\'yi seç</li>';
+      if(isEdge) return '<li>Sağ üstteki menüyü (<b>…</b>) aç</li><li><b>Uygulamalar → Bu siteyi uygulama olarak yükle</b>\'yi seç</li>';
+      return '<li>Adres çubuğunun sağındaki <b>yükle simgesine</b> (⊕ ya da 🖥️) tıkla</li>'
+        +'<li>Simge yoksa tarayıcı menüsünü (<b>⋮</b> / <b>≡</b>) aç</li>'
+        +'<li><b>Uygulamayı yükle</b> / <b>Sayfayı uygulama olarak yükle</b> seçeneğini seç</li>';
+    }
     btn.onclick=async ()=>{
       if(deferred){
         deferred.prompt();
@@ -872,7 +884,7 @@
         deferred=null;
         if(choice && choice.outcome==="accepted") btn.style.display="none";
       } else {
-        showTip('<li>Tarayıcı menüsünü aç (<b>⋮</b>)</li><li><b>Uygulamayı yükle</b> ya da <b>Ana ekrana ekle</b>\'yi seç</li>');
+        showTip(fallbackSteps());
       }
     };
     window.addEventListener("appinstalled", ()=>{ btn.style.display="none"; });
