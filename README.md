@@ -6,7 +6,7 @@
 
 ### [▶️ Hemen Oyna](https://kmlbil.github.io/pi-puzzle-party/)
 
-Kurulum yok, indirme yok — tarayıcıda açılır, telefona ana ekran uygulaması olarak eklenir.
+Kurulum yok, indirme yok: tarayıcıda açılır, telefona uygulama olarak kurulur, internetsiz de oynanır.
 
 <img src="docs/karakterler.png" alt="Pi Puzzle Party karakterleri" width="720">
 
@@ -16,42 +16,71 @@ Kurulum yok, indirme yok — tarayıcıda açılır, telefona ana ekran uygulama
 
 ## 🎮 Nasıl Oynanır
 
-Yan yana iki π karakterinin yerini değiştirerek **aynı renkten 3 veya daha fazlasını** yan yana ya da alt alta diz. Eşleşen taşlar patlar, yukarıdakiler düşer, zincirleme eşleşmeler (combo) çarpanla ekstra puan getirir.
+Yan yana iki π karakterinin yerini değiştir (sürükle ya da sırayla dokun), aynı renkten **3 veya daha fazlasını** diz. Patlayan taşların yerine yenileri düşer; zincirleme eşleşmeler çarpanla puan getirir.
 
-**4 veya daha fazla eşleştirirsen** o karakterin **altın parıltılı özel taşı** doğar. Üstüne dokun ya da yanındakiyle takas et, karakterin kendine özgü gücü devreye girsin.
+| Eşleşme | Sonuç |
+|---|---|
+| **3'lü** | Taşlar patlar |
+| **4'lü** | O karakterin **altın parıltılı özel taşı** doğar. Dokun ya da takas et, gücü patlasın |
+| **5'li** | **🌈 Gökkuşağı π** doğar. Bir taşla takas et, o rengin tamamı silinir |
+| **İki özel taşı takas et** | ⚡ **Kombo**: iki güç birden, ikisi de **+2 kademe** güçlü |
+| **Gökkuşağı + özel taş** | O rengin tüm taşları özel taşa dönüşüp patlar |
+| **Gökkuşağı + gökkuşağı** | Tüm tahta temizlenir |
 
-Her seviyede hedef puana sınırlı hamleyle ulaşmaya çalışırsın. Hedefi ne kadar aşarsan o kadar çok yıldız (⭐ 1–3) kazanırsın.
+Patlamaya yakalanan özel taşlar da **zincirleme** kendi güçlerini tetikler. Takılırsan **💡 ipucu** düğmesi var; 6 saniye hareketsiz kalırsan oyun da kendiliğinden ipucu verir.
 
 <div align="center">
 <table>
 <tr>
-<td align="center"><img src="docs/harita.png" width="230"><br><sub><b>π Dünyası haritası</b></sub></td>
-<td align="center"><img src="docs/oyun.png" width="230"><br><sub><b>İlk duraklar (6 karakter)</b></sub></td>
-<td align="center"><img src="docs/oyun-ileri.png" width="230"><br><sub><b>Son durak (10 karakter)</b></sub></td>
+<td align="center"><img src="docs/harita.png" width="210"><br><sub><b>π Dünyası haritası</b></sub></td>
+<td align="center"><img src="docs/oyun.png" width="210"><br><sub><b>Kilitler ve kayalar</b></sub></td>
+<td align="center"><img src="docs/oyun-ileri.png" width="210"><br><sub><b>Yokluk Kapısı</b></sub></td>
+<td align="center"><img src="docs/guclar.png" width="210"><br><sub><b>Güç yükseltme</b></sub></td>
 </tr>
 </table>
 </div>
 
-## ✨ Karakterler ve Özel Güçleri
+## 🎯 Seviye Türleri ve Engeller
 
-| | Karakter | Özel güç | Etki |
+| Tür | Görev |
+|---|---|
+| 🎯 **Puan** | Hamlen bitmeden hedef puana ulaş |
+| 🧺 **Topla** | Belirli bir karakterden istenen sayıda topla |
+| 🧊 **Buz kır** | Buzlu karelerde taş patlat; çift katlı buz iki vuruş ister |
+
+| Engel | Davranış | İlk görüldüğü yer |
+|---|---|---|
+| 🔒 **Kilitli taş** | Takas edilemez; eşleşmeye katılınca ya da güçle vurulunca kafesi kırılır | Durak 3 |
+| 🪨 **Kaya** | Eşleşmez; yanında eşleşme yapınca ya da güçle vurunca kırılır (çatlak kaya 2 vuruş) | Durak 5 |
+| 👑 **BOSS: kaya yağmuru** | Her 4 hamlede bir taş kayaya dönüşür | Her durağın 7. seviyesi |
+| 🚪 **Yokluk** | Son durakta her 3 hamlede (son seviyede her 2 hamlede) bir taş yokluğa düşer | Durak 16 |
+
+Her yeni mekanik ilk karşılaşıldığında kısa bir tanıtım kartıyla anlatılır.
+
+## ✨ Karakterler ve Güçleri
+
+Her güç **3 kademeye** yükseltilebilir. Kombolarda güçler +2 kademe çalışır; 4. kademe sadece kombolarda ortaya çıkar.
+
+| | Karakter | Güç | Kademe 1 → 2 → 3 |
 |---|---|---|---|
-| 🔴 | **Sinirli** | Çapraz Patlama | 3×3 alanı patlatır |
-| 🔵 | **Mutlu** | Renk Şenliği | Rastgele bir rengin tüm taşlarını süpürür |
-| 🟢 | **Uykulu** | Dinlenme | Tüm sütunu temizler, **+1 hamle** |
-| 🟡 | **Şaşkın** | Kaos | Tahtadan dağınık 9 taşı patlatır |
-| 🟣 | **Havalı** | Işın | Satır + sütun boyunca ışın patlaması |
-| 🩷 | **Aşık** | Aşk Dalgası | Artı (+) şeklinde geniş temizlik |
-| 🟠 | **Kararlı** | Çapraz Işın | İki köşegen boyunca (X) temizlik |
-| 🩵 | **Dâhi** | Akıllı Süpürme | Tahtadaki en kalabalık rengi temizler |
-| ⚪ | **Hayalet** | Yok Oluş | Elmas şeklinde alanı yok eder, **+2 hamle** |
-| 🟤 | **Bilge** | Büyük Bilgelik | Satır + sütun + 4×4 — en güçlü final gücü |
+| 🔴 | **Sinirli** | Çapraz Patlama | 3×3 → 4×4 → 5×5 |
+| 🔵 | **Mutlu** | Renk Şenliği | 1 renk → 1 renk + 3×3 → 2 renk |
+| 🟢 | **Uykulu** | Dinlenme | sütun +1 hamle → +2 hamle → sütun + satır +2 hamle |
+| 🟡 | **Şaşkın** | Kaos | dağınık 9 → 13 → 18 taş |
+| 🟣 | **Havalı** | Işın | satır + sütun → + 3×3 → 3 satır + 3 sütun |
+| 🩷 | **Aşık** | Aşk Dalgası | artı r2 → r3 → r3 + 3×3 |
+| 🟠 | **Kararlı** | Çapraz Işın | X → X + 3×3 → kalın X + 3×3 |
+| 🩵 | **Dâhi** | Akıllı Süpürme | en kalabalık renk → + 3×3 → ilk 2 renk |
+| ⚪ | **Hayalet** | Yok Oluş | elmas r2 +2 hamle → r3 +2 → r3 +3 hamle |
+| 🟤 | **Bilge** | Büyük Bilgelik | satır + sütun + 4×4 → + 5×5 → 3 satır + 3 sütun + 5×5 |
+
+**Güç puanı:** kazandığın her yeni yıldız 1 🔷 güç puanıdır. Kademe 2 için 5 puan, kademe 3 için 10 puan harcanır.
+
+Yeni karakterler yolculuk boyunca katılır: **Kararlı** 4., **Dâhi** 8., **Hayalet** 12., **Bilge** 16. durakta. Tahtada aynı anda en fazla 7 karakter olur. Tanıtıldığı durakta yeni karakter her seviyede tahtadadır.
 
 ## 🗺️ π Dünyası
 
-Oyun **16 durak × 7 seviye = 112 seviyeden** oluşur. Her durağın 7. seviyesi bir **BOSS** seviyesidir (daha yüksek hedef, +2 hamle). Seviyeyi geçtikçe bir sonraki açılır, harita aşağıdan yukarı tırmanır.
-
-Yeni karakterler yolculuk boyunca sahaya katılır: **Kararlı** 4. durakta, **Dâhi** 8. durakta, **Hayalet** 12. durakta, **Bilge** ise son durak olan 16. durakta gelir.
+**16 durak × 7 seviye = 112 seviye.** Her durağın 7. seviyesi BOSS'tur.
 
 | # | Durak | # | Durak |
 |---|---|---|---|
@@ -62,7 +91,31 @@ Yeni karakterler yolculuk boyunca sahaya katılır: **Kararlı** 4. durakta, **D
 | 5 | Teorem Zirvesi ⛰️ | 13 | Fraktal Ormanı ❄️ |
 | 6 | Geometri Adaları 🏝️ | 14 | Kuantum Boşluğu 🌌 |
 | 7 | Asal Bataklığı 🐸 | 15 | Kaos Fırtınası 🌀 |
-| 8 | Logaritma Vadisi 📉 | 16 | Efsane Kalesi 🏰 |
+| 8 | Logaritma Vadisi 📉 | 16 | Yokluk Kapısı 🚪 |
+
+## 📅 Günün Bulmacası ve Paylaşım
+
+- **Günün Bulmacası:** her gün herkes **aynı tahtayla** oynar; düşen taşlar bile aynıdır. 25 hamlede en yüksek puanı yap.
+- **📤 Paylaş:** seviye ya da günlük sonucunu skor kartı görseli olarak WhatsApp, Telegram vb. uygulamalara gönder.
+
+## ⚖️ Zorluk Nasıl Ayarlandı?
+
+Zorluk tahmine değil, **simülasyona** dayanır. Oyun ve simülasyon aynı motoru (`src/engine.js`) kullanır.
+
+1. Her seviye için istenen **geçme oranı** belirlendi: ilk seviyeler ~%99, kademeli düşüş, her BOSS bir basamak daha zor, Yokluk Kapısı %22'den %8'e, **son seviye %3**.
+2. Hedefi bilen bir bot (her hamlede tüm olası hamleleri değerlendiren "iyi oyuncu") her seviyeyi **1.500 kez** oynadı.
+3. **Puan seviyelerinde** hedef puan, skor dağılımının ilgili kantilinden hesaplandı. **Topla/buz seviyelerinde** ise hamle sayısı, "hedefe ulaşmak için gereken hamle" dağılımından bulundu. Yıldız eşikleri de aynı yöntemle belirlendi.
+4. Sonuç, farklı rastgele tohumlarla **bağımsız olarak doğrulandı**: istenen ile ölçülen geçme oranı arasındaki sapma ortalama **2,0 puan**.
+
+| Durak | İstenen | İyi oyuncu | Gücünü yükseltmeyen iyi oyuncu | Zayıf oyuncu |
+|---|---|---|---|---|
+| 1 π Vadisi | %90 | %91 | %90 | %52 |
+| 5 Teorem Zirvesi | %80 | %81 | %71 | %26 |
+| 10 Matris Labirenti | %63 | %63 | %51 | %19 |
+| 15 Kaos Fırtınası | %40 | %41 | %9 | %1 |
+| 16 Yokluk Kapısı | %13 | %14 | %1 | %0 |
+
+Kalibrasyonda oyuncunun güçlerini durak 5'ten sonra 2. kademeye, durak 11'den sonra 3. kademeye çıkardığı varsayıldı. Güç yükseltmeyen oyuncu için son duraklar çok daha zordur.
 
 ## 📱 Telefona Kurulum
 
@@ -72,19 +125,37 @@ Yeni karakterler yolculuk boyunca sahaya katılır: **Kararlı** 4. durakta, **D
    - **iPhone (Safari):** düğme adımları gösterir → Paylaş → **Ana Ekrana Ekle**
 3. Ana ekrandaki ikona dokun, oyun tam ekran açılır. Bir kez açtıktan sonra **internetsiz de** oynanır.
 
-İlerlemen (açılan seviyeler, yıldızlar) cihazında saklanır.
+**⚙️ Ayarlar:** ses efektleri, müzik, titreşim ve ilerlemeyi sıfırlama. İlerlemen cihazında saklanır.
 
-## 🛠️ Teknik
+## 🛠️ Geliştirme
 
-- Tek dosya: `index.html` (HTML5 + CSS + saf JavaScript, kütüphane yok)
-- Karakter görselleri dosyanın içine gömülü
-- Sesler WebAudio ile anlık üretilir, ses dosyası yok
-- İlerleme kaydı `localStorage` ile
-- PWA: `manifest.webmanifest` + `sw.js` ile telefona kurulur, çevrimdışı çalışır
+```
+src/engine.js     Oyun motoru (alan katmanı: eşleşme, güçler, kombolar, engeller, hedefler; DOM'suz)
+src/levelgen.js   Seviye tanımları (hedef türü, engeller, BOSS kuralı, buz deseni, tahta karakterleri)
+src/app.html      Arayüz (motorun kare kare olaylarını canlandırır)
+src/sprites.json  Karakter görselleri
+tools/sim.js         Simülasyon botları
+tools/calibrate.js   Zorluk kalibrasyonu  -> tools/levels.json
+tools/validate.js    Bağımsız doğrulama   -> tools/validation.json
+tools/test-engine.js Motor birim testleri
+tools/ui_test.py     Uçtan uca tarayıcı testi (Playwright)
+tools/build.js       src/* -> index.html (tek dosya)
+```
+
+```bash
+node tools/test-engine.js                                   # motor testleri
+node tools/calibrate.js 0 2 & node tools/calibrate.js 1 2   # kalibrasyon (2 çekirdek)
+node tools/calibrate.js merge 2
+node tools/validate.js 400                                  # doğrulama
+node tools/build.js                                         # index.html üret
+python3 -m http.server 8765 & python3 tools/ui_test.py      # tarayıcı testi
+```
+
+Kütüphane yok: HTML5 + CSS + saf JavaScript. Sesler ve müzik WebAudio ile anlık üretilir; ses dosyası yok.
 
 ## 📄 Lisans
 
-- **Kaynak kod** (HTML/CSS/JavaScript, `sw.js`, manifest): [MIT](LICENSE)
-- **Karakterler ve görseller** (10 π karakterinin tasarımları, adları, ikonlar, ekran görüntüleri): © 2026 Kemal (kmlbil), **tüm hakları saklıdır**
+- **Kaynak kod** (HTML/CSS/JavaScript, `src/engine.js`, `src/levelgen.js`, `tools/`, `sw.js`, manifest): [MIT](LICENSE)
+- **Karakterler ve görseller** (10 π karakterinin tasarımları, adları, `src/sprites.json`, ikonlar, ekran görüntüleri): © 2026 Kemal (kmlbil), **tüm hakları saklıdır**
 
 Ayrıntılar için [LICENSE](LICENSE) dosyasına bakın.

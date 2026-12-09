@@ -7,8 +7,10 @@ Bu depo iki ayrı lisans altındadır / This repository is dual-licensed:
 1) KAYNAK KOD — MIT Lisansı / SOURCE CODE — MIT License
 ────────────────────────────────────────────────────────────────────
 
-Kapsam: oyunun HTML, CSS ve JavaScript kodu; sw.js; manifest.webmanifest.
-Scope: the game's HTML, CSS and JavaScript code; sw.js; manifest.webmanifest.
+Kapsam: oyunun HTML, CSS ve JavaScript kodu (src/engine.js, src/levelgen.js, src/app.html,
+index.html içindeki kod), tools/ klasörü, sw.js, manifest.webmanifest.
+Scope: the game's HTML, CSS and JavaScript code (src/engine.js, src/levelgen.js,
+src/app.html, the code inside index.html), the tools/ folder, sw.js, manifest.webmanifest.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -34,13 +36,13 @@ SOFTWARE.
 ────────────────────────────────────────────────────────────────────
 
 Kapsam: 10 π karakterinin tasarımları, adları ve görselleri (index.html içine
-gömülü karakter görselleri dahil); icons/, docs/ klasörleri ve og-image.png.
+gömülü karakter görselleri ve src/sprites.json dahil); icons/, docs/ klasörleri ve og-image.png.
 
 Bu varlıklar MIT lisansına dahil değildir. Sahibinin yazılı izni olmadan
 kopyalanamaz, değiştirilemez, dağıtılamaz veya ticari amaçla kullanılamaz.
 
 Scope: the designs, names and images of the 10 π characters (including the
-character images embedded inside index.html); the icons/ and docs/ folders and
-og-image.png. These assets are NOT covered by the MIT License and may not be
+character images embedded inside index.html and src/sprites.json); the icons/ and
+docs/ folders and og-image.png. These assets are NOT covered by the MIT License and may not be
 copied, modified, distributed or used commercially without the owner's prior
 written permission.
