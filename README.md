@@ -67,11 +67,12 @@ Yeni karakterler yolculuk boyunca sahaya katılır: **Kararlı** 4. durakta, **D
 ## 📱 Telefona Kurulum
 
 1. Telefonda **https://kmlbil.github.io/pi-puzzle-party/** adresini aç.
-2. **iPhone (Safari):** Paylaş → **Ana Ekrana Ekle**
-   **Android (Chrome):** ⋮ menüsü → **Ana ekrana ekle / Uygulamayı yükle**
-3. Ana ekrandaki ikona dokun, oyun tam ekran açılır.
+2. Haritanın üstündeki **📲 Uygulamayı Yükle** düğmesine dokun.
+   - **Android (Chrome):** kurulum penceresi açılır → **Yükle**
+   - **iPhone (Safari):** düğme adımları gösterir → Paylaş → **Ana Ekrana Ekle**
+3. Ana ekrandaki ikona dokun, oyun tam ekran açılır. Bir kez açtıktan sonra **internetsiz de** oynanır.
 
-İlerlemen (açılan seviyeler, yıldızlar) cihazındaki tarayıcıda saklanır.
+İlerlemen (açılan seviyeler, yıldızlar) cihazında saklanır.
 
 ## 🛠️ Teknik
 
@@ -79,3 +80,4 @@ Yeni karakterler yolculuk boyunca sahaya katılır: **Kararlı** 4. durakta, **D
 - Karakter görselleri dosyanın içine gömülü
 - Sesler WebAudio ile anlık üretilir, ses dosyası yok
 - İlerleme kaydı `localStorage` ile
+- PWA: `manifest.webmanifest` + `sw.js` ile telefona kurulur, çevrimdışı çalışır
