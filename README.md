@@ -81,3 +81,10 @@ Yeni karakterler yolculuk boyunca sahaya katılır: **Kararlı** 4. durakta, **D
 - Sesler WebAudio ile anlık üretilir, ses dosyası yok
 - İlerleme kaydı `localStorage` ile
 - PWA: `manifest.webmanifest` + `sw.js` ile telefona kurulur, çevrimdışı çalışır
+
+## 📄 Lisans
+
+- **Kaynak kod** (HTML/CSS/JavaScript, `sw.js`, manifest): [MIT](LICENSE)
+- **Karakterler ve görseller** (10 π karakterinin tasarımları, adları, ikonlar, ekran görüntüleri): © 2026 Kemal (kmlbil), **tüm hakları saklıdır**
+
+Ayrıntılar için [LICENSE](LICENSE) dosyasına bakın.
