@@ -154,8 +154,22 @@
   .map-head{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--panel);border:1px solid var(--panel-brd);
     border-radius:14px;padding:9px;margin-bottom:8px;font-size:15px;}
   .map-head b.acc{color:var(--accent);}
-  .map-tools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px;}
-  .map-tools .btn{padding:10px 4px;font-size:12.5px;}
+  .map-tools{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-bottom:8px;}
+  .map-tools .btn{padding:10px 2px;font-size:12px;white-space:nowrap;}
+  /* sıralama */
+  .tabs{display:flex;gap:6px;margin-bottom:10px;}
+  .tabs button{flex:1;padding:8px 4px;border-radius:10px;border:1px solid var(--panel-brd);background:var(--panel);color:var(--txt);font-weight:700;font-size:12.5px;font-family:inherit;cursor:pointer;}
+  .tabs button.on{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#1a1030;border-color:transparent;}
+  .lb{width:100%;border-collapse:collapse;font-size:13.5px;}
+  .lb td{padding:7px 4px;border-bottom:1px solid var(--panel-brd);}
+  .lb td.r{width:34px;text-align:center;font-weight:800;color:var(--accent);}
+  .lb td.n{font-weight:700;word-break:break-word;}
+  .lb td.v{text-align:right;white-space:nowrap;color:var(--txt-dim);}
+  .lb tr.me td{background:rgba(254,202,87,.14);}
+  .lbnote{font-size:12px;color:var(--txt-dim);margin-top:8px;text-align:center;}
+  .nick{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--panel-brd);background:rgba(0,0,0,.25);color:var(--txt);font-size:16px;font-family:inherit;margin:8px 0 4px;}
+  .err{color:var(--bad);font-size:12.5px;min-height:16px;}
+  .fine{font-size:11.5px;color:var(--txt-dim);line-height:1.45;margin-top:6px;}
   #installBtn{display:none;width:100%;margin-bottom:8px;padding:11px;font-size:14px;}
   #mapPath{position:relative;display:flex;flex-direction:column-reverse;align-items:center;gap:22px;
     padding:20px 0 30px;max-height:64vh;overflow-y:auto;}
@@ -227,6 +241,7 @@
     <div class="map-head">⭐ <b class="acc" id="totalStars">0</b> yıldız <span style="opacity:.5">·</span> 🔷 <b class="acc" id="piPoints">0</b> güç puanı</div>
     <div class="map-tools">
       <button class="btn ghost" id="btnDaily">📅 Günlük</button>
+      <button class="btn ghost" id="btnBoard" style="display:none">🏆 Sıralama</button>
       <button class="btn ghost" id="btnUpg">⬆️ Güçler</button>
       <button class="btn ghost" id="btnSettings">⚙️ Ayarlar</button>
     </div>
@@ -274,6 +289,7 @@
 const E = window.PiEngine, LG = window.PiLevels;
 const SPRITES = __SPRITES_JSON__;
 const LEVEL_DATA = __LEVEL_DATA__;
+const API_URL = __API_URL__;            // boşsa çevrimiçi özellikler kapalı
 const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -305,7 +321,7 @@ const store = {
 };
 let progress = Object.assign({ unlocked:1, stars:{}, spent:0, upg:{}, seen:{}, daily:{} }, store.get(PKEY, {}));
 ["stars","upg","seen","daily"].forEach(k => { if(!progress[k] || typeof progress[k] !== "object") progress[k] = {}; });
-let settings = Object.assign({ sfx:true, music:true, vibe:true }, store.get(SKEY, {}));
+let settings = Object.assign({ sfx:true, music:true, vibe:true, online:null, hidden:false }, store.get(SKEY, {}));
 const saveProgress = () => store.set(PKEY, progress);
 const saveSettings = () => store.set(SKEY, settings);
 const totalStars = () => Object.values(progress.stars).reduce((a,b) => a + b, 0);
@@ -386,10 +402,11 @@ window.addEventListener("pointerdown", firstGesture);
 // Pencere / kart / bildirim
 // ======================================================================
 const modalEl = $("modal"), mcard = $("mcard");
-let modalQueue = [], modalOpen = false;
+let modalQueue = [], modalOpen = false, currentCard = null;
 function showCard(card){ return new Promise(res => { modalQueue.push({ card, res }); if(!modalOpen) nextCard(); }); }
 function nextCard(){
   const item = modalQueue.shift();
+  currentCard = item || null;
   if(!item){ modalOpen = false; modalEl.classList.remove("show"); return; }
   modalOpen = true;
   const c = item.card;
@@ -403,6 +420,8 @@ function nextCard(){
   if(c.onOpen) c.onOpen(mcard);
   modalEl.classList.add("show");
 }
+function closeCard(value){ if(currentCard){ const it = currentCard; currentCard = null; it.res(value); nextCard(); } }
+const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
 modalEl.addEventListener("click", e => { if(e.target === modalEl && modalOpen && !mcard.querySelector("[data-sticky]")) { /* dışa dokununca kapanmaz: kartlar bilinçli kapatılsın */ } });
 let toastTimer = null;
 function toast(msg, ms){ const t = $("toast"); t.innerHTML = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), ms || 2200); }
@@ -586,7 +605,8 @@ const todayKey = () => { const d = new Date(); return d.getFullYear() + "-" + St
 
 async function startLevel(l){
   const spec = levelSpec(l);
-  G = { mode:"level", level:l, spec, s: E.createState(spec, { rand: Math.random, upgrades: upgArray() }), shownScore:0 };
+  const seed = newSeed(), upg = upgArray();
+  G = { mode:"level", level:l, spec, seed, upg, moves:[], s: E.createState(spec, { rand: E.mulberry32(seed), upgrades: upg }), shownScore:0 };
   showGame();
   $("lvlLabel").textContent = spec.boss ? "BOSS" : "Seviye"; $("lvlV").textContent = l;
   const rule = spec.rule;
@@ -599,7 +619,7 @@ async function startLevel(l){
 }
 async function startDaily(){
   const key = todayKey(), spec = LG.dailySpec(key);
-  G = { mode:"daily", level:0, spec, s: E.createState(spec, { rand: E.mulberry32(spec.seed) }), shownScore:0 };
+  G = { mode:"daily", level:0, spec, seed: spec.seed, moves:[], s: E.createState(spec, { rand: E.mulberry32(spec.seed) }), shownScore:0 };
   showGame();
   $("lvlLabel").textContent = "Günlük"; $("lvlV").textContent = key.slice(5).replace("-", ".");
   $("ruleText").style.display = "none";
@@ -664,6 +684,7 @@ async function doMove(move){
       setTimeout(() => { A.classList.remove("shakeX"); B.classList.remove("shakeX"); }, 320); }
     beep(150, .14, "sawtooth", .05); vibrate(40); return;
   }
+  G.moves.push(move.kind === "tap" ? { kind:"tap", i:move.i } : { kind:"swap", a:move.a, b:move.b });
   busy = true;
   $("movesV").textContent = G.s.moves - G.s.bonusTotal + (G.prevBonus || 0);
   await playFrames(res.frames);
@@ -726,12 +747,14 @@ function winLevel(){
     (gained ? `<br>+${gained} güç puanı 🔷` : "");
   const btns = [{ label:"🗺 Harita", onClick: showMap }, { label:"📤 Paylaş", onClick: () => shareResult({ stars, score:G.s.score, level:l }) }];
   if(!last) btns.push({ label:"Sonraki →", primary:true, onClick: () => { hideOverlay(); startLevel(l + 1); } });
+  reportRun(true);
   overlay(last ? "Yokluk Kapısı aşıldı! 🏆" : (G.spec.boss ? "BOSS yenildi! 👑" : `Seviye ${l} tamam! 🎉`), "★".repeat(stars) + "☆".repeat(3 - stars), msg, btns);
 }
 function loseLevel(){
   clearHint();
   arp([392, 330, 262], 110, "sawtooth"); vibrate(200);
   const p = E.progress(G.s), pct = Math.round(p.have / p.need * 100);
+  reportRun(false);
   overlay("Hamle bitti 😴", "☆☆☆", `Hedefin <b>%${pct}</b>'ine ulaştın.`, [
     { label:"🗺 Harita", onClick: showMap },
     { label:"Tekrar dene ↺", primary:true, onClick: () => { hideOverlay(); startLevel(G.level); } }]);
@@ -741,6 +764,7 @@ function finishDaily(){
   const key = G.spec.dateKey, best = progress.daily[key] || 0, score = G.s.score, record = score > best;
   progress.daily[key] = Math.max(best, score); saveProgress();
   arp([523, 659, 784, 1047], 90, "triangle"); vibrate([40, 60, 40]);
+  reportRun(true);
   overlay(record ? "Yeni rekor! 🏅" : "Günlük bitti", "📅", `Skor: <b>${score}</b> · Bugünkü en iyin: <b>${Math.max(best, score)}</b><br>Yarın yeni bulmaca!`, [
     { label:"🗺 Harita", onClick: showMap },
     { label:"📤 Paylaş", primary:true, onClick: () => shareResult({ daily:key, score }) },
@@ -828,20 +852,22 @@ function upgradesCard(){
 function settingsCard(){
   const row = (k, label) => `<div class="setrow"><span>${label}</span><span class="switch${settings[k] ? " on" : ""}" data-set="${k}"></span></div>`;
   return { icon:"⚙️", title:"Ayarlar", body: row("sfx", "🔊 Ses efektleri") + row("music", "🎵 Müzik") + row("vibe", "📳 Titreşim") +
+    (ONLINE ? onlineSettingsHTML() : "") +
     `<div style="margin-top:16px"><button class="btn ghost" id="resetBtn" style="width:100%">🗑 İlerlemeyi sıfırla</button></div>
      <div style="font-size:11px;color:var(--txt-dim);margin-top:10px;text-align:center">Pi Puzzle Party · kod MIT, karakterler © Kemal</div>`,
     buttons:[{ label:"Kapat", primary:true }],
     onOpen(card){
-      card.querySelectorAll("[data-set]").forEach(sw => sw.onclick = () => {
+      card.querySelectorAll("[data-set]:not([data-online])").forEach(sw => sw.onclick = () => {
         const k = sw.dataset.set; settings[k] = !settings[k]; saveSettings(); sw.classList.toggle("on", settings[k]);
         if(k === "music"){ if(settings.music) music.start(); else music.stop(); }
         if(k === "vibe" && settings.vibe) vibrate(40);
         if(k === "sfx" && settings.sfx) beep(660, .1, "triangle", .07);
       });
+      if(ONLINE) wireOnlineSettings(card);
       let armed = false; const rb = card.querySelector("#resetBtn");
       rb.onclick = () => {
         if(!armed){ armed = true; rb.textContent = "⚠️ Emin misin? Tüm yıldızlar ve güçler silinir — tekrar dokun"; rb.style.color = "var(--bad)"; return; }
-        progress = { unlocked:1, stars:{}, spent:0, upg:{}, seen:{}, daily:{} }; saveProgress();
+        progress = { unlocked:1, stars:{}, spent:0, upg:{}, seen:{}, daily:{}, pid:progress.pid, name:progress.name }; saveProgress();
         modalQueue = []; nextCard(); showMap(); toast("İlerleme sıfırlandı");
       };
     } };
@@ -861,6 +887,7 @@ $("btnRestart").onclick = () => { if(busy || !G) return; if(G.mode === "daily") 
 $("btnUpg").onclick = () => showCard(upgradesCard());
 $("btnSettings").onclick = () => showCard(settingsCard());
 $("btnDaily").onclick = () => startDaily();
+$("btnBoard").onclick = () => openBoard("genel");
 
 // ======================================================================
 // Uygulamayı yükle (PWA)
@@ -894,8 +921,177 @@ if("serviceWorker" in navigator && (location.protocol === "https:" || location.h
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 
+// ======================================================================
+// Çevrimiçi sıralama (Cloudflare Worker)
+// Skor gönderilmez: tohum + hamle listesi gönderilir, sunucu aynı motorla oyunu tekrar oynatıp doğrular.
+// ======================================================================
+const ONLINE = !!API_URL;
+const OBX = "pipuzzle_outbox_v1";
+function newSeed(){ try{ return crypto.getRandomValues(new Uint32Array(1))[0]; }catch(e){ return Math.floor(Math.random() * 4294967296); } }
+if(!progress.pid){
+  let id; try{ id = crypto.randomUUID(); }catch(e){ id = "p" + Date.now().toString(16) + Math.random().toString(16).slice(2) + "00000000"; }
+  progress.pid = id.slice(0, 40); saveProgress();
+}
+const NAME_RE = /^[\p{L}\p{N} _.\-]{2,16}$/u;
+
+async function api(method, path, body){
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 9000);
+  try{
+    const r = await fetch(API_URL + path, { method, signal: ctl.signal,
+      headers: body ? { "Content-Type":"application/json" } : undefined, body: body ? JSON.stringify(body) : undefined });
+    const d = await r.json().catch(() => null);
+    if(!r.ok) { const e = new Error((d && d.error) || ("HTTP " + r.status)); e.status = r.status; throw e; }
+    return d;
+  } finally { clearTimeout(timer); }
+}
+const outbox = () => store.get(OBX, []);
+function enqueue(path, body){ const q = outbox(); q.push({ path, body }); store.set(OBX, q.slice(-40)); }
+let flushing = false;
+async function flushOutbox(){
+  if(!ONLINE || settings.online !== true || flushing) return;
+  const q = outbox(); if(!q.length) return;
+  flushing = true; const rest = [];
+  for(const it of q){ try{ await api("POST", it.path, it.body); } catch(e){ if(!e.status) rest.push(it); } }  // 4xx: doğrulanamadı -> at
+  store.set(OBX, rest); flushing = false;
+}
+window.addEventListener("online", flushOutbox);
+async function send(path, body){
+  try{ const d = await api("POST", path, body); flushOutbox(); return d; }
+  catch(e){ if(!e.status) enqueue(path, body); return null; }      // bağlantı yoksa sonra gönder
+}
+
+/** Biten oyunu bildir (kazanma/kaybetme/günlük). Gövde hemen kopyalanır: oyuncu hızlıca sonraki seviyeye geçebilir. */
+function reportRun(won){
+  if(!ONLINE || !G || !G.moves || !G.moves.length) return;
+  const daily = G.mode === "daily";
+  const path = daily ? "/api/daily" : "/api/result";
+  const body = daily ? { id: progress.pid, day: G.spec.dateKey, moves: G.moves.slice() }
+                     : { id: progress.pid, level: G.level, seed: G.seed, moves: G.moves.slice(), upg: G.upg.slice() };
+  (async () => {
+    if(settings.online == null){                       // hiç sorulmadıysa: ilk galibiyette sor
+      if(!won) return;
+      await sleep(1400);
+      if(!(await askJoin())) return;
+    }
+    if(settings.online !== true) return;
+    const d = await send(path, body);
+    if(d && d.me) toast(daily ? `📅 Günlük sıralamada <b>${d.me.rank}.</b> sıradasın` : `🏆 Genel sıralamada <b>${d.me.rank}.</b> sıradasın`, 3200);
+  })();
+}
+
+/** Takma ad kartı. Katılırsa true döner. */
+function askJoin(prefill){
+  return showCard({ icon:"🏆", title: prefill ? "Takma adı değiştir" : "Çevrimiçi sıralamaya katıl",
+    body: `${prefill ? "" : "Kazandığın seviyeler ve günün bulmacası skorların <b>herkese açık sıralamada</b> görünsün, arkadaşlarınla yarış."}
+      <input class="nick" id="nickIn" maxlength="16" autocomplete="nickname" placeholder="Takma ad (2–16 karakter)" value="${esc(prefill || progress.name || "")}">
+      <div class="err" id="nickErr"></div>
+      <div class="fine">Gönderilen: takma ad, rastgele bir cihaz kimliği ve oyun sonuçların (doğrulama için hamle listesi dahil). Gerçek ad, e-posta, konum <b>yok</b>. Ayarlardan istediğin an listeden çıkabilir ya da tüm verini silebilirsin.
+      ${prefill ? "" : "<br>Sıralamaya, katıldıktan sonra kazandığın seviyeler sayılır."}</div>`,
+    buttons:[
+      { label: prefill ? "Vazgeç" : "Şimdi değil", value:false, onClick(){ if(!prefill && settings.online == null){ settings.online = false; saveSettings(); } } },
+      { label: prefill ? "Kaydet" : "Katıl", primary:true, onClick(btn){
+        const inp = $("nickIn"), err = $("nickErr"), name = inp.value.normalize("NFC").replace(/\s+/g, " ").trim();
+        if(!NAME_RE.test(name)){ err.textContent = "2–16 karakter: harf, rakam, boşluk, _ . -"; return false; }
+        btn.disabled = true; const label = btn.textContent; btn.textContent = "…";
+        api("POST", "/api/player", { id: progress.pid, name, hidden: !!settings.hidden })
+          .then(() => { progress.name = name; saveProgress(); settings.online = true; saveSettings();
+                        closeCard(true); toast(`🏆 Hoş geldin, <b>${esc(name)}</b>!`); flushOutbox(); })
+          .catch(e => { btn.disabled = false; btn.textContent = label;
+                        err.textContent = e.status ? e.message : "Sunucuya ulaşılamadı, biraz sonra tekrar dene"; });
+        return false;
+      } }
+    ],
+    onOpen(card){ const i = card.querySelector("#nickIn"); setTimeout(() => i && i.focus(), 60); }
+  });
+}
+
+// --- 🏆 Sıralama ekranı
+function rowsHTML(list, valFn, meName){
+  if(!list.length) return `<div class="lbnote">Henüz kimse yok. İlk sen ol! 🥇</div>`;
+  const medal = r => r === 1 ? "🥇" : r === 2 ? "🥈" : r === 3 ? "🥉" : r;
+  return `<table class="lb">${list.map((x, k) => `<tr class="${meName && x.name === meName ? "me" : ""}"><td class="r">${medal(k + 1)}</td><td class="n">${esc(x.name)}</td><td class="v">${valFn(x)}</td></tr>`).join("")}</table>`;
+}
+async function loadBoard(tab, box){
+  box.innerHTML = `<div class="lbnote">Yükleniyor…</div>`;
+  const me = settings.online === true ? progress.pid : "";
+  try{
+    if(tab === "genel"){
+      const d = await api("GET", "/api/leaderboard" + (me ? "?id=" + encodeURIComponent(me) : ""));
+      const val = x => `Sv <b>${x.max_level}</b> · ${x.stars}★`;
+      let h = rowsHTML(d.top, val, d.me && d.me.name);
+      if(d.me && !d.top.some(x => x.name === d.me.name && x.max_level === d.me.max_level)) h += `<table class="lb"><tr class="me"><td class="r">${d.me.rank}</td><td class="n">${esc(d.me.name)}</td><td class="v">${val(d.me)}</td></tr></table>`;
+      h += `<div class="lbnote">${d.players} oyuncu · en yüksek seviye, sonra yıldız, sonra puan</div>`;
+      box.innerHTML = h;
+    } else if(tab === "gunluk"){
+      const day = todayKey(), d = await api("GET", "/api/daily?day=" + day + (me ? "&id=" + encodeURIComponent(me) : ""));
+      const val = x => `<b>${x.score.toLocaleString("tr-TR")}</b>`;
+      let h = rowsHTML(d.top, val, d.me && d.me.name);
+      if(d.me && !d.top.some(x => x.name === d.me.name)) h += `<table class="lb"><tr class="me"><td class="r">${d.me.rank}</td><td class="n">${esc(d.me.name)}</td><td class="v">${val(d.me)}</td></tr></table>`;
+      h += `<div class="lbnote">📅 ${day.split("-").reverse().join(".")} · herkes aynı tahtayla</div>`;
+      box.innerHTML = h;
+    } else {
+      const d = await api("GET", "/api/stats");
+      const hard = d.levels.filter(x => x.attempts >= 5).map(x => ({ ...x, rate: x.wins / x.attempts })).sort((a, b) => a.rate - b.rate).slice(0, 10);
+      box.innerHTML = hard.length
+        ? `<table class="lb">${hard.map(x => `<tr><td class="r">${LG.isBoss(x.level) ? "👑" : "🎯"}</td><td class="n">Seviye ${x.level}<div style="font-size:11px;color:var(--txt-dim);font-weight:400">${esc(LG.WORLD_NAMES[LG.worldOf(x.level) - 1])}</div></td><td class="v">%<b>${Math.round(x.rate * 100)}</b> geçiyor<br><span style="font-size:11px">${x.attempts} deneme</span></td></tr>`).join("")}</table>
+           <div class="lbnote">Oyuncuların en çok takıldığı seviyeler (en az 5 deneme)</div>`
+        : `<div class="lbnote">Henüz yeterli veri yok.</div>`;
+    }
+  }catch(e){ box.innerHTML = `<div class="lbnote">⚠️ Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.</div>`; }
+}
+function openBoard(tab){
+  const join = settings.online !== true;
+  showCard({ icon:"🏆", title:"Sıralama",
+    body: `<div class="tabs"><button data-tab="genel">Genel</button><button data-tab="gunluk">Günlük</button><button data-tab="zor">Zor seviyeler</button></div><div id="lbBody"></div>`,
+    buttons: join ? [{ label:"Kapat" }, { label:"🏆 Katıl", primary:true, value:"join" }] : [{ label:"Kapat", primary:true }],
+    onOpen(card){
+      const box = card.querySelector("#lbBody"), tabs = card.querySelectorAll("[data-tab]");
+      const go = t => { tabs.forEach(b => b.classList.toggle("on", b.dataset.tab === t)); loadBoard(t, box); };
+      tabs.forEach(b => b.onclick = () => go(b.dataset.tab));
+      go(tab || "genel");
+    }
+  }).then(v => { if(v === "join") askJoin(); });
+}
+
+// --- Ayarlar: çevrimiçi bölüm
+function onlineSettingsHTML(){
+  const on = settings.online === true;
+  return `<div style="margin-top:14px;font-weight:800;text-align:left">🏆 Çevrimiçi sıralama</div>
+    <div class="setrow"><span>Sıralamaya katıl</span><span class="switch${on ? " on" : ""}" data-online="online"></span></div>
+    ${on ? `<div class="setrow"><span>Takma ad: <b>${esc(progress.name || "—")}</b></span><button class="btn ghost" id="nickBtn" style="padding:6px 10px">Değiştir</button></div>
+    <div class="setrow"><span>👁 Listede görün</span><span class="switch${settings.hidden ? "" : " on"}" data-online="visible"></span></div>` : ""}
+    <button class="btn ghost" id="wipeBtn" style="width:100%;margin-top:10px">🧹 Çevrimiçi verilerimi sil</button>`;
+}
+function wireOnlineSettings(card){
+  const sw = card.querySelector('[data-online="online"]');
+  sw.onclick = async () => {
+    if(settings.online === true){ settings.online = false; saveSettings(); closeCard(); toast("Sıralamadan çıktın. Verilerin duruyor; silmek için ayarlardaki düğmeyi kullan.", 3200); return; }
+    closeCard(); if(progress.name){ settings.online = true; saveSettings(); api("POST", "/api/player", { id: progress.pid, name: progress.name, hidden: !!settings.hidden }).catch(() => {}); toast("🏆 Sıralamaya geri döndün"); }
+    else askJoin();
+  };
+  const nb = card.querySelector("#nickBtn"); if(nb) nb.onclick = () => { closeCard(); askJoin(progress.name || " "); };
+  const vis = card.querySelector('[data-online="visible"]');
+  if(vis) vis.onclick = async () => {
+    const hidden = !settings.hidden;
+    try{ await api("POST", "/api/player", { id: progress.pid, name: progress.name, hidden }); settings.hidden = hidden; saveSettings(); vis.classList.toggle("on", !hidden);
+         toast(hidden ? "👁 Artık listede görünmüyorsun" : "👁 Listede görünüyorsun"); }
+    catch(e){ toast("⚠️ Sunucuya ulaşılamadı"); }
+  };
+  let armed = false; const wb = card.querySelector("#wipeBtn");
+  wb.onclick = async () => {
+    if(!armed){ armed = true; wb.textContent = "⚠️ Sunucudaki tüm sonuçların silinsin mi? Tekrar dokun"; wb.style.color = "var(--bad)"; return; }
+    wb.disabled = true;
+    try{ await api("DELETE", "/api/player?id=" + encodeURIComponent(progress.pid));
+         settings.online = false; settings.hidden = false; saveSettings(); progress.name = null; saveProgress(); store.set(OBX, []);
+         closeCard(); toast("🧹 Çevrimiçi verilerin silindi"); }
+    catch(e){ wb.disabled = false; toast("⚠️ Silinemedi: sunucuya ulaşılamadı"); }
+  };
+}
+if(ONLINE){ $("btnBoard").style.display = ""; flushOutbox(); }
+
 // test kancası (otomatik tarayıcı testleri için)
-window.__pi = { get G(){ return G; }, get busy(){ return busy; }, get progress(){ return progress; }, startLevel, startDaily, showMap, doMove, E, LG };
+window.__pi = { get G(){ return G; }, get busy(){ return busy; }, get progress(){ return progress; }, get settings(){ return settings; },
+  startLevel, startDaily, showMap, doMove, openBoard, askJoin, outbox, E, LG, ONLINE };
 
 showMap();
 })();

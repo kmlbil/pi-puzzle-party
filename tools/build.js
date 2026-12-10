@@ -38,6 +38,10 @@ inject("/*__ENGINE__*/", read("src/engine.js"));
 inject("/*__LEVELGEN__*/", read("src/levelgen.js"));
 inject("__SPRITES_JSON__", read("src/sprites.json").trim());
 inject("__LEVEL_DATA__", JSON.stringify(slim));
+// Çevrimiçi sıralama sunucusu: PI_API_URL ortam değişkeni (test) > config.json
+const cfg = fs.existsSync(path.join(root, "config.json")) ? JSON.parse(read("config.json")) : {};
+const apiUrl = (process.env.PI_API_URL != null ? process.env.PI_API_URL : (cfg.apiUrl || "")).replace(/\/+$/, "");
+inject("__API_URL__", JSON.stringify(apiUrl));
 if (/<\/script>/i.test(read("src/engine.js") + read("src/levelgen.js"))) throw new Error("script içinde </script> var");
 fs.writeFileSync(path.join(root, "index.html"), html);
-console.log("index.html:", Math.round(html.length / 1024), "KB ·", levels.length, "seviye");
+console.log("index.html:", Math.round(html.length / 1024), "KB ·", levels.length, "seviye · API:", apiUrl || "(kapalı)");
