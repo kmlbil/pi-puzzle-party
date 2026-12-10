@@ -210,6 +210,16 @@ const FX1 = uid(), FX2 = uid();
   ok((await call("POST", "/api/transfer/claim", { code: "ABCD-EFGH" })).status === 404, "uydurma kod: 404");
   await call("DELETE", "/api/player?id=" + T1);
 
+  console.log("20) İngilizce sunucu mesajları");
+  const en = { "Accept-Language": "en" };
+  r = await call("POST", "/api/player", { id: uid(), name: "s1kt1r" }, null, en);
+  ok(r.data.error === "This nickname isn't allowed, try another", "EN: " + r.data.error);
+  r = await call("POST", "/api/result", { id: uid(), level: 1, seed: 5, moves: [{ kind: "swap", a: 0, b: 48 }], upg: ONE }, null, en);
+  ok(r.data.error === "could not verify: invalid move #1", "EN: " + r.data.error);
+  r = await call("GET", "/api/name/suggest", null, null, en);
+  ok(r.data.names.every(n => /^[A-Za-z0-9 ]+$/.test(n)), "EN ad önerileri: " + r.data.names.join(" · "));
+  ok((await call("POST", "/api/player", { id: uid(), name: "s1kt1r" })).data.error.startsWith("Bu takma ad"), "dil yoksa Türkçe");
+
   console.log("12) Birincinin oyununu izle (günlük tekrar)");
   const today = new Date().toISOString().slice(0, 10), dsp = LG.dailySpec(today);
   const R1 = uid(), R2 = uid();

@@ -47,7 +47,7 @@ def start(pg, level):
 with sync_playwright() as p:
     import os; os.makedirs(SHOTS, exist_ok=True)
     b = p.chromium.launch()
-    ctx = b.new_context(viewport={"width": 412, "height": 880}, device_scale_factor=2, accept_downloads=True, has_touch=False)
+    ctx = b.new_context(locale="tr-TR", viewport={"width": 412, "height": 880}, device_scale_factor=2, accept_downloads=True, has_touch=False)
     pg = ctx.new_page()
     pg.on("pageerror", lambda e: errors.append("PAGEERROR " + str(e)))
     pg.on("console", lambda m: errors.append("CONSOLE " + m.text) if m.type == "error" else None)
@@ -200,7 +200,7 @@ with sync_playwright() as p:
     pg.screenshot(path=SHOTS + "12_gunluk.png")
 
     print("14) Telefon (dokunmatik) görünümü")
-    m2 = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, has_touch=True, is_mobile=True,
+    m2 = b.new_context(locale="tr-TR", viewport={"width": 390, "height": 844}, device_scale_factor=2, has_touch=True, is_mobile=True,
         user_agent="Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1")
     mp = m2.new_page(); mp.on("pageerror", lambda e: errors.append("MOBILE " + str(e)))
     mp.goto(URL); mp.wait_for_timeout(500); mp.locator("#mapPath .node.current").tap(); mp.wait_for_timeout(300)

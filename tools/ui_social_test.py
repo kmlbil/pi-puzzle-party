@@ -58,7 +58,7 @@ check(post("/api/daily", {"id": RIVAL, "day": day, "moves": other["moves"]}).get
 
 with sync_playwright() as p:
     b = p.chromium.launch()
-    ctx = b.new_context(viewport={"width": 412, "height": 880}, device_scale_factor=2)
+    ctx = b.new_context(locale="tr-TR", viewport={"width": 412, "height": 880}, device_scale_factor=2)
     ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin="http://localhost:8765")
     pg = ctx.new_page()
     pg.on("pageerror", lambda e: errs.append("PAGEERROR " + str(e)))
@@ -121,7 +121,7 @@ with sync_playwright() as p:
     close_cards(pg)
 
     print("4) Davet linkiyle yeni oyuncu")
-    ctx2 = b.new_context(viewport={"width": 412, "height": 880})
+    ctx2 = b.new_context(locale="tr-TR", viewport={"width": 412, "height": 880})
     p2 = ctx2.new_page(); p2.on("pageerror", lambda e: errs.append("P2 " + str(e)))
     p2.goto(URL + "?grup=" + code)
     check(wait(p2, "document.getElementById('mcard').innerText.includes('Gruba davet edildin')", 8), "davet kartı açıldı")

@@ -14,6 +14,12 @@ Kurulum yok, indirme yok: tarayıcıda açılır, telefona uygulama olarak kurul
 
 ---
 
+> 🇬🇧 **English:** π Puzzle Party is a free match-3 puzzle game with 10 π characters, 112 levels across 16 stops, a daily puzzle, a weekly tournament, friend groups and badges. The game is fully available in English: it opens in English when your device language isn't Turkish, and you can switch any time in ⚙️ Settings → 🌐 Language.
+
+## 🌐 Dil / Language
+
+Oyun **Türkçe ve İngilizce**. Cihaz dili Türkçe ise Türkçe, değilse İngilizce açılır; ⚙️ Ayarlar → 🌐 Dil'den değiştirilebilir. Karakter, güç ve durak adları, rozetler, sunucu mesajları ve takma ad önerileri de seçilen dilde gelir.
+
 ## 🎮 Nasıl Oynanır
 
 Yan yana iki π karakterinin yerini değiştir (sürükle ya da sırayla dokun), aynı renkten **3 veya daha fazlasını** diz. Patlayan taşların yerine yenileri düşer; zincirleme eşleşmeler çarpanla puan getirir.
@@ -201,7 +207,8 @@ python3 -m http.server 8765 & python3 tools/ui_test.py      # tarayıcı testi
 npx wrangler dev --local --port 8787                        # yerel API
 PI_API_URL=http://127.0.0.1:8787 node tools/build.js        # yerel API ile derle
 node tools/test-namefilter.mjs && node tools/test-server.js
-python3 tools/ui_online_test.py && python3 tools/ui_social_test.py && python3 tools/ui_admin_test.py
+python3 tools/ui_online_test.py && python3 tools/ui_social_test.py && python3 tools/ui_transfer_test.py
+python3 tools/ui_admin_test.py && python3 tools/ui_en_test.py
 node tools/real-vs-bot.js                                   # gerçek oyuncu ↔ hedef raporu (canlı veri)
 ```
 

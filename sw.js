@@ -1,6 +1,6 @@
 // Pi Puzzle Party — service worker
 // Sayfa için "önce ağ" (güncellemeler hemen gelsin), internet yoksa önbellekten açılır.
-const CACHE = "pipuzzle-v7";
+const CACHE = "pipuzzle-v8";
 const ASSETS = [
   "./", "./index.html", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png",

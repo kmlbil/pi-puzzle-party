@@ -29,7 +29,7 @@ subprocess.run(["/home/claude/wrtool/node_modules/.bin/wrangler", "d1", "execute
     capture_output=True, check=True, env={"CI": "1", "WRANGLER_SEND_METRICS": "false", "PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": "/root"})
 
 with sync_playwright() as p:
-    b = p.chromium.launch(); pg = b.new_page(viewport={"width": 900, "height": 900})
+    b = p.chromium.launch(); pg = b.new_page(locale="tr-TR", viewport={"width": 900, "height": 900})
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.on("console", lambda m: errs.append(m.text) if m.type == "error" and "401" not in m.text and "Failed to load" not in m.text else None)
 

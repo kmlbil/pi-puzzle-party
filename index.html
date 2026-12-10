@@ -269,32 +269,32 @@
 <div id="app">
   <header>
     <h1>Pi Puzzle Party</h1>
-    <div class="sub">π · eşleştir-3</div>
+    <div class="sub" data-t="π · eşleştir-3">π · eşleştir-3</div>
   </header>
 
   <!-- HARİTA -->
   <div id="mapScreen">
-    <div class="map-head">⭐ <b class="acc" id="totalStars">0</b> yıldız <span style="opacity:.5">·</span> 🔷 <b class="acc" id="piPoints">0</b> güç puanı</div>
+    <div class="map-head">⭐ <b class="acc" id="totalStars">0</b> <span data-t="yıldız">yıldız</span> <span style="opacity:.5">·</span> 🔷 <b class="acc" id="piPoints">0</b> <span data-t="güç puanı">güç puanı</span></div>
     <div class="map-tools">
-      <button class="btn ghost" id="btnDaily">📅 Günlük</button>
-      <button class="btn ghost" id="btnWeekly">🏁 Hafta</button>
-      <button class="btn ghost" id="btnBoard" style="display:none">🏆 Sıralama</button>
-      <button class="btn ghost" id="btnUpg">⬆️ Güçler</button>
-      <button class="btn ghost" id="btnSettings">⚙️ Ayarlar</button>
+      <button class="btn ghost" id="btnDaily" data-t="📅 Günlük">📅 Günlük</button>
+      <button class="btn ghost" id="btnWeekly" data-t="🏁 Hafta">🏁 Hafta</button>
+      <button class="btn ghost" id="btnBoard" style="display:none" data-t="🏆 Sıralama">🏆 Sıralama</button>
+      <button class="btn ghost" id="btnUpg" data-t="⬆️ Güçler">⬆️ Güçler</button>
+      <button class="btn ghost" id="btnSettings" data-t="⚙️ Ayarlar">⚙️ Ayarlar</button>
     </div>
-    <button class="btn" id="installBtn">📲 Uygulamayı Yükle</button>
+    <button class="btn" id="installBtn" data-t="📲 Uygulamayı Yükle">📲 Uygulamayı Yükle</button>
     <div id="mapPath"></div>
   </div>
 
   <!-- OYUN -->
   <div id="gameScreen" style="display:none">
     <div class="hud">
-      <div class="stat"><div class="k" id="lvlLabel">Seviye</div><div class="v" id="lvlV">1</div></div>
-      <div class="stat"><div class="k">Skor</div><div class="v" id="scoreV">0</div></div>
-      <div class="stat" id="movesBox"><div class="k">Hamle</div><div class="v" id="movesV">20</div></div>
+      <div class="stat"><div class="k" id="lvlLabel" data-t="Seviye">Seviye</div><div class="v" id="lvlV">1</div></div>
+      <div class="stat"><div class="k" data-t="Skor">Skor</div><div class="v" id="scoreV">0</div></div>
+      <div class="stat" id="movesBox"><div class="k" data-t="Hamle">Hamle</div><div class="v" id="movesV">20</div></div>
     </div>
     <div class="goal">
-      <div class="row1"><span class="gicon" id="goalIcon">🎯</span><span id="goalText">Hedef</span><span class="bar"><i id="goalBar"></i></span></div>
+      <div class="row1"><span class="gicon" id="goalIcon">🎯</span><span id="goalText" data-t="Hedef">Hedef</span><span class="bar"><i id="goalBar"></i></span></div>
       <div class="rule" id="ruleText" style="display:none"></div>
     </div>
     <div id="boardWrap">
@@ -307,10 +307,10 @@
       </div>
     </div>
     <div class="toolbar">
-      <button class="btn ghost" id="btnMap" title="Harita">🗺</button>
-      <button class="btn ghost" id="btnHint" title="İpucu">💡</button>
-      <button class="btn ghost" id="btnHelp" title="Karakterler ve güçler">❓</button>
-      <button class="btn" id="btnRestart">↺ Yeniden</button>
+      <button class="btn ghost" id="btnMap" title="Harita" data-tt="Harita">🗺</button>
+      <button class="btn ghost" id="btnHint" title="İpucu" data-tt="İpucu">💡</button>
+      <button class="btn ghost" id="btnHelp" title="Karakterler ve güçler" data-tt="Karakterler ve güçler">❓</button>
+      <button class="btn" id="btnRestart" data-t="↺ Yeniden">↺ Yeniden</button>
     </div>
   </div>
 </div>
@@ -1017,6 +1017,258 @@ const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // ======================================================================
+// Dil (tr / en): Türkçe metin anahtardır; İngilizce sözlükte yoksa Türkçe gösterilir.
+// Ayarlardan seçilir; seçilmemişse cihaz dili Türkçe ise tr, değilse en.
+// ======================================================================
+const LANG = (() => { try{ const st = JSON.parse(localStorage.getItem("pipuzzle_settings_v1") || "{}");
+  if(st.lang === "tr" || st.lang === "en") return st.lang; }catch(e){}
+  return /^tr\b/i.test(navigator.language || "") ? "tr" : "en"; })();
+const LOC = LANG === "tr" ? "tr-TR" : "en-US";
+const EN = {
+"eşleştir-3": "match-3",
+"yıldız": "stars",
+"güç puanı": "power points",
+"📅 Günlük": "📅 Daily",
+"🏁 Hafta": "🏁 Weekly",
+"🏆 Sıralama": "🏆 Ranking",
+"⬆️ Güçler": "⬆️ Powers",
+"⚙️ Ayarlar": "⚙️ Settings",
+"📲 Uygulamayı Yükle": "📲 Install App",
+"Seviye": "Level",
+"Skor": "Score",
+"Hamle": "Moves",
+"Hedef": "Goal",
+"↺ Yeniden": "↺ Restart",
+"π · eşleştir-3": "π · match-3",
+"Harita": "Map",
+"İpucu": "Hint",
+"Karakterler ve güçler": "Characters and powers",
+"Tamam": "OK",
+"🗺 Harita": "🗺 Map",
+"📤 Paylaş": "📤 Share",
+"Kapat": "Close",
+"Vazgeç": "Cancel",
+"En iyi: <b>{n}</b>": "Best: <b>{n}</b>",
+"Hedef: <b>{n}</b>": "Goal: <b>{n}</b>",
+"Topla: <b>{a}/{b}</b>": "Collect: <b>{a}/{b}</b>",
+"Buz: <b>{n}</b> kaldı": "Ice: <b>{n}</b> left",
+"Yokluk!": "Void!",
+"Kaya!": "Rock!",
+"Karıştırılıyor…": "Shuffling…",
+"🌈 Gökkuşağı π! Bir taşla takas et, o rengin hepsi gider": "🌈 Rainbow π! Swap it with a tile to clear that whole color",
+"🚪 Yokluk: ": "🚪 Void: ",
+"⚠️ Kaya yağmuru: ": "⚠️ Rock rain: ",
+"her {n} hamlede bir taş kayaya dönüşür": "every {n} moves a tile turns to rock",
+"Günlük": "Daily",
+"Hafta": "Week",
+"İzle": "Watch",
+"Günün Bulmacası": "Daily Puzzle",
+"Bugün herkes <b>aynı tahtayla</b> oynuyor; düşen taşlar bile aynı. 25 hamlede en yüksek puanı yap, sonucu paylaş ve arkadaşlarınla karşılaştır. Her gün yeni bulmaca!": "Today everyone plays <b>the same board</b> — even the falling tiles are identical. Score as high as you can in 25 moves, share it and compare with friends. A new puzzle every day!",
+"Haftalık Turnuva": "Weekly Tournament",
+"Her hafta herkes <b>aynı {b} tahtayla</b> oynar. Her tahtada {m} hamle var; her tahtadaki <b>en iyi</b> skorun toplanır. Tahtaları istediğin kadar tekrar oyna.<br><br>Turnuva <b>pazartesi 03:00</b>'te (TR) sıfırlanır; haftanın birincisi 🏆 rozet kazanır.": "Every week everyone plays <b>the same {b} boards</b>, {m} moves each. Your <b>best</b> score on each board is added up — replay boards as often as you like.<br><br>The tournament resets <b>Monday 00:00 UTC</b>; the week's winner earns the 🏆 badge.",
+"{d} gün {h} sa": "{d}d {h}h",
+"{h} sa {m} dk": "{h}h {m}m",
+"{w}. hafta ({y}) · sıfırlanmaya <b>{r}</b>": "Week {w} ({y}) · resets in <b>{r}</b>",
+"zor": "hard",
+"orta": "medium",
+"kolay": "easy",
+"Toplam": "Total",
+"puan": "points",
+"Tahtaya dokun ve oyna · her tahtada en iyi skorun sayılır": "Tap a board to play · your best score on each board counts",
+"Hoş geldin!": "Welcome!",
+"<ol><li>Yan yana iki π'nin yerini değiştir, aynı renkten <b>3 veya daha fazlasını</b> diz.</li><li><b>4'lü</b> eşleşme o karakterin <b>altın parıltılı özel taşını</b> yaratır. Dokun, gücü patlasın.</li><li><b>5'li</b> eşleşme <b>🌈 gökkuşağı π</b> yaratır. Bir taşla takas et, o rengin hepsi gider.</li><li>Takılırsan 💡 ipucu var.</li></ol>": "<ol><li>Swap two neighbouring π's to line up <b>3 or more</b> of the same color.</li><li>A <b>4-match</b> creates that character's <b>golden special tile</b>. Tap it to unleash its power.</li><li>A <b>5-match</b> creates a <b>🌈 rainbow π</b>. Swap it with a tile to clear that whole color.</li><li>Stuck? Tap 💡 for a hint.</li></ol>",
+"Toplama görevi": "Collect mission",
+"Bu seviyede puan değil, <b>{c} π</b> topluyorsun. Hedef sayıya hamlen bitmeden ulaş. Kalan her hamle yıldızına yazılır.": "This level isn't about points — collect <b>{c} π</b> tiles. Reach the target before you run out of moves; every move left counts toward your stars.",
+"Buz kır": "Break the ice",
+"Bazı karelerin zemini buzlu. O karede bir taş patlayınca buz kırılır; <b>çift katlı</b> buz iki vuruş ister. Tüm buzu kır!": "Some squares are frozen. Clearing a tile on a square cracks its ice; <b>double ice</b> needs two hits. Break all the ice!",
+"Kilitli taşlar": "Locked tiles",
+"Kafesli taşlar <b>takas edilemez</b>. Onları bir eşleşmeye dahil et ya da bir güçle vur, kafes kırılır.": "Caged tiles <b>can't be swapped</b>. Include them in a match or hit them with a power to break the cage.",
+"Kayalar": "Rocks",
+"Kayalar eşleşmez, takas edilmez. <b>Yanında bir eşleşme</b> yap ya da bir güçle vur, kırılır. Çatlak kayalar iki vuruş ister.": "Rocks don't match and can't be swapped. Make a <b>match next to them</b> or hit them with a power to break them. Cracked rocks need two hits.",
+"Yokluk Kapısı": "Gate of Nothingness",
+"Son durağa hoş geldin. Burada <b>her {n} hamlede bir taş yokluğa düşer</b> ve kayaya dönüşür. Oyunun en zor yeri, bol şans!": "Welcome to the final stop. Here <b>every {n} moves a tile falls into the void</b> and turns to rock. The hardest place in the game — good luck!",
+"BOSS seviyesi": "BOSS level",
+"BOSS'larda <b>kaya yağmuru</b> var: her {n} hamlede bir taş kayaya dönüşür. Kayaları yanlarında eşleşme yaparak kır.": "BOSS levels have <b>rock rain</b>: every {n} moves a tile turns to rock. Break rocks by matching next to them.",
+"Yeni karakter: {c}!": "New character: {c}!",
+"<b>{c} π</b> artık tahtada. 4'lü eşleştirince özel taşı doğar.<br><br>Gücü: <b>{p}</b> — {l}.<br><span class=\"tag\">⬆️ Güçler</span> ekranından yükseltebilirsin.": "<b>{c} π</b> is now on the board. Match 4 to create its special tile.<br><br>Power: <b>{p}</b> — {l}.<br>Upgrade it on the <span class=\"tag\">⬆️ Powers</span> screen.",
+"Kombo ipucu": "Combo tip",
+"İki özel taşı <b>yan yana takas et</b>: iki güç birden ve ikisi de <b>2 kademe güçlü</b> patlar. Gökkuşağı + özel taş ise o rengin tamamını özel taşa çevirip patlatır!": "<b>Swap two special tiles</b> together: both powers fire at once, each <b>2 levels stronger</b>. Rainbow + special turns that whole color into specials and blows them up!",
+"Güçlerini yükselt": "Upgrade your powers",
+"Biriken <b>{n} güç puanın</b> var. Bundan sonraki duraklar zorlaşıyor; haritadaki <span class=\"tag\">⬆️ Güçler</span> ekranından karakterlerini güçlendir.": "You have <b>{n} power points</b> saved up. The next stops get harder — strengthen your characters on the map's <span class=\"tag\">⬆️ Powers</span> screen.",
+"🔒 Kilitli: bir eşleşmeye kat ya da güçle vur": "🔒 Locked: include it in a match or hit it with a power",
+"🪨 Kaya: yanında eşleşme yap ya da güçle vur": "🪨 Rock: match next to it or hit it with a power",
+"Skor: <b>{s}</b>": "Score: <b>{s}</b>",
+"Kalan hamle: <b>{m}</b> · Skor: <b>{s}</b>": "Moves left: <b>{m}</b> · Score: <b>{s}</b>",
+"+{n} güç puanı 🔷": "+{n} power points 🔷",
+"Sonraki →": "Next →",
+"Yokluk Kapısı aşıldı! 🏆": "Gate of Nothingness conquered! 🏆",
+"BOSS yenildi! 👑": "BOSS defeated! 👑",
+"Seviye {l} tamam! 🎉": "Level {l} complete! 🎉",
+"Hamle bitti 😴": "Out of moves 😴",
+"Hedefin <b>%{p}</b>'ine ulaştın.": "You reached <b>{p}%</b> of the goal.",
+"Tekrar dene ↺": "Try again ↺",
+"Yeni rekor! 🏅": "New record! 🏅",
+"Günlük bitti": "Daily done",
+"Skor: <b>{s}</b> · Bugünkü en iyin: <b>{b}</b><br>Yarın yeni bulmaca!": "Score: <b>{s}</b> · Today's best: <b>{b}</b><br>New puzzle tomorrow!",
+"↺ Tekrar": "↺ Again",
+"🏁 Turnuva": "🏁 Tournament",
+"Tahta rekoru! 🏅": "Board record! 🏅",
+"Tahta {n} bitti": "Board {n} done",
+"Skor: <b>{s}</b> · bu tahtada en iyin: <b>{b}</b><br>Haftalık toplam: <b>{t}</b>": "Score: <b>{s}</b> · your best on this board: <b>{b}</b><br>Weekly total: <b>{t}</b>",
+"⚠️ Oyun kaydı alınamadı": "⚠️ Couldn't load the game recording",
+"▶ {n} oynuyor · {m} hamle · çıkmak için 🗺": "▶ {n} is playing · {m} moves · 🗺 to exit",
+"Tekrar bitti": "Replay finished",
+"<b>{n}</b>: {s} puan{w}<br>Aynı tahta seni bekliyor!": "<b>{n}</b>: {s} points{w}<br>The same board is waiting for you!",
+"Kendin dene →": "Try it yourself →",
+"📅 Günün Bulmacası · {d}": "📅 Daily Puzzle · {d}",
+"Seviye {l} · {w}": "Level {l} · {w}",
+"Pi Puzzle Party · Günün Bulmacası ({d}): {s} puan! Sen kaç yaparsın? 🥧": "Pi Puzzle Party · Daily Puzzle ({d}): {s} points! Can you beat it? 🥧",
+"Pi Puzzle Party · Seviye {l}'i {st} ile geçtim, {s} puan! 🥧": "Pi Puzzle Party · I beat level {l} with {st}, {s} points! 🥧",
+"Görsel indirildi, metin panoya kopyalandı 📋": "Image downloaded, text copied to clipboard 📋",
+"Skor görseli indirildi 📥": "Score image downloaded 📥",
+"Sonraki: {l}": "Next: {l}",
+"En üst kademe ✓": "Max level ✓",
+"Güçler": "Powers",
+"🔷 <b>{n}</b> güç puanı <span style=\"color:var(--txt-dim);font-size:12px\">(her yeni yıldız = 1 puan)</span>": "🔷 <b>{n}</b> power points <span style=\"color:var(--txt-dim);font-size:12px\">(every new star = 1 point)</span>",
+"İki özel taşı birleştirdiğin <b>kombolarda</b> her güç +2 kademe güçlü patlar.": "In <b>combos</b> (two special tiles swapped together) every power fires 2 levels stronger.",
+"Ayarlar": "Settings",
+"🔊 Ses efektleri": "🔊 Sound effects",
+"🎵 Müzik": "🎵 Music",
+"📳 Titreşim": "📳 Vibration",
+"🗑 İlerlemeyi sıfırla": "🗑 Reset progress",
+"tüm hakları saklıdır": "all rights reserved",
+"⚠️ Emin misin? Tüm yıldızlar ve güçler silinir — tekrar dokun": "⚠️ Are you sure? All stars and powers will be erased — tap again",
+"İlerleme sıfırlandı": "Progress reset",
+"Bu tahtadaki güçler": "Powers on this board",
+"🌈 <b>5'li</b> → gökkuşağı π · ⚡ <b>iki özel taşı takas et</b> → kombo (+2 kademe) · patlamaya yakalanan özel taşlar <b>zincirleme</b> patlar.": "🌈 <b>Match 5</b> → rainbow π · ⚡ <b>swap two specials</b> → combo (+2 levels) · specials caught in a blast <b>chain</b>-explode.",
+"Ana Ekrana Ekle": "Add to Home Screen",
+"<li>Alttaki <span class=\"share\">Paylaş ⬆︎</span> düğmesine dokun</li><li><b>Ana Ekrana Ekle</b>'yi seç</li><li>Sağ üstte <b>Ekle</b>'ye dokun</li>": "<li>Tap the <span class=\"share\">Share ⬆︎</span> button at the bottom</li><li>Choose <b>Add to Home Screen</b></li><li>Tap <b>Add</b> at the top right</li>",
+"<li>Firefox masaüstünde uygulama kurulumunu desteklemiyor.</li><li>Bu sayfayı <b>Chrome</b> ya da <b>Edge</b> ile aç, veya telefonundan kur.</li>": "<li>Firefox on desktop doesn't support installing apps.</li><li>Open this page in <b>Chrome</b> or <b>Edge</b>, or install it on your phone.</li>",
+"<li>Alttaki menüyü (<b>≡</b>) aç</li><li><b>Sayfa ekle → Ana ekran</b>'ı seç</li>": "<li>Open the bottom menu (<b>≡</b>)</li><li>Choose <b>Add page to → Home screen</b></li>",
+"<li>Sağ üstteki menüyü (<b>⋮</b>) aç</li><li><b>Uygulamayı yükle</b> ya da <b>Ana ekrana ekle</b>'yi seç</li>": "<li>Open the top-right menu (<b>⋮</b>)</li><li>Choose <b>Install app</b> or <b>Add to Home screen</b></li>",
+"<li>Sağ üstteki menüyü (<b>…</b>) aç</li><li><b>Uygulamalar → Bu siteyi uygulama olarak yükle</b>'yi seç</li>": "<li>Open the top-right menu (<b>…</b>)</li><li>Choose <b>Apps → Install this site as an app</b></li>",
+"<li>Adres çubuğunun sağındaki <b>yükle simgesine</b> (⊕ ya da 🖥️) tıkla</li><li>Simge yoksa tarayıcı menüsünü (<b>⋮</b> / <b>≡</b>) aç</li><li><b>Uygulamayı yükle</b> / <b>Sayfayı uygulama olarak yükle</b> seçeneğini seç</li>": "<li>Click the <b>install icon</b> (⊕ or 🖥️) at the right of the address bar</li><li>No icon? Open the browser menu (<b>⋮</b> / <b>≡</b>)</li><li>Choose <b>Install app</b> / <b>Install page as app</b></li>",
+"📅 Günlük sıralamada <b>{r}.</b> sıradasın": "📅 You're <b>#{r}</b> in today's ranking",
+"🏁 Haftalık sıralamada <b>{r}.</b> sıradasın": "🏁 You're <b>#{r}</b> in the weekly ranking",
+"🏆 Genel sıralamada <b>{r}.</b> sıradasın": "🏆 You're <b>#{r}</b> in the overall ranking",
+"Takma adı değiştir": "Change nickname",
+"Çevrimiçi sıralamaya katıl": "Join the online ranking",
+"Kazandığın seviyeler ve günün bulmacası skorların <b>herkese açık sıralamada</b> görünsün, arkadaşlarınla yarış.": "Show your completed levels and daily puzzle scores in the <b>public ranking</b> and compete with friends.",
+"Takma ad (2–16 karakter)": "Nickname (2–16 characters)",
+"Gönderilen: takma ad, rastgele bir cihaz kimliği ve oyun sonuçların (doğrulama için hamle listesi dahil). Gerçek ad, e-posta, konum <b>yok</b>. Ayarlardan istediğin an listeden çıkabilir ya da tüm verini silebilirsin.": "What's sent: your nickname, a random device ID and your game results (including the move list, for verification). <b>No</b> real name, email or location. You can leave the list or delete all your data at any time in Settings.",
+"Sıralamaya, katıldıktan sonra kazandığın seviyeler sayılır.": "Levels you complete after joining count toward the ranking.",
+"Şimdi değil": "Not now",
+"Kaydet": "Save",
+"Katıl": "Join",
+"2–16 karakter: harf, rakam, boşluk, _ . -": "2–16 characters: letters, digits, space, _ . -",
+"🏆 Hoş geldin, <b>{n}</b>!": "🏆 Welcome, <b>{n}</b>!",
+"Sunucuya ulaşılamadı, biraz sonra tekrar dene": "Couldn't reach the server, try again shortly",
+"Sunucuya ulaşılamadı": "Couldn't reach the server",
+"⚠️ Sunucuya ulaşılamadı": "⚠️ Couldn't reach the server",
+"π İsabeti": "π Bullseye",
+"Bir oyunu 3·1·4 ile başlayan puanla bitir (3140, 31405 …)": "Finish a game with a score starting 3·1·4 (3140, 31405 …)",
+"31'lik Patlama": "31 Blast",
+"Tek hamlede 31 ya da daha çok taş patlat": "Clear 31 or more tiles in a single move",
+"14 Gün Seri": "14-Day Streak",
+"Günün bulmacasını 14 gün üst üste oyna": "Play the daily puzzle 14 days in a row",
+"112. seviyeyi, son durağı geç": "Beat level 112, the final stop",
+"Günün Birincisi": "Daily Champion",
+"Bir günün bulmacasını 1. bitir": "Finish 1st in a daily puzzle",
+"Haftanın Şampiyonu": "Weekly Champion",
+"Haftalık turnuvayı 1. bitir": "Finish 1st in the weekly tournament",
+"{e} Yeni rozet: <b>{n}</b>": "{e} New badge: <b>{n}</b>",
+"Öneriler yükleniyor…": "Loading suggestions…",
+"Öneri:": "Suggestions:",
+"Başka öneriler": "More suggestions",
+"Aktarım kodun": "Your transfer code",
+"Yeni telefonda oyunu aç → ⚙️ Ayarlar → <b>📥 Kodum var</b> → bu kodu yaz.<br><b>24 saat</b> geçerli, <b>tek kullanımlık</b>. Seviyelerin, yıldızların, güçlerin, takma adın, rozetlerin ve grupların taşınır.<br>Kodu kimseyle paylaşma: kodu giren kişi ilerlemeni alır.": "On your new phone open the game → ⚙️ Settings → <b>📥 I have a code</b> → enter this code.<br>Valid for <b>24 hours</b>, <b>single use</b>. Your levels, stars, powers, nickname, badges and groups move over.<br>Don't share it: whoever enters the code gets your progress.",
+"📋 Kopyala": "📋 Copy",
+"✓ Kopyalandı": "✓ Copied",
+"Kodla ilerleme al": "Get progress with a code",
+"Eski telefonunda ⚙️ Ayarlar → <b>📤 Kod oluştur</b> ile aldığın 8 haneli kodu yaz.": "Enter the 8-character code from ⚙️ Settings → <b>📤 Create code</b> on your old phone.",
+"Devam": "Continue",
+"Kod 8 harf/rakamdan oluşur (ör. AB3D-EF7H)": "The code has 8 letters/digits (e.g. AB3D-EF7H)",
+"İlerlemeyi al?": "Take this progress?",
+"takma ad <b>{x}</b>": "nickname <b>{x}</b>",
+"<b>Gelen:</b> seviye <b>{u}</b> açık · <b>{s}</b>★{n}<br><b>Bu telefondaki:</b> seviye {mu} · {ms}★<br><br>Bu telefondaki ilerleme <b>gelen ilerlemeyle değiştirilecek</b>. Kod bu işlemle kullanılmış olur.": "<b>Incoming:</b> level <b>{u}</b> unlocked · <b>{s}</b>★{n}<br><b>On this phone:</b> level {mu} · {ms}★<br><br>The progress on this phone <b>will be replaced</b> by the incoming progress. This uses up the code.",
+"📥 Al": "📥 Take",
+"📥 İlerlemen taşındı: seviye <b>{u}</b> · {s}★": "📥 Progress transferred: level <b>{u}</b> · {s}★",
+"Henüz kimse yok. İlk sen ol! 🥇": "Nobody here yet. Be the first! 🥇",
+"Yükleniyor…": "Loading…",
+"Sv": "Lv",
+"{n} oyuncu · en yüksek seviye, sonra yıldız, sonra puan": "{n} players · highest level, then stars, then points",
+"herkes aynı tahtayla": "everyone on the same board",
+"▶ Birincinin oyununu izle": "▶ Watch the leader's game",
+"{a}/{b} tahta": "{a}/{b} boards",
+"🏁 {b} tahtanın toplamı · sıfırlanmaya {r} · birinci 🏆 rozet alır": "🏁 Total of {b} boards · resets in {r} · the winner gets 🏆",
+"🏁 Turnuvaya git": "🏁 Go to tournament",
+"Seviye {l}": "Level {l}",
+"%<b>{p}</b> geçiyor": "<b>{p}%</b> pass",
+"{n} deneme": "{n} tries",
+"Oyuncuların en çok takıldığı seviyeler (en az 5 deneme)": "Levels where players get stuck most (at least 5 tries)",
+"Henüz yeterli veri yok.": "Not enough data yet.",
+"⚠️ Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.": "⚠️ Couldn't reach the server. Check your internet connection.",
+"{w} için önce sıralamaya katılman gerekiyor (yalnızca takma ad).": "{w}: join the ranking first (just a nickname).",
+"🏆 Katıl": "🏆 Join",
+"π Puzzle Party'de \"{n}\" grubuma katıl, kim daha yukarıda görelim! Kod: {c}": "Join my \"{n}\" group in π Puzzle Party and let's see who climbs higher! Code: {c}",
+"🔗 Davet linki kopyalandı": "🔗 Invite link copied",
+"Kod: <b>{c}</b>": "Code: <b>{c}</b>",
+"Arkadaş grupları": "Friend groups",
+"Rozet kazanmak": "Earning badges",
+"Grup adı (ör. Kemal Ailesi)": "Group name (e.g. Smith Family)",
+"6 harfli kod": "6-letter code",
+"Kur": "Create",
+"➕ Grup kur": "➕ Create group",
+"🔗 Kodla katıl": "🔗 Join with code",
+"👥 <b>{n}</b> kuruldu! Şimdi arkadaşlarını davet et": "👥 <b>{n}</b> created! Now invite your friends",
+"👥 <b>{n}</b> grubuna katıldın": "👥 You joined <b>{n}</b>",
+"👥 Ailenle, arkadaşlarınla <b>kendi sıralamanızı</b> kurun. Grup kur, davet linkini paylaş; yalnızca grup üyeleri birbirini görür.": "👥 Start <b>your own ranking</b> with family and friends. Create a group and share the invite link — only members see each other.",
+"Bugün": "Today",
+"Kod": "Code",
+"{n}/50 üye": "{n}/50 members",
+"📤 Davet et": "📤 Invite",
+"🚪 Ayrıl": "🚪 Leave",
+"Emin misin? Tekrar dokun": "Are you sure? Tap again",
+"👥 {n} grubundan ayrıldın": "👥 You left {n}",
+"⚠️ Davet edildiğin grup bulunamadı": "⚠️ The group you were invited to wasn't found",
+"Gruba davet edildin": "You've been invited to a group",
+"<b>{g}</b> grubunda {n} kişi var:": "<b>{g}</b> has {n} members:",
+"Katılırsan yalnızca grup üyeleri birbirinin seviyesini ve skorlarını görür.": "If you join, only group members see each other's levels and scores.",
+"👥 Katıl": "👥 Join",
+"🔥 Günlük serin: <b>{s}</b> gün · {a}/{b} rozet · rozetler sıralamada adının yanında görünür": "🔥 Daily streak: <b>{s}</b> days · {a}/{b} badges · badges show next to your name in rankings",
+"Sıralama": "Ranking",
+"Genel": "Overall",
+"Grup": "Group",
+"Rozet": "Badges",
+"Zor": "Hard",
+"🏆 Çevrimiçi sıralama": "🏆 Online ranking",
+"Sıralamaya katıl": "Join the ranking",
+"Takma ad": "Nickname",
+"Değiştir": "Change",
+"👁 Listede görün": "👁 Show me in lists",
+"📲 Başka telefona taşı": "📲 Move to another phone",
+"📤 Kod oluştur": "📤 Create code",
+"📥 Kodum var": "📥 I have a code",
+"🧹 Çevrimiçi verilerimi sil": "🧹 Delete my online data",
+"Sıralamadan çıktın. Verilerin duruyor; silmek için ayarlardaki düğmeyi kullan.": "You left the ranking. Your data is kept; use the button in Settings to delete it.",
+"🏆 Sıralamaya geri döndün": "🏆 You're back in the ranking",
+"👁 Artık listede görünmüyorsun": "👁 You're now hidden from lists",
+"👁 Listede görünüyorsun": "👁 You're visible in lists",
+"⚠️ Sunucudaki tüm sonuçların silinsin mi? Tekrar dokun": "⚠️ Delete all your results on the server? Tap again",
+"🧹 Çevrimiçi verilerin silindi": "🧹 Your online data was deleted",
+"⚠️ Silinemedi: sunucuya ulaşılamadı": "⚠️ Couldn't delete: server unreachable"
+};
+function T(str, v){
+  let r = LANG === "en" && EN[str] != null ? EN[str] : str;
+  if(v) r = r.replace(/\{(\w+)\}/g, (m, k) => v[k] != null ? v[k] : m);
+  return r;
+}
+const fmt = n => (+n || 0).toLocaleString(LOC);
+document.documentElement.lang = LANG;
+document.querySelectorAll("[data-t]").forEach(el => { el.textContent = T(el.dataset.t); });
+document.querySelectorAll("[data-tt]").forEach(el => { el.title = T(el.dataset.tt); });
+
+// ======================================================================
 // Karakterler ve güçler
 // ======================================================================
 const CHARS = [
@@ -1031,6 +1283,23 @@ const CHARS = [
   { name:"Hayalet", color:"rgba(235,235,250,.92)",p:"👻", power:"Yok Oluş",       lv:["Elmas r2, +2 hamle","Elmas r3, +2 hamle","Elmas r3, +3 hamle","Elmas r4, +3 hamle"] },
   { name:"Bilge",   color:"rgba(181,121,58,.8)",  p:"📜", power:"Büyük Bilgelik", lv:["Satır + sütun + 4×4","Satır + sütun + 5×5","3 satır + 3 sütun + 5×5","Tüm tahta"] }
 ];
+const CHARS_EN = [
+  { name:"Grumpy",     power:"Cross Blast",   lv:["3×3 area","4×4 area","5×5 area","7×7 area"] },
+  { name:"Happy",      power:"Color Party",   lv:["All of 1 random color","1 color + 3×3","All of 2 colors","2 colors + 3×3"] },
+  { name:"Sleepy",     power:"Rest",          lv:["Column, +1 move","Column, +2 moves","Column + row, +2 moves","3 columns + row, +3 moves"] },
+  { name:"Dizzy",      power:"Chaos",         lv:["9 scattered tiles","13 scattered tiles","18 scattered tiles","26 scattered tiles"] },
+  { name:"Cool",       power:"Beam",          lv:["Row + column","Row + column + 3×3","3 rows + 3 columns","Whole board"] },
+  { name:"Lovey",      power:"Love Wave",     lv:["Plus (radius 2)","Plus (radius 3)","Plus r3 + 3×3","Giant plus + 3×3"] },
+  { name:"Determined", power:"X-Beam",        lv:["Both diagonals (X)","X + 3×3","Thick X + 3×3","Thick X + row + column"] },
+  { name:"Genius",     power:"Smart Sweep",   lv:["Most common color","Most common color + 3×3","Top 2 colors","Top 3 colors"] },
+  { name:"Ghost",      power:"Vanish",        lv:["Diamond r2, +2 moves","Diamond r3, +2 moves","Diamond r3, +3 moves","Diamond r4, +3 moves"] },
+  { name:"Sage",       power:"Great Wisdom",  lv:["Row + column + 4×4","Row + column + 5×5","3 rows + 3 columns + 5×5","Whole board"] }
+];
+if(LANG === "en") CHARS.forEach((c, i) => Object.assign(c, CHARS_EN[i]));
+const WORLD_EN = ["π Valley 🌱", "Number Forest 🌲", "Fraction Caves 💎", "Infinity Desert ♾️", "Theorem Peak ⛰️", "Geometry Islands 🏝️",
+  "Prime Swamp 🐸", "Logarithm Valley 📉", "Probability Harbor ⚓", "Matrix Maze 🧩", "Derivative Cliff 🪂", "Integral River 🌊",
+  "Fractal Forest ❄️", "Quantum Void 🌌", "Chaos Storm 🌀", "Gate of Nothingness 🚪"];
+const worldName = w => LANG === "en" ? WORLD_EN[w - 1] : LG.WORLD_NAMES[w - 1];
 const UPG_COST = { 2: 5, 3: 10 };         // güç puanı (yıldız) maliyeti
 const sprite = t => `<img src="${SPRITES[t]}" alt="">`;
 
@@ -1135,7 +1404,7 @@ function nextCard(){
   const c = item.card;
   mcard.innerHTML = (c.icon ? `<div class="micon">${c.icon}</div>` : "") + `<h3>${c.title}</h3><div class="mbody">${c.body || ""}</div><div class="mbtns"></div>`;
   const btns = mcard.querySelector(".mbtns");
-  (c.buttons || [{ label:"Tamam", primary:true }]).forEach(b => {
+  (c.buttons || [{ label:T("Tamam"), primary:true }]).forEach(b => {
     const el = document.createElement("button"); el.className = "btn" + (b.primary ? "" : " ghost"); el.textContent = b.label;
     el.onclick = () => { const keep = b.onClick && b.onClick(el) === false; if(keep) return; item.res(b.value); nextCard(); };
     btns.appendChild(el);
@@ -1279,7 +1548,7 @@ function hudUpdate(){
   $("movesBox").classList.toggle("low", s.moves <= 5 && G.mode === "level");
   if(G.mode === "daily" || G.mode === "weekly"){
     const best = G.mode === "daily" ? (progress.daily[G.spec.dateKey] || 0) : weeklyBests(G.spec.weekKey)[G.spec.board];
-    $("goalIcon").textContent = G.mode === "daily" ? "📅" : "🏁"; $("goalText").innerHTML = `En iyi: <b>${Math.max(best, G.shownScore)}</b>`;
+    $("goalIcon").textContent = G.mode === "daily" ? "📅" : "🏁"; $("goalText").innerHTML = T("En iyi: <b>{n}</b>", { n: Math.max(best, G.shownScore) });
     $("goalBar").style.width = "0%"; return;
   }
   if(G.mode === "replay"){
@@ -1287,9 +1556,9 @@ function hudUpdate(){
     $("goalBar").style.width = Math.min(100, Math.round(G.shownScore / Math.max(1, G.replay.score) * 100)) + "%"; return;
   }
   const p = E.progress(s);
-  if(goal.type === "score"){ $("goalIcon").textContent = "🎯"; $("goalText").innerHTML = `Hedef: <b>${goal.value}</b>`; }
-  else if(goal.type === "collect"){ $("goalIcon").innerHTML = sprite(goal.t); $("goalText").innerHTML = `Topla: <b>${p.have}/${p.need}</b>`; }
-  else { $("goalIcon").textContent = "🧊"; $("goalText").innerHTML = `Buz: <b>${p.need - p.have}</b> kaldı`; }
+  if(goal.type === "score"){ $("goalIcon").textContent = "🎯"; $("goalText").innerHTML = T("Hedef: <b>{n}</b>", { n: goal.value }); }
+  else if(goal.type === "collect"){ $("goalIcon").innerHTML = sprite(goal.t); $("goalText").innerHTML = T("Topla: <b>{a}/{b}</b>", { a: p.have, b: p.need }); }
+  else { $("goalIcon").textContent = "🧊"; $("goalText").innerHTML = T("Buz: <b>{n}</b> kaldı", { n: p.need - p.have }); }
   const have = goal.type === "score" ? Math.min(G.shownScore, goal.value) : p.have;
   $("goalBar").style.width = Math.min(100, Math.round(have / p.need * 100)) + "%";
 }
@@ -1302,8 +1571,8 @@ async function playFrames(frames){
       await sleep(130); render(fr); continue;
     }
     if(fr.kind === "fall"){ render(fr); for(const d of boardEl.children) d.classList.add("drop"); await sleep(170); continue; }
-    if(fr.kind === "stone"){ render(fr); const p = fr.cells[0]; floatText(G.spec.rule && G.spec.rule.name === "Yokluk" ? "Yokluk!" : "Kaya!", p); burst("💨", p, 10); beep(110, .3, "sawtooth", .08); vibrate(60); await sleep(260); continue; }
-    if(fr.kind === "shuffle"){ floatText("Karıştırılıyor…", null, true); await sleep(250); render(fr); for(const d of boardEl.children) d.classList.add("drop"); await sleep(260); continue; }
+    if(fr.kind === "stone"){ render(fr); const p = fr.cells[0]; floatText(G.spec.rule && G.spec.rule.name === "Yokluk" ? T("Yokluk!") : T("Kaya!"), p); burst("💨", p, 10); beep(110, .3, "sawtooth", .08); vibrate(60); await sleep(260); continue; }
+    if(fr.kind === "shuffle"){ floatText(T("Karıştırılıyor…"), null, true); await sleep(250); render(fr); for(const d of boardEl.children) d.classList.add("drop"); await sleep(260); continue; }
     // patlama kareleri: match / ability / rainbow / chain / combo
     if(fr.kind === "match"){ beep(360 + fr.chain * 70, .13, "triangle", .08); vibrate(12); }
     else abilityFx(fr);
@@ -1319,7 +1588,7 @@ async function playFrames(frames){
     hudUpdate();
     await sleep(fr.kind === "match" ? 200 : 260);
     render(fr, fr.created);
-    if(fr.created.some(c => c.sp === E.SP_RAINBOW)) toast("🌈 Gökkuşağı π! Bir taşla takas et, o rengin hepsi gider", 2600);
+    if(fr.created.some(c => c.sp === E.SP_RAINBOW)) toast(T("🌈 Gökkuşağı π! Bir taşla takas et, o rengin hepsi gider"), 2600);
     await sleep(fr.created.length ? 160 : 40);
   }
 }
@@ -1335,10 +1604,10 @@ async function startLevel(l){
   const seed = newSeed(), upg = upgArray();
   G = { mode:"level", level:l, spec, seed, upg, moves:[], s: E.createState(spec, { rand: E.mulberry32(seed), upgrades: upg }), shownScore:0 };
   showGame();
-  $("lvlLabel").textContent = spec.boss ? "BOSS" : "Seviye"; $("lvlV").textContent = l;
+  $("lvlLabel").textContent = spec.boss ? "BOSS" : T("Seviye"); $("lvlV").textContent = l;
   const rule = spec.rule;
   $("ruleText").style.display = rule ? "block" : "none";
-  if(rule) $("ruleText").textContent = (rule.name === "Yokluk" ? "🚪 Yokluk: " : "⚠️ Kaya yağmuru: ") + `her ${rule.stoneEvery} hamlede bir taş kayaya dönüşür`;
+  if(rule) $("ruleText").textContent = (rule.name === "Yokluk" ? T("🚪 Yokluk: ") : T("⚠️ Kaya yağmuru: ")) + T("her {n} hamlede bir taş kayaya dönüşür", { n: rule.stoneEvery });
   music.setMode(spec.boss || spec.world === LG.WORLD_COUNT ? "boss" : "calm");
   render(G.s); hudUpdate();
   await introCards(spec);
@@ -1348,12 +1617,12 @@ async function startDaily(){
   const key = todayKey(), spec = LG.dailySpec(key);
   G = { mode:"daily", level:0, spec, seed: spec.seed, moves:[], s: E.createState(spec, { rand: E.mulberry32(spec.seed) }), shownScore:0 };
   showGame();
-  $("lvlLabel").textContent = "Günlük"; $("lvlV").textContent = key.slice(5).replace("-", ".");
+  $("lvlLabel").textContent = T("Günlük"); $("lvlV").textContent = key.slice(5).replace("-", ".");
   $("ruleText").style.display = "none";
   music.setMode("calm");
   render(G.s); hudUpdate();
   if(!progress.seen.daily){ progress.seen.daily = 1; saveProgress();
-    await showCard({ icon:"📅", title:"Günün Bulmacası", body:"Bugün herkes <b>aynı tahtayla</b> oynuyor; düşen taşlar bile aynı. 25 hamlede en yüksek puanı yap, sonucu paylaş ve arkadaşlarınla karşılaştır. Her gün yeni bulmaca!" }); }
+    await showCard({ icon:"📅", title:T("Günün Bulmacası"), body:T("Bugün herkes <b>aynı tahtayla</b> oynuyor; düşen taşlar bile aynı. 25 hamlede en yüksek puanı yap, sonucu paylaş ve arkadaşlarınla karşılaştır. Her gün yeni bulmaca!") }); }
   armHint();
 }
 
@@ -1363,26 +1632,26 @@ async function startWeekly(b){
   const wk = weekNow(), spec = LG.weeklySpec(wk, b);
   G = { mode:"weekly", level:0, spec, seed: spec.seed, moves:[], s: E.createState(spec, { rand: E.mulberry32(spec.seed) }), shownScore:0 };
   showGame();
-  $("lvlLabel").textContent = "Hafta"; $("lvlV").textContent = "T" + (b + 1);
+  $("lvlLabel").textContent = T("Hafta"); $("lvlV").textContent = "T" + (b + 1);
   $("ruleText").style.display = "none";
   music.setMode(b >= 5 ? "boss" : "calm");
   render(G.s); hudUpdate();
   if(!progress.seen.weekly){ progress.seen.weekly = 1; saveProgress();
-    await showCard({ icon:"🏁", title:"Haftalık Turnuva", body:`Her hafta herkes <b>aynı ${LG.WEEKLY_BOARDS} tahtayla</b> oynar. Her tahtada ${LG.WEEKLY_MOVES} hamle var; her tahtadaki <b>en iyi</b> skorun toplanır. Tahtaları istediğin kadar tekrar oyna.<br><br>Turnuva <b>pazartesi 03:00</b>'te (TR) sıfırlanır; haftanın birincisi 🏆 rozet kazanır.` }); }
+    await showCard({ icon:"🏁", title:T("Haftalık Turnuva"), body:T("Her hafta herkes <b>aynı {b} tahtayla</b> oynar. Her tahtada {m} hamle var; her tahtadaki <b>en iyi</b> skorun toplanır. Tahtaları istediğin kadar tekrar oyna.<br><br>Turnuva <b>pazartesi 03:00</b>'te (TR) sıfırlanır; haftanın birincisi 🏆 rozet kazanır.", { b: LG.WEEKLY_BOARDS, m: LG.WEEKLY_MOVES }) }); }
   armHint();
 }
 function untilReset(){
   const ms = LG.weekStart(new Date()) + 7 * 86400000 - Date.now(), d = Math.floor(ms / 86400000), h = Math.floor(ms % 86400000 / 3600000);
-  return d ? `${d} gün ${h} sa` : `${h} sa ${Math.floor(ms % 3600000 / 60000)} dk`;
+  return d ? T("{d} gün {h} sa", { d: d, h: h }) : T("{h} sa {m} dk", { h: h, m: Math.floor(ms % 3600000 / 60000) });
 }
 function weeklyCard(){
   const wk = weekNow(), best = weeklyBests(wk), total = best.reduce((a, b) => a + b, 0);
-  return showCard({ icon:"🏁", title:"Haftalık Turnuva",
-    body:`<div style="text-align:center;font-size:12.5px;color:var(--txt-dim)">${+wk.slice(6)}. hafta (${wk.slice(0, 4)}) · sıfırlanmaya <b>${untilReset()}</b></div>
-      <div class="wk">${best.map((v, b) => `<button data-wb="${b}" class="${v ? "done" : ""}">T${b + 1}<b>${v ? v.toLocaleString("tr-TR") : "—"}</b><span>${b >= 5 ? "zor" : b >= 3 ? "orta" : "kolay"}</span></button>`).join("")}
-      <button data-wb="total" disabled style="cursor:default">Toplam<b>${total.toLocaleString("tr-TR")}</b><span>puan</span></button></div>
-      <div class="lbnote">Tahtaya dokun ve oyna · her tahtada en iyi skorun sayılır</div>`,
-    buttons: ONLINE ? [{ label:"Kapat" }, { label:"🏆 Sıralama", primary:true, value:"board" }] : [{ label:"Kapat", primary:true }],
+  return showCard({ icon:"🏁", title:T("Haftalık Turnuva"),
+    body:`<div style="text-align:center;font-size:12.5px;color:var(--txt-dim)">${T("{w}. hafta ({y}) · sıfırlanmaya <b>{r}</b>", { w: +wk.slice(6), y: wk.slice(0, 4), r: untilReset() })}</div>
+      <div class="wk">${best.map((v, b) => `<button data-wb="${b}" class="${v ? "done" : ""}">T${b + 1}<b>${v ? v.toLocaleString(LOC) : "—"}</b><span>${b >= 5 ? T("zor") : b >= 3 ? T("orta") : T("kolay")}</span></button>`).join("")}
+      <button data-wb="total" disabled style="cursor:default">${T("Toplam")}<b>${total.toLocaleString(LOC)}</b><span>${T("puan")}</span></button></div>
+      <div class="lbnote">${T("Tahtaya dokun ve oyna · her tahtada en iyi skorun sayılır")}</div>`,
+    buttons: ONLINE ? [{ label:T("Kapat") }, { label:T("🏆 Sıralama"), primary:true, value:"board" }] : [{ label:T("Kapat"), primary:true }],
     onOpen(card){ card.querySelectorAll("[data-wb]").forEach(el => { if(el.dataset.wb !== "total") el.onclick = () => closeCard({ play:+el.dataset.wb }); }); }
   }).then(v => { if(v === "board") openBoard("hafta"); else if(v && v.play != null) startWeekly(v.play); });
 }
@@ -1390,23 +1659,20 @@ function weeklyCard(){
 // Tanıtım kartları (ilk karşılaşmada bir kez)
 async function introCards(spec){
   const cards = [], seen = progress.seen, mark = k => { seen[k] = 1; };
-  if(!seen.welcome){ mark("welcome"); cards.push({ icon:sprite(1), title:"Hoş geldin!", body:
-    "<ol><li>Yan yana iki π'nin yerini değiştir, aynı renkten <b>3 veya daha fazlasını</b> diz.</li>"+
-    "<li><b>4'lü</b> eşleşme o karakterin <b>altın parıltılı özel taşını</b> yaratır. Dokun, gücü patlasın.</li>"+
-    "<li><b>5'li</b> eşleşme <b>🌈 gökkuşağı π</b> yaratır. Bir taşla takas et, o rengin hepsi gider.</li>"+
-    "<li>Takılırsan 💡 ipucu var.</li></ol>" }); }
-  if(spec.goal.type === "collect" && !seen.collect){ mark("collect"); cards.push({ icon:sprite(spec.goal.t), title:"Toplama görevi", body:`Bu seviyede puan değil, <b>${CHARS[spec.goal.t].name} π</b> topluyorsun. Hedef sayıya hamlen bitmeden ulaş. Kalan her hamle yıldızına yazılır.` }); }
-  if(spec.goal.type === "ice" && !seen.ice){ mark("ice"); cards.push({ icon:"🧊", title:"Buz kır", body:"Bazı karelerin zemini buzlu. O karede bir taş patlayınca buz kırılır; <b>çift katlı</b> buz iki vuruş ister. Tüm buzu kır!" }); }
-  if(spec.locks && !seen.lock){ mark("lock"); cards.push({ icon:"🔒", title:"Kilitli taşlar", body:"Kafesli taşlar <b>takas edilemez</b>. Onları bir eşleşmeye dahil et ya da bir güçle vur, kafes kırılır." }); }
-  if(spec.stones && !seen.stone){ mark("stone"); cards.push({ icon:"🪨", title:"Kayalar", body:"Kayalar eşleşmez, takas edilmez. <b>Yanında bir eşleşme</b> yap ya da bir güçle vur, kırılır. Çatlak kayalar iki vuruş ister." }); }
+  if(!seen.welcome){ mark("welcome"); cards.push({ icon:sprite(1), title:T("Hoş geldin!"), body:
+    T("<ol><li>Yan yana iki π'nin yerini değiştir, aynı renkten <b>3 veya daha fazlasını</b> diz.</li><li><b>4'lü</b> eşleşme o karakterin <b>altın parıltılı özel taşını</b> yaratır. Dokun, gücü patlasın.</li><li><b>5'li</b> eşleşme <b>🌈 gökkuşağı π</b> yaratır. Bir taşla takas et, o rengin hepsi gider.</li><li>Takılırsan 💡 ipucu var.</li></ol>") }); }
+  if(spec.goal.type === "collect" && !seen.collect){ mark("collect"); cards.push({ icon:sprite(spec.goal.t), title:T("Toplama görevi"), body:T("Bu seviyede puan değil, <b>{c} π</b> topluyorsun. Hedef sayıya hamlen bitmeden ulaş. Kalan her hamle yıldızına yazılır.", { c: CHARS[spec.goal.t].name }) }); }
+  if(spec.goal.type === "ice" && !seen.ice){ mark("ice"); cards.push({ icon:"🧊", title:T("Buz kır"), body:T("Bazı karelerin zemini buzlu. O karede bir taş patlayınca buz kırılır; <b>çift katlı</b> buz iki vuruş ister. Tüm buzu kır!") }); }
+  if(spec.locks && !seen.lock){ mark("lock"); cards.push({ icon:"🔒", title:T("Kilitli taşlar"), body:T("Kafesli taşlar <b>takas edilemez</b>. Onları bir eşleşmeye dahil et ya da bir güçle vur, kafes kırılır.") }); }
+  if(spec.stones && !seen.stone){ mark("stone"); cards.push({ icon:"🪨", title:T("Kayalar"), body:T("Kayalar eşleşmez, takas edilmez. <b>Yanında bir eşleşme</b> yap ya da bir güçle vur, kırılır. Çatlak kayalar iki vuruş ister.") }); }
   if(spec.rule && !seen["rule_" + spec.rule.name]){ mark("rule_" + spec.rule.name); cards.push(spec.rule.name === "Yokluk"
-    ? { icon:"🚪", title:"Yokluk Kapısı", body:`Son durağa hoş geldin. Burada <b>her ${spec.rule.stoneEvery} hamlede bir taş yokluğa düşer</b> ve kayaya dönüşür. Oyunun en zor yeri, bol şans!` }
-    : { icon:"👑", title:"BOSS seviyesi", body:`BOSS'larda <b>kaya yağmuru</b> var: her ${spec.rule.stoneEvery} hamlede bir taş kayaya dönüşür. Kayaları yanlarında eşleşme yaparak kır.` }); }
+    ? { icon:"🚪", title:T("Yokluk Kapısı"), body:T("Son durağa hoş geldin. Burada <b>her {n} hamlede bir taş yokluğa düşer</b> ve kayaya dönüşür. Oyunun en zor yeri, bol şans!", { n: spec.rule.stoneEvery }) }
+    : { icon:"👑", title:T("BOSS seviyesi"), body:T("BOSS'larda <b>kaya yağmuru</b> var: her {n} hamlede bir taş kayaya dönüşür. Kayaları yanlarında eşleşme yaparak kır.", { n: spec.rule.stoneEvery }) }); }
   const intro = LG.introWorldChar(spec.world);
   if(intro >= 0 && !seen["char" + intro]){ mark("char" + intro); const ch = CHARS[intro];
-    cards.push({ icon:sprite(intro), title:`Yeni karakter: ${ch.name}!`, body:`<b>${ch.name} π</b> artık tahtada. 4'lü eşleştirince özel taşı doğar.<br><br>Gücü: <b>${ch.power}</b> — ${ch.lv[0]}.<br><span class="tag">⬆️ Güçler</span> ekranından yükseltebilirsin.` }); }
-  if(spec.level === 8 && !seen.combo){ mark("combo"); cards.push({ icon:"⚡", title:"Kombo ipucu", body:"İki özel taşı <b>yan yana takas et</b>: iki güç birden ve ikisi de <b>2 kademe güçlü</b> patlar. Gökkuşağı + özel taş ise o rengin tamamını özel taşa çevirip patlatır!" }); }
-  if((spec.world === 5 || spec.world === 11) && !seen["upg" + spec.world] && piPoints() >= UPG_COST[2]){ mark("upg" + spec.world); cards.push({ icon:"⬆️", title:"Güçlerini yükselt", body:`Biriken <b>${piPoints()} güç puanın</b> var. Bundan sonraki duraklar zorlaşıyor; haritadaki <span class="tag">⬆️ Güçler</span> ekranından karakterlerini güçlendir.` }); }
+    cards.push({ icon:sprite(intro), title:T("Yeni karakter: {c}!", { c: ch.name }), body:T("<b>{c} π</b> artık tahtada. 4'lü eşleştirince özel taşı doğar.<br><br>Gücü: <b>{p}</b> — {l}.<br><span class=\"tag\">⬆️ Güçler</span> ekranından yükseltebilirsin.", { c: ch.name, p: ch.power, l: ch.lv[0] }) }); }
+  if(spec.level === 8 && !seen.combo){ mark("combo"); cards.push({ icon:"⚡", title:T("Kombo ipucu"), body:T("İki özel taşı <b>yan yana takas et</b>: iki güç birden ve ikisi de <b>2 kademe güçlü</b> patlar. Gökkuşağı + özel taş ise o rengin tamamını özel taşa çevirip patlatır!") }); }
+  if((spec.world === 5 || spec.world === 11) && !seen["upg" + spec.world] && piPoints() >= UPG_COST[2]){ mark("upg" + spec.world); cards.push({ icon:"⬆️", title:T("Güçlerini yükselt"), body:T("Biriken <b>{n} güç puanın</b> var. Bundan sonraki duraklar zorlaşıyor; haritadaki <span class=\"tag\">⬆️ Güçler</span> ekranından karakterlerini güçlendir.", { n: piPoints() }) }); }
   if(cards.length) saveProgress();
   for(const c of cards) await showCard(c);
 }
@@ -1461,7 +1727,7 @@ function tapCell(i){
   if(!G || busy || modalOpen || G.mode === "replay") return;
   const x = G.s.grid[i]; if(!x) return;
   if(x.t === E.STONE || x.lock){ const d = cellEl(i); d.classList.add("shakeX"); setTimeout(() => d.classList.remove("shakeX"), 320);
-    toast(x.lock ? "🔒 Kilitli: bir eşleşmeye kat ya da güçle vur" : "🪨 Kaya: yanında eşleşme yap ya da güçle vur", 1800); clearSel(); return; }
+    toast(x.lock ? T("🔒 Kilitli: bir eşleşmeye kat ya da güçle vur") : T("🪨 Kaya: yanında eşleşme yap ya da güçle vur"), 1800); clearSel(); return; }
   if(sel == null){ if(x.sp){ doMove({ kind:"tap", i }); return; } sel = i; cellEl(i).classList.add("sel"); return; }
   if(sel === i){ clearSel(); return; }
   if(E.adjacent(sel, i)){ const a = sel; clearSel(); doMove({ kind:"swap", a, b:i }); }
@@ -1503,21 +1769,21 @@ function winLevel(){
   arp([523, 659, 784, 1047], 90, "triangle"); vibrate([40, 60, 40, 60, 120]);
   for(let k = 0; k < 6; k++) setTimeout(() => burst("🎉", Math.floor(Math.random() * 49), 6), k * 120);
   const last = l >= LG.LEVEL_COUNT;
-  const msg = (G.spec.goal.type === "score" ? `Skor: <b>${G.s.score}</b>` : `Kalan hamle: <b>${G.s.moves}</b> · Skor: <b>${G.s.score}</b>`) +
-    (gained ? `<br>+${gained} güç puanı 🔷` : "");
-  const btns = [{ label:"🗺 Harita", onClick: showMap }, { label:"📤 Paylaş", onClick: () => shareResult({ stars, score:G.s.score, level:l }) }];
-  if(!last) btns.push({ label:"Sonraki →", primary:true, onClick: () => { hideOverlay(); startLevel(l + 1); } });
+  const msg = (G.spec.goal.type === "score" ? T("Skor: <b>{s}</b>", { s: G.s.score }) : T("Kalan hamle: <b>{m}</b> · Skor: <b>{s}</b>", { m: G.s.moves, s: G.s.score })) +
+    (gained ? "<br>" + T("+{n} güç puanı 🔷", { n: gained }) : "");
+  const btns = [{ label:T("🗺 Harita"), onClick: showMap }, { label:T("📤 Paylaş"), onClick: () => shareResult({ stars, score:G.s.score, level:l }) }];
+  if(!last) btns.push({ label:T("Sonraki →"), primary:true, onClick: () => { hideOverlay(); startLevel(l + 1); } });
   reportRun(true);
-  overlay(last ? "Yokluk Kapısı aşıldı! 🏆" : (G.spec.boss ? "BOSS yenildi! 👑" : `Seviye ${l} tamam! 🎉`), "★".repeat(stars) + "☆".repeat(3 - stars), msg, btns);
+  overlay(last ? T("Yokluk Kapısı aşıldı! 🏆") : (G.spec.boss ? T("BOSS yenildi! 👑") : T("Seviye {l} tamam! 🎉", { l: l })), "★".repeat(stars) + "☆".repeat(3 - stars), msg, btns);
 }
 function loseLevel(){
   clearHint();
   arp([392, 330, 262], 110, "sawtooth"); vibrate(200);
   const p = E.progress(G.s), pct = Math.round(p.have / p.need * 100);
   reportRun(false);
-  overlay("Hamle bitti 😴", "☆☆☆", `Hedefin <b>%${pct}</b>'ine ulaştın.`, [
-    { label:"🗺 Harita", onClick: showMap },
-    { label:"Tekrar dene ↺", primary:true, onClick: () => { hideOverlay(); startLevel(G.level); } }]);
+  overlay(T("Hamle bitti 😴"), "☆☆☆", T("Hedefin <b>%{p}</b>'ine ulaştın.", { p: pct }), [
+    { label:T("🗺 Harita"), onClick: showMap },
+    { label:T("Tekrar dene ↺"), primary:true, onClick: () => { hideOverlay(); startLevel(G.level); } }]);
 }
 function finishDaily(){
   clearHint();
@@ -1525,10 +1791,10 @@ function finishDaily(){
   progress.daily[key] = Math.max(best, score); saveProgress();
   arp([523, 659, 784, 1047], 90, "triangle"); vibrate([40, 60, 40]);
   reportRun(true);
-  overlay(record ? "Yeni rekor! 🏅" : "Günlük bitti", "📅", `Skor: <b>${score}</b> · Bugünkü en iyin: <b>${Math.max(best, score)}</b><br>Yarın yeni bulmaca!`, [
-    { label:"🗺 Harita", onClick: showMap },
-    { label:"📤 Paylaş", primary:true, onClick: () => shareResult({ daily:key, score }) },
-    { label:"↺ Tekrar", onClick: () => { hideOverlay(); startDaily(); } }]);
+  overlay(record ? T("Yeni rekor! 🏅") : T("Günlük bitti"), "📅", T("Skor: <b>{s}</b> · Bugünkü en iyin: <b>{b}</b><br>Yarın yeni bulmaca!", { s: score, b: Math.max(best, score) }), [
+    { label:T("🗺 Harita"), onClick: showMap },
+    { label:T("📤 Paylaş"), primary:true, onClick: () => shareResult({ daily:key, score }) },
+    { label:T("↺ Tekrar"), onClick: () => { hideOverlay(); startDaily(); } }]);
 }
 function finishWeekly(){
   clearHint();
@@ -1538,23 +1804,23 @@ function finishWeekly(){
   const total = arr.reduce((a, x) => a + x, 0);
   arp([523, 659, 784, 1047], 90, "triangle"); vibrate([40, 60, 40]);
   reportRun(true);
-  const btns = [{ label:"🏁 Turnuva", onClick: () => { showMap(); weeklyCard(); } }, { label:"↺ Tekrar", onClick: () => { hideOverlay(); startWeekly(b); } }];
+  const btns = [{ label:T("🏁 Turnuva"), onClick: () => { showMap(); weeklyCard(); } }, { label:T("↺ Tekrar"), onClick: () => { hideOverlay(); startWeekly(b); } }];
   if(b < LG.WEEKLY_BOARDS - 1) btns.push({ label:`T${b + 2} →`, primary:true, onClick: () => { hideOverlay(); startWeekly(b + 1); } });
-  overlay(record ? "Tahta rekoru! 🏅" : `Tahta ${b + 1} bitti`, "🏁", `Skor: <b>${score}</b> · bu tahtada en iyin: <b>${arr[b]}</b><br>Haftalık toplam: <b>${total.toLocaleString("tr-TR")}</b>`, btns);
+  overlay(record ? T("Tahta rekoru! 🏅") : T("Tahta {n} bitti", { n: b + 1 }), "🏁", T("Skor: <b>{s}</b> · bu tahtada en iyin: <b>{b}</b><br>Haftalık toplam: <b>{t}</b>", { s: score, b: arr[b], t: fmt(total) }), btns);
 }
 
 /** Günlük sıralamada N. oyuncunun oyununu tahtada adım adım oynat (motor aynı tohumla aynı sonucu üretir). */
 async function watchReplay(day, rank){
   let d;
   try{ d = await api("GET", `/api/daily/replay?day=${day}&rank=${rank || 1}`); }
-  catch(e){ toast("⚠️ Oyun kaydı alınamadı"); return; }
+  catch(e){ toast(T("⚠️ Oyun kaydı alınamadı")); return; }
   const spec = LG.dailySpec(day);
   const me = G = { mode:"replay", level:0, spec, seed: spec.seed, moves:[], s: E.createState(spec, { rand: E.mulberry32(spec.seed) }), shownScore:0,
     replay:{ name:d.name, score:d.score, stop:false } };
   showGame();
-  $("lvlLabel").textContent = "İzle"; $("lvlV").textContent = (rank || 1) + ".";
+  $("lvlLabel").textContent = T("İzle"); $("lvlV").textContent = (rank || 1) + ".";
   $("btnRestart").style.visibility = $("btnHint").style.visibility = "hidden";
-  $("ruleText").style.display = "block"; $("ruleText").textContent = `▶ ${d.name} oynuyor · ${d.moves.length} hamle · çıkmak için 🗺`;
+  $("ruleText").style.display = "block"; $("ruleText").textContent = T("▶ {n} oynuyor · {m} hamle · çıkmak için 🗺", { n: d.name, m: d.moves.length });
   music.setMode("calm"); render(G.s); hudUpdate();
   await sleep(700);
   for(const m of d.moves){
@@ -1569,9 +1835,9 @@ async function watchReplay(day, rank){
   }
   if(G !== me || me.replay.stop) return;
   const ok = G.s.score === d.score;
-  overlay("Tekrar bitti", "▶", `<b>${esc(d.name)}</b>: ${G.s.score.toLocaleString("tr-TR")} puan${ok ? "" : " ⚠️"}<br>Aynı tahta seni bekliyor!`, [
-    { label:"🗺 Harita", onClick: showMap },
-    { label:"Kendin dene →", primary:true, onClick: () => { hideOverlay(); startDaily(); } }]);
+  overlay(T("Tekrar bitti"), "▶", T("<b>{n}</b>: {s} puan{w}<br>Aynı tahta seni bekliyor!", { n: esc(d.name), s: fmt(G.s.score), w: ok ? "" : " ⚠️" }), [
+    { label:T("🗺 Harita"), onClick: showMap },
+    { label:T("Kendin dene →"), primary:true, onClick: () => { hideOverlay(); startDaily(); } }]);
 }
 const hideOverlay = () => $("overlay").classList.remove("show");
 
@@ -1583,16 +1849,16 @@ async function shareResult(r){
   x.fillStyle = g; x.fillRect(0, 0, 1080, 1080);
   x.textAlign = "center"; x.fillStyle = "#feca57"; x.font = "bold 92px system-ui, sans-serif"; x.fillText("Pi Puzzle Party", 540, 150);
   x.fillStyle = "#ebe4fa"; x.font = "600 46px system-ui, sans-serif";
-  const title = r.daily ? `📅 Günün Bulmacası · ${r.daily}` : `Seviye ${r.level} · ${LG.WORLD_NAMES[LG.worldOf(r.level) - 1]}`;
+  const title = r.daily ? T("📅 Günün Bulmacası · {d}", { d: r.daily }) : T("Seviye {l} · {w}", { l: r.level, w: worldName(LG.worldOf(r.level)) });
   x.fillText(title, 540, 240);
   if(!r.daily){ x.font = "120px system-ui, sans-serif"; x.fillStyle = "#feca57"; x.fillText("★".repeat(r.stars) + "☆".repeat(3 - r.stars), 540, 400); }
-  x.fillStyle = "#fff"; x.font = "bold 110px system-ui, sans-serif"; x.fillText(r.score.toLocaleString("tr-TR"), 540, r.daily ? 450 : 560);
-  x.fillStyle = "#b9b0d4"; x.font = "40px system-ui, sans-serif"; x.fillText("puan", 540, r.daily ? 510 : 620);
+  x.fillStyle = "#fff"; x.font = "bold 110px system-ui, sans-serif"; x.fillText(r.score.toLocaleString(LOC), 540, r.daily ? 450 : 560);
+  x.fillStyle = "#b9b0d4"; x.font = "40px system-ui, sans-serif"; x.fillText(T("puan"), 540, r.daily ? 510 : 620);
   const show = [4, 1, 0, 5, 2], imgs = await Promise.all(show.map(t => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = SPRITES[t]; })));
   imgs.forEach((im, k) => { if(im) x.drawImage(im, 90 + k * 185, 700, 160, 160); });
   x.fillStyle = "#48dbfb"; x.font = "600 40px system-ui, sans-serif"; x.fillText("kmlbil.github.io/pi-puzzle-party", 540, 990);
   const url = "https://kmlbil.github.io/pi-puzzle-party/";
-  const text = r.daily ? `Pi Puzzle Party · Günün Bulmacası (${r.daily}): ${r.score} puan! Sen kaç yaparsın? 🥧` : `Pi Puzzle Party · Seviye ${r.level}'i ${"⭐".repeat(r.stars)} ile geçtim, ${r.score} puan! 🥧`;
+  const text = r.daily ? T("Pi Puzzle Party · Günün Bulmacası ({d}): {s} puan! Sen kaç yaparsın? 🥧", { d: r.daily, s: r.score }) : T("Pi Puzzle Party · Seviye {l}'i {st} ile geçtim, {s} puan! 🥧", { l: r.level, st: "⭐".repeat(r.stars), s: r.score });
   const blob = await new Promise(res => cv.toBlob(res, "image/png"));
   const file = new File([blob], "pi-puzzle-skor.png", { type:"image/png" });
   try{
@@ -1600,7 +1866,7 @@ async function shareResult(r){
     if(navigator.share){ await navigator.share({ text, url }); return; }
   }catch(e){ if(e && e.name === "AbortError") return; }
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "pi-puzzle-skor.png"; document.body.appendChild(a); a.click(); a.remove();
-  try{ await navigator.clipboard.writeText(text + " " + url); toast("Görsel indirildi, metin panoya kopyalandı 📋"); }catch(e){ toast("Skor görseli indirildi 📥"); }
+  try{ await navigator.clipboard.writeText(text + " " + url); toast(T("Görsel indirildi, metin panoya kopyalandı 📋")); }catch(e){ toast(T("Skor görseli indirildi 📥")); }
 }
 
 // ======================================================================
@@ -1613,15 +1879,15 @@ function showMap(){
   busy = false; clearSel(); clearHint(); hideOverlay();
   $("gameScreen").style.display = "none"; $("mapScreen").style.display = "flex";
   $("totalStars").textContent = totalStars(); $("piPoints").textContent = piPoints();
-  const best = progress.daily[todayKey()]; $("btnDaily").textContent = best ? `📅 Günlük · ${best}` : "📅 Günlük";
-  const wt = weeklyBests(weekNow()).reduce((a, x) => a + x, 0); $("btnWeekly").textContent = wt ? `🏁 Hafta · ${wt}` : "🏁 Hafta";
+  const best = progress.daily[todayKey()]; $("btnDaily").textContent = T("📅 Günlük") + (best ? " · " + best : "");
+  const wt = weeklyBests(weekNow()).reduce((a, x) => a + x, 0); $("btnWeekly").textContent = T("🏁 Hafta") + (wt ? " · " + wt : "");
   music.setMode("calm");
   renderMap();
 }
 function renderMap(){
   const mp = $("mapPath"); mp.innerHTML = "";
   for(let n = 1; n <= LG.LEVEL_COUNT; n++){
-    if((n - 1) % LG.WORLD_SIZE === 0){ const w = LG.worldOf(n), h = document.createElement("div"); h.className = "world-head"; h.textContent = LG.WORLD_NAMES[w - 1] + "  ·  " + w + "/" + LG.WORLD_COUNT; mp.appendChild(h); }
+    if((n - 1) % LG.WORLD_SIZE === 0){ const w = LG.worldOf(n), h = document.createElement("div"); h.className = "world-head"; h.textContent = worldName(w) + "  ·  " + w + "/" + LG.WORLD_COUNT; mp.appendChild(h); }
     const nd = document.createElement("div"), unlocked = n <= progress.unlocked, st = progress.stars[n] || 0, boss = LG.isBoss(n);
     nd.className = "node" + (boss ? " boss" : "") + (!unlocked ? " locked" : (st ? " done" : "")) + (n === progress.unlocked ? " current" : "");
     nd.style.marginLeft = ((n - 1) % 2 === 0 ? -90 : 90) + "px";
@@ -1639,12 +1905,12 @@ function upgradesCard(){
   const rows = chars.map(t => {
     const L = upgLevel(t), ch = CHARS[t], next = L < 3 ? L + 1 : null, cost = next ? UPG_COST[next] : 0;
     return `<div class="upg"><img src="${SPRITES[t]}" alt=""><div><div class="nm">${ch.name} <span class="lv">${"◆".repeat(L)}${"◇".repeat(3 - L)}</span></div>
-      <div class="pw">${ch.power}: ${ch.lv[L - 1]}</div>${next ? `<div class="ds">Sonraki: ${ch.lv[next - 1]}</div>` : `<div class="ds">En üst kademe ✓</div>`}</div>
+      <div class="pw">${ch.power}: ${ch.lv[L - 1]}</div>${next ? `<div class="ds">${T("Sonraki: {l}", { l: ch.lv[next - 1] })}</div>` : `<div class="ds">${T("En üst kademe ✓")}</div>`}</div>
       ${next ? `<button class="btn" data-upg="${t}" ${piPoints() < cost ? "disabled" : ""}>🔷 ${cost}</button>` : ""}</div>`;
   }).join("");
-  return { icon:"⬆️", title:"Güçler", body:`<div style="text-align:center;margin-bottom:6px">🔷 <b>${piPoints()}</b> güç puanı <span style="color:var(--txt-dim);font-size:12px">(her yeni yıldız = 1 puan)</span></div>${rows}
-    <div style="font-size:12px;color:var(--txt-dim);margin-top:8px">İki özel taşı birleştirdiğin <b>kombolarda</b> her güç +2 kademe güçlü patlar.</div>`,
-    buttons:[{ label:"Kapat", primary:true }],
+  return { icon:"⬆️", title:T("Güçler"), body:`<div style="text-align:center;margin-bottom:6px">${T("🔷 <b>{n}</b> güç puanı <span style=\"color:var(--txt-dim);font-size:12px\">(her yeni yıldız = 1 puan)</span>", { n: piPoints() })}</div>${rows}
+    <div style="font-size:12px;color:var(--txt-dim);margin-top:8px">${T("İki özel taşı birleştirdiğin <b>kombolarda</b> her güç +2 kademe güçlü patlar.")}</div>`,
+    buttons:[{ label:T("Kapat"), primary:true }],
     onOpen(card){ card.querySelectorAll("[data-upg]").forEach(b => b.onclick = () => {
       const t = +b.dataset.upg, L = upgLevel(t), cost = UPG_COST[L + 1];
       if(piPoints() < cost) return;
@@ -1657,11 +1923,12 @@ function upgradesCard(){
 }
 function settingsCard(){
   const row = (k, label) => `<div class="setrow"><span>${label}</span><span class="switch${settings[k] ? " on" : ""}" data-set="${k}"></span></div>`;
-  return { icon:"⚙️", title:"Ayarlar", body: row("sfx", "🔊 Ses efektleri") + row("music", "🎵 Müzik") + row("vibe", "📳 Titreşim") +
+  return { icon:"⚙️", title:T("Ayarlar"), body: row("sfx", T("🔊 Ses efektleri")) + row("music", T("🎵 Müzik")) + row("vibe", T("📳 Titreşim")) +
+    `<div class="setrow"><span>🌐 Dil / Language</span><span class="seg" style="margin:0"><button data-lang="tr" class="${LANG === "tr" ? "on" : ""}">Türkçe</button><button data-lang="en" class="${LANG === "en" ? "on" : ""}">English</button></span></div>` +
     (ONLINE ? onlineSettingsHTML() : "") +
-    `<div style="margin-top:16px"><button class="btn ghost" id="resetBtn" style="width:100%">🗑 İlerlemeyi sıfırla</button></div>
-     <div style="font-size:11px;color:var(--txt-dim);margin-top:10px;text-align:center">Pi Puzzle Party · © 2026 Kemal · tüm hakları saklıdır</div>`,
-    buttons:[{ label:"Kapat", primary:true }],
+    `<div style="margin-top:16px"><button class="btn ghost" id="resetBtn" style="width:100%">${T("🗑 İlerlemeyi sıfırla")}</button></div>
+     <div style="font-size:11px;color:var(--txt-dim);margin-top:10px;text-align:center">Pi Puzzle Party · © 2026 Kemal · ${T("tüm hakları saklıdır")}</div>`,
+    buttons:[{ label:T("Kapat"), primary:true }],
     onOpen(card){
       card.querySelectorAll("[data-set]:not([data-online])").forEach(sw => sw.onclick = () => {
         const k = sw.dataset.set; settings[k] = !settings[k]; saveSettings(); sw.classList.toggle("on", settings[k]);
@@ -1669,12 +1936,13 @@ function settingsCard(){
         if(k === "vibe" && settings.vibe) vibrate(40);
         if(k === "sfx" && settings.sfx) beep(660, .1, "triangle", .07);
       });
+      card.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => { if(b.dataset.lang === LANG) return; settings.lang = b.dataset.lang; saveSettings(); location.reload(); });
       if(ONLINE) wireOnlineSettings(card);
       let armed = false; const rb = card.querySelector("#resetBtn");
       rb.onclick = () => {
-        if(!armed){ armed = true; rb.textContent = "⚠️ Emin misin? Tüm yıldızlar ve güçler silinir — tekrar dokun"; rb.style.color = "var(--bad)"; return; }
+        if(!armed){ armed = true; rb.textContent = T("⚠️ Emin misin? Tüm yıldızlar ve güçler silinir — tekrar dokun"); rb.style.color = "var(--bad)"; return; }
         progress = { unlocked:1, stars:{}, spent:0, upg:{}, seen:{}, daily:{}, weekly:{}, pid:progress.pid, name:progress.name }; saveProgress();
-        modalQueue = []; nextCard(); showMap(); toast("İlerleme sıfırlandı");
+        modalQueue = []; nextCard(); showMap(); toast(T("İlerleme sıfırlandı"));
       };
     } };
 }
@@ -1682,8 +1950,8 @@ function helpCard(){
   const chars = (G && G.spec.palette) || LG.unlockedChars(currentWorld());
   const rows = chars.map(t => `<div class="upg" style="grid-template-columns:44px 1fr"><img src="${SPRITES[t]}" alt="" style="width:44px;height:44px"><div>
     <div class="nm">${CHARS[t].name} <span class="lv">${"◆".repeat(upgLevel(t))}</span></div><div class="pw">${CHARS[t].power}: ${CHARS[t].lv[upgLevel(t) - 1]}</div></div></div>`).join("");
-  return { icon:"❓", title:"Bu tahtadaki güçler", body: rows +
-    `<div class="mbody" style="margin-top:10px;font-size:13px">🌈 <b>5'li</b> → gökkuşağı π · ⚡ <b>iki özel taşı takas et</b> → kombo (+2 kademe) · patlamaya yakalanan özel taşlar <b>zincirleme</b> patlar.</div>` };
+  return { icon:"❓", title:T("Bu tahtadaki güçler"), body: rows +
+    `<div class="mbody" style="margin-top:10px;font-size:13px">${T("🌈 <b>5'li</b> → gökkuşağı π · ⚡ <b>iki özel taşı takas et</b> → kombo (+2 kademe) · patlamaya yakalanan özel taşlar <b>zincirleme</b> patlar.")}</div>` };
 }
 
 $("btnMap").onclick = () => { if(!busy) showMap(); };
@@ -1706,17 +1974,17 @@ $("btnBoard").onclick = () => openBoard("genel");
   const ua = navigator.userAgent || "";
   const isIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   let deferred = null;
-  const tip = steps => showCard({ icon:"📲", title:"Ana Ekrana Ekle", body:`<ol>${steps}</ol>` });
+  const tip = steps => showCard({ icon:"📲", title:T("Ana Ekrana Ekle"), body:`<ol>${steps}</ol>` });
   btn.style.display = "block";
-  if(isIOS){ btn.onclick = () => tip(`<li>Alttaki <span class="share">Paylaş ⬆︎</span> düğmesine dokun</li><li><b>Ana Ekrana Ekle</b>'yi seç</li><li>Sağ üstte <b>Ekle</b>'ye dokun</li>`); return; }
+  if(isIOS){ btn.onclick = () => tip(T("<li>Alttaki <span class=\"share\">Paylaş ⬆︎</span> düğmesine dokun</li><li><b>Ana Ekrana Ekle</b>'yi seç</li><li>Sağ üstte <b>Ekle</b>'ye dokun</li>")); return; }
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; });
   const isAndroid = /android/i.test(ua), isFirefox = /firefox|fxios/i.test(ua), isSamsung = /samsungbrowser/i.test(ua), isEdge = /edg\//i.test(ua);
   function fallback(){
-    if(isFirefox && !isAndroid) return `<li>Firefox masaüstünde uygulama kurulumunu desteklemiyor.</li><li>Bu sayfayı <b>Chrome</b> ya da <b>Edge</b> ile aç, veya telefonundan kur.</li>`;
-    if(isSamsung) return `<li>Alttaki menüyü (<b>≡</b>) aç</li><li><b>Sayfa ekle → Ana ekran</b>'ı seç</li>`;
-    if(isAndroid) return `<li>Sağ üstteki menüyü (<b>⋮</b>) aç</li><li><b>Uygulamayı yükle</b> ya da <b>Ana ekrana ekle</b>'yi seç</li>`;
-    if(isEdge) return `<li>Sağ üstteki menüyü (<b>…</b>) aç</li><li><b>Uygulamalar → Bu siteyi uygulama olarak yükle</b>'yi seç</li>`;
-    return `<li>Adres çubuğunun sağındaki <b>yükle simgesine</b> (⊕ ya da 🖥️) tıkla</li><li>Simge yoksa tarayıcı menüsünü (<b>⋮</b> / <b>≡</b>) aç</li><li><b>Uygulamayı yükle</b> / <b>Sayfayı uygulama olarak yükle</b> seçeneğini seç</li>`;
+    if(isFirefox && !isAndroid) return T("<li>Firefox masaüstünde uygulama kurulumunu desteklemiyor.</li><li>Bu sayfayı <b>Chrome</b> ya da <b>Edge</b> ile aç, veya telefonundan kur.</li>");
+    if(isSamsung) return T("<li>Alttaki menüyü (<b>≡</b>) aç</li><li><b>Sayfa ekle → Ana ekran</b>'ı seç</li>");
+    if(isAndroid) return T("<li>Sağ üstteki menüyü (<b>⋮</b>) aç</li><li><b>Uygulamayı yükle</b> ya da <b>Ana ekrana ekle</b>'yi seç</li>");
+    if(isEdge) return T("<li>Sağ üstteki menüyü (<b>…</b>) aç</li><li><b>Uygulamalar → Bu siteyi uygulama olarak yükle</b>'yi seç</li>");
+    return T("<li>Adres çubuğunun sağındaki <b>yükle simgesine</b> (⊕ ya da 🖥️) tıkla</li><li>Simge yoksa tarayıcı menüsünü (<b>⋮</b> / <b>≡</b>) aç</li><li><b>Uygulamayı yükle</b> / <b>Sayfayı uygulama olarak yükle</b> seçeneğini seç</li>");
   }
   btn.onclick = async () => {
     if(deferred){ deferred.prompt(); const ch = await deferred.userChoice.catch(() => null); deferred = null; if(ch && ch.outcome === "accepted") btn.style.display = "none"; }
@@ -1745,7 +2013,7 @@ async function api(method, path, body){
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 9000);
   try{
     const r = await fetch(API_URL + path, { method, signal: ctl.signal,
-      headers: body ? { "Content-Type":"application/json" } : undefined, body: body ? JSON.stringify(body) : undefined });
+      headers: body ? { "Content-Type":"application/json", "Accept-Language": LANG } : { "Accept-Language": LANG }, body: body ? JSON.stringify(body) : undefined });
     const d = await r.json().catch(() => null);
     if(!r.ok) { const e = new Error((d && d.error) || ("HTTP " + r.status)); e.status = r.status; throw e; }
     return d;
@@ -1785,31 +2053,31 @@ function reportRun(won){
     }
     if(settings.online !== true) return;
     const d = await send(path, body);
-    if(d && d.me && d.me.rank) toast(daily ? `📅 Günlük sıralamada <b>${d.me.rank}.</b> sıradasın` : weekly ? `🏁 Haftalık sıralamada <b>${d.me.rank}.</b> sıradasın` : `🏆 Genel sıralamada <b>${d.me.rank}.</b> sıradasın`, 3200);
+    if(d && d.me && d.me.rank) toast(daily ? T("📅 Günlük sıralamada <b>{r}.</b> sıradasın", { r: d.me.rank }) : weekly ? T("🏁 Haftalık sıralamada <b>{r}.</b> sıradasın", { r: d.me.rank }) : T("🏆 Genel sıralamada <b>{r}.</b> sıradasın", { r: d.me.rank }), 3200);
     if(d && d.newBadges && d.newBadges.length) announceBadges(d.newBadges, d.me && d.me.rank ? 3400 : 0);
   })();
 }
 
 /** Takma ad kartı. Katılırsa true döner. */
 function askJoin(prefill){
-  return showCard({ icon:"🏆", title: prefill ? "Takma adı değiştir" : "Çevrimiçi sıralamaya katıl",
-    body: `${prefill ? "" : "Kazandığın seviyeler ve günün bulmacası skorların <b>herkese açık sıralamada</b> görünsün, arkadaşlarınla yarış."}
-      <input class="nick" id="nickIn" maxlength="16" autocomplete="nickname" placeholder="Takma ad (2–16 karakter)" value="${esc((prefill || progress.name || "").trim())}">
+  return showCard({ icon:"🏆", title: prefill ? T("Takma adı değiştir") : T("Çevrimiçi sıralamaya katıl"),
+    body: `${prefill ? "" : T("Kazandığın seviyeler ve günün bulmacası skorların <b>herkese açık sıralamada</b> görünsün, arkadaşlarınla yarış.")}
+      <input class="nick" id="nickIn" maxlength="16" autocomplete="nickname" placeholder="${T("Takma ad (2–16 karakter)")}" value="${esc((prefill || progress.name || "").trim())}">
       <div class="chips" id="nickSug" style="margin:6px 0 0;flex-wrap:wrap;justify-content:center"></div>
       <div class="err" id="nickErr"></div>
-      <div class="fine">Gönderilen: takma ad, rastgele bir cihaz kimliği ve oyun sonuçların (doğrulama için hamle listesi dahil). Gerçek ad, e-posta, konum <b>yok</b>. Ayarlardan istediğin an listeden çıkabilir ya da tüm verini silebilirsin.
-      ${prefill ? "" : "<br>Sıralamaya, katıldıktan sonra kazandığın seviyeler sayılır."}</div>`,
+      <div class="fine">${T("Gönderilen: takma ad, rastgele bir cihaz kimliği ve oyun sonuçların (doğrulama için hamle listesi dahil). Gerçek ad, e-posta, konum <b>yok</b>. Ayarlardan istediğin an listeden çıkabilir ya da tüm verini silebilirsin.")}
+      ${prefill ? "" : "<br>" + T("Sıralamaya, katıldıktan sonra kazandığın seviyeler sayılır.")}</div>`,
     buttons:[
-      { label: prefill ? "Vazgeç" : "Şimdi değil", value:false, onClick(){ if(!prefill && settings.online == null){ settings.online = false; saveSettings(); } } },
-      { label: prefill ? "Kaydet" : "Katıl", primary:true, onClick(btn){
+      { label: prefill ? T("Vazgeç") : T("Şimdi değil"), value:false, onClick(){ if(!prefill && settings.online == null){ settings.online = false; saveSettings(); } } },
+      { label: prefill ? T("Kaydet") : T("Katıl"), primary:true, onClick(btn){
         const inp = $("nickIn"), err = $("nickErr"), name = inp.value.normalize("NFC").replace(/\s+/g, " ").trim();
-        if(!NAME_RE.test(name)){ err.textContent = "2–16 karakter: harf, rakam, boşluk, _ . -"; return false; }
+        if(!NAME_RE.test(name)){ err.textContent = T("2–16 karakter: harf, rakam, boşluk, _ . -"); return false; }
         btn.disabled = true; const label = btn.textContent; btn.textContent = "…";
         api("POST", "/api/player", { id: progress.pid, name, hidden: !!settings.hidden })
           .then(() => { progress.name = name; saveProgress(); settings.online = true; saveSettings();
-                        closeCard(true); toast(`🏆 Hoş geldin, <b>${esc(name)}</b>!`); flushOutbox(); })
+                        closeCard(true); toast(T("🏆 Hoş geldin, <b>{n}</b>!", { n: esc(name) })); flushOutbox(); })
           .catch(e => { btn.disabled = false; btn.textContent = label;
-                        err.textContent = e.status ? e.message : "Sunucuya ulaşılamadı, biraz sonra tekrar dene"; });
+                        err.textContent = e.status ? e.message : T("Sunucuya ulaşılamadı, biraz sonra tekrar dene"); });
         return false;
       } }
     ],
@@ -1819,30 +2087,30 @@ function askJoin(prefill){
 
 // --- Rozetler
 const BADGES = {
-  pi:        { e:"🎯", n:"π İsabeti",          d:"Bir oyunu 3·1·4 ile başlayan puanla bitir (3140, 31405 …)" },
-  patlama31: { e:"💥", n:"31'lik Patlama",     d:"Tek hamlede 31 ya da daha çok taş patlat" },
-  seri14:    { e:"🔥", n:"14 Gün Seri",        d:"Günün bulmacasını 14 gün üst üste oyna" },
-  kapi:      { e:"🚪", n:"Yokluk Kapısı",      d:"112. seviyeyi, son durağı geç" },
-  gunun1:    { e:"🥇", n:"Günün Birincisi",    d:"Bir günün bulmacasını 1. bitir" },
-  hafta1:    { e:"🏆", n:"Haftanın Şampiyonu", d:"Haftalık turnuvayı 1. bitir" }
+  pi:        { e:"🎯", n:T("π İsabeti"), d:T("Bir oyunu 3·1·4 ile başlayan puanla bitir (3140, 31405 …)") },
+  patlama31: { e:"💥", n:T("31'lik Patlama"), d:T("Tek hamlede 31 ya da daha çok taş patlat") },
+  seri14:    { e:"🔥", n:T("14 Gün Seri"), d:T("Günün bulmacasını 14 gün üst üste oyna") },
+  kapi:      { e:"🚪", n:T("Yokluk Kapısı"), d:T("112. seviyeyi, son durağı geç") },
+  gunun1:    { e:"🥇", n:T("Günün Birincisi"), d:T("Bir günün bulmacasını 1. bitir") },
+  hafta1:    { e:"🏆", n:T("Haftanın Şampiyonu"), d:T("Haftalık turnuvayı 1. bitir") }
 };
 const badgeIcons = str => { const ids = String(str || "").split(",").filter(b => BADGES[b]);
   return ids.length ? `<span class="bdg" title="${ids.map(b => BADGES[b].n).join(", ")}">${ids.map(b => BADGES[b].e).join("")}</span>` : ""; };
 function announceBadges(list, delay){
   list.filter(b => BADGES[b]).forEach((b, k) => setTimeout(() => {
-    toast(`${BADGES[b].e} Yeni rozet: <b>${BADGES[b].n}</b>`, 3200); arp([784, 988, 1175, 1568], 80, "triangle"); vibrate([30, 40, 30]);
+    toast(T("{e} Yeni rozet: <b>{n}</b>", { e: BADGES[b].e, n: BADGES[b].n }), 3200); arp([784, 988, 1175, 1568], 80, "triangle"); vibrate([30, 40, 30]);
   }, (delay || 0) + k * 3400));
 }
 
 /** Boşta olan π temalı takma ad önerileri (sunucu alınmış adları elemiştir). Dokununca kutuya yazılır. */
 async function loadNameSuggestions(card){
   const box = card.querySelector("#nickSug"); if(!box) return;
-  box.innerHTML = `<span style="font-size:12px;color:var(--txt-dim)">Öneriler yükleniyor…</span>`;
+  box.innerHTML = `<span style="font-size:12px;color:var(--txt-dim)">${T("Öneriler yükleniyor…")}</span>`;
   try{
     const d = await api("GET", "/api/name/suggest");
     if(!card.isConnected) return;
-    box.innerHTML = `<span style="font-size:12px;color:var(--txt-dim);width:100%;text-align:center">Öneri:</span>` +
-      d.names.map(n => `<button type="button" data-sug="${esc(n)}">${esc(n)}</button>`).join("") + `<button type="button" data-reroll title="Başka öneriler">🎲</button>`;
+    box.innerHTML = `<span style="font-size:12px;color:var(--txt-dim);width:100%;text-align:center">${T("Öneri:")}</span>` +
+      d.names.map(n => `<button type="button" data-sug="${esc(n)}">${esc(n)}</button>`).join("") + `<button type="button" data-reroll title="${T("Başka öneriler")}">🎲</button>`;
     box.querySelectorAll("[data-sug]").forEach(b => b.onclick = () => { const i = card.querySelector("#nickIn"); i.value = b.dataset.sug; i.focus();
       const e = card.querySelector("#nickErr"); if(e) e.textContent = ""; });
     box.querySelector("[data-reroll]").onclick = () => loadNameSuggestions(card);
@@ -1854,38 +2122,34 @@ const xferSettings = () => ({ online: settings.online, hidden: settings.hidden, 
 async function transferOut(){
   let d;
   try{ d = await api("POST", "/api/transfer", { id: progress.pid, progress, settings: xferSettings() }); }
-  catch(e){ toast("⚠️ " + (e.status ? e.message : "Sunucuya ulaşılamadı"), 3000); return; }
-  showCard({ icon:"📲", title:"Aktarım kodun",
+  catch(e){ toast("⚠️ " + (e.status ? e.message : T("Sunucuya ulaşılamadı")), 3000); return; }
+  showCard({ icon:"📲", title:T("Aktarım kodun"),
     body:`<div style="font-size:34px;font-weight:900;letter-spacing:4px;color:var(--accent);text-align:center;margin:6px 0">${d.code}</div>
-      <div class="fine" style="text-align:center">Yeni telefonda oyunu aç → ⚙️ Ayarlar → <b>📥 Kodum var</b> → bu kodu yaz.<br>
-      <b>24 saat</b> geçerli, <b>tek kullanımlık</b>. Seviyelerin, yıldızların, güçlerin, takma adın, rozetlerin ve grupların taşınır.<br>
-      Kodu kimseyle paylaşma: kodu giren kişi ilerlemeni alır.</div>`,
-    buttons:[{ label:"📋 Kopyala", onClick(btn){ navigator.clipboard && navigator.clipboard.writeText(d.code).then(() => { btn.textContent = "✓ Kopyalandı"; }).catch(() => {}); return false; } },
-             { label:"Tamam", primary:true }] });
+      <div class="fine" style="text-align:center">${T("Yeni telefonda oyunu aç → ⚙️ Ayarlar → <b>📥 Kodum var</b> → bu kodu yaz.<br><b>24 saat</b> geçerli, <b>tek kullanımlık</b>. Seviyelerin, yıldızların, güçlerin, takma adın, rozetlerin ve grupların taşınır.<br>Kodu kimseyle paylaşma: kodu giren kişi ilerlemeni alır.")}</div>`,
+    buttons:[{ label:T("📋 Kopyala"), onClick(btn){ navigator.clipboard && navigator.clipboard.writeText(d.code).then(() => { btn.textContent = T("✓ Kopyalandı"); }).catch(() => {}); return false; } },
+             { label:T("Tamam"), primary:true }] });
 }
 async function transferIn(){
-  const code = await showCard({ icon:"📥", title:"Kodla ilerleme al",
-    body:`Eski telefonunda ⚙️ Ayarlar → <b>📤 Kod oluştur</b> ile aldığın 8 haneli kodu yaz.
+  const code = await showCard({ icon:"📥", title:T("Kodla ilerleme al"),
+    body:`${T("Eski telefonunda ⚙️ Ayarlar → <b>📤 Kod oluştur</b> ile aldığın 8 haneli kodu yaz.")}
       <input class="nick" id="xferIn" maxlength="9" autocomplete="off" placeholder="XXXX-XXXX" style="text-transform:uppercase;letter-spacing:3px;text-align:center">
       <div class="err" id="xferErr"></div>`,
-    buttons:[{ label:"Vazgeç" }, { label:"Devam", primary:true, onClick(btn){
+    buttons:[{ label:T("Vazgeç") }, { label:T("Devam"), primary:true, onClick(btn){
       const v = $("xferIn").value.toUpperCase().replace(/[\s-]/g, ""), err = $("xferErr");
-      if(!/^[A-Z2-9]{8}$/.test(v)){ err.textContent = "Kod 8 harf/rakamdan oluşur (ör. AB3D-EF7H)"; return false; }
+      if(!/^[A-Z2-9]{8}$/.test(v)){ err.textContent = T("Kod 8 harf/rakamdan oluşur (ör. AB3D-EF7H)"); return false; }
       btn.disabled = true;
       api("GET", "/api/transfer/peek?code=" + v).then(p => { closeCard({ code: v, peek: p }); })
-        .catch(e => { btn.disabled = false; err.textContent = e.status ? e.message : "Sunucuya ulaşılamadı"; });
+        .catch(e => { btn.disabled = false; err.textContent = e.status ? e.message : T("Sunucuya ulaşılamadı"); });
       return false; } }],
     onOpen(card){ setTimeout(() => { const i = card.querySelector("#xferIn"); i && i.focus(); }, 60); } });
   if(!code || !code.code) return;
   const p = code.peek, mine = totalStars();
-  const ok = await showCard({ icon:"📥", title:"İlerlemeyi al?",
-    body:`<b>Gelen:</b> seviye <b>${p.unlocked}</b> açık · <b>${p.stars}</b>★${p.name ? ` · takma ad <b>${esc(p.name)}</b>` : ""}<br>
-      <b>Bu telefondaki:</b> seviye ${progress.unlocked} · ${mine}★<br><br>
-      Bu telefondaki ilerleme <b>gelen ilerlemeyle değiştirilecek</b>. Kod bu işlemle kullanılmış olur.`,
-    buttons:[{ label:"Vazgeç" }, { label:"📥 Al", primary:true, value:true }] });
+  const ok = await showCard({ icon:"📥", title:T("İlerlemeyi al?"),
+    body:T("<b>Gelen:</b> seviye <b>{u}</b> açık · <b>{s}</b>★{n}<br><b>Bu telefondaki:</b> seviye {mu} · {ms}★<br><br>Bu telefondaki ilerleme <b>gelen ilerlemeyle değiştirilecek</b>. Kod bu işlemle kullanılmış olur.", { u: p.unlocked, s: p.stars, n: p.name ? " · " + T("takma ad <b>{x}</b>", { x: esc(p.name) }) : "", mu: progress.unlocked, ms: mine }),
+    buttons:[{ label:T("Vazgeç") }, { label:T("📥 Al"), primary:true, value:true }] });
   if(!ok) return;
   try{ applyTransfer(await api("POST", "/api/transfer/claim", { code: code.code })); }
-  catch(e){ toast("⚠️ " + (e.status ? e.message : "Sunucuya ulaşılamadı"), 3000); }
+  catch(e){ toast("⚠️ " + (e.status ? e.message : T("Sunucuya ulaşılamadı")), 3000); }
 }
 function applyTransfer(d){
   progress = Object.assign({ unlocked:1, stars:{}, spent:0, upg:{}, seen:{}, daily:{}, weekly:{} }, d.progress || {}, { pid: d.pid });
@@ -1893,42 +2157,42 @@ function applyTransfer(d){
   const st = d.settings || {};
   for(const k of ["online", "hidden", "group", "groupMetric"]) if(k in st) settings[k] = st[k];
   saveSettings(); store.set(OBX, []);
-  showMap(); toast(`📥 İlerlemen taşındı: seviye <b>${progress.unlocked}</b> · ${totalStars()}★`, 3500);
+  showMap(); toast(T("📥 İlerlemen taşındı: seviye <b>{u}</b> · {s}★", { u: progress.unlocked, s: totalStars() }), 3500);
 }
 
 // --- 🏆 Sıralama ekranı
 function rowsHTML(list, valFn, meName){
-  if(!list.length) return `<div class="lbnote">Henüz kimse yok. İlk sen ol! 🥇</div>`;
+  if(!list.length) return `<div class="lbnote">${T("Henüz kimse yok. İlk sen ol! 🥇")}</div>`;
   const medal = r => r === 1 ? "🥇" : r === 2 ? "🥈" : r === 3 ? "🥉" : r;
   return `<table class="lb">${list.map((x, k) => `<tr class="${meName && x.name === meName ? "me" : ""}"><td class="r">${medal(k + 1)}</td><td class="n">${esc(x.name)}${badgeIcons(x.badges)}</td><td class="v">${valFn(x)}</td></tr>`).join("")}</table>`;
 }
 async function loadBoard(tab, box){
-  box.innerHTML = `<div class="lbnote">Yükleniyor…</div>`;
+  box.innerHTML = `<div class="lbnote">${T("Yükleniyor…")}</div>`;
   const me = settings.online === true ? progress.pid : "";
   try{
     if(tab === "genel"){
       const d = await api("GET", "/api/leaderboard" + (me ? "?id=" + encodeURIComponent(me) : ""));
-      const val = x => `Sv <b>${x.max_level}</b> · ${x.stars}★`;
+      const val = x => `${T("Sv")} <b>${x.max_level}</b> · ${x.stars}★`;
       let h = rowsHTML(d.top, val, d.me && d.me.name);
       if(d.me && !d.top.some(x => x.name === d.me.name && x.max_level === d.me.max_level)) h += `<table class="lb"><tr class="me"><td class="r">${d.me.rank}</td><td class="n">${esc(d.me.name)}</td><td class="v">${val(d.me)}</td></tr></table>`;
-      h += `<div class="lbnote">${d.players} oyuncu · en yüksek seviye, sonra yıldız, sonra puan</div>`;
+      h += `<div class="lbnote">${T("{n} oyuncu · en yüksek seviye, sonra yıldız, sonra puan", { n: d.players })}</div>`;
       box.innerHTML = h;
     } else if(tab === "gunluk"){
       const day = todayKey(), d = await api("GET", "/api/daily?day=" + day + (me ? "&id=" + encodeURIComponent(me) : ""));
-      const val = x => `<b>${x.score.toLocaleString("tr-TR")}</b>`;
+      const val = x => `<b>${x.score.toLocaleString(LOC)}</b>`;
       let h = rowsHTML(d.top, val, d.me && d.me.name);
       if(d.me && !d.top.some(x => x.name === d.me.name)) h += `<table class="lb"><tr class="me"><td class="r">${d.me.rank}</td><td class="n">${esc(d.me.name)}</td><td class="v">${val(d.me)}</td></tr></table>`;
-      h += `<div class="lbnote">📅 ${day.split("-").reverse().join(".")} · herkes aynı tahtayla</div>`;
-      if(d.top.length) h += `<div class="lbbtns"><button class="btn" id="watchBtn">▶ Birincinin oyununu izle</button></div>`;
+      h += `<div class="lbnote">📅 ${day.split("-").reverse().join(".")} · ${T("herkes aynı tahtayla")}</div>`;
+      if(d.top.length) h += `<div class="lbbtns"><button class="btn" id="watchBtn">${T("▶ Birincinin oyununu izle")}</button></div>`;
       box.innerHTML = h;
       const wb = box.querySelector("#watchBtn"); if(wb) wb.onclick = () => closeCard({ replay: day });
     } else if(tab === "hafta"){
       const wk = weekNow(), d = await api("GET", "/api/weekly?week=" + wk + (me ? "&id=" + encodeURIComponent(me) : ""));
-      const val = x => `<b>${(+x.total).toLocaleString("tr-TR")}</b><br><span style="font-size:11px">${x.boards}/${LG.WEEKLY_BOARDS} tahta</span>`;
+      const val = x => `<b>${(+x.total).toLocaleString(LOC)}</b><br><span style="font-size:11px">${T("{a}/{b} tahta", { a: x.boards, b: LG.WEEKLY_BOARDS })}</span>`;
       let h = rowsHTML(d.top, val, d.me && d.me.name);
       if(d.me && d.me.rank && !d.top.some(x => x.name === d.me.name)) h += `<table class="lb"><tr class="me"><td class="r">${d.me.rank}</td><td class="n">${esc(d.me.name)}</td><td class="v">${val({ total:d.me.total, boards:d.me.boards.filter(Boolean).length })}</td></tr></table>`;
-      h += `<div class="lbnote">🏁 ${LG.WEEKLY_BOARDS} tahtanın toplamı · sıfırlanmaya ${untilReset()} · birinci 🏆 rozet alır</div>
-        <div class="lbbtns"><button class="btn" id="goWeekly">🏁 Turnuvaya git</button></div>`;
+      h += `<div class="lbnote">${T("🏁 {b} tahtanın toplamı · sıfırlanmaya {r} · birinci 🏆 rozet alır", { b: LG.WEEKLY_BOARDS, r: untilReset() })}</div>
+        <div class="lbbtns"><button class="btn" id="goWeekly">${T("🏁 Turnuvaya git")}</button></div>`;
       box.innerHTML = h;
       box.querySelector("#goWeekly").onclick = () => closeCard("weekly");
     } else if(tab === "grup"){
@@ -1939,30 +2203,30 @@ async function loadBoard(tab, box){
       const d = await api("GET", "/api/stats");
       const hard = d.levels.filter(x => x.attempts >= 5).map(x => ({ ...x, rate: x.wins / x.attempts })).sort((a, b) => a.rate - b.rate).slice(0, 10);
       box.innerHTML = hard.length
-        ? `<table class="lb">${hard.map(x => `<tr><td class="r">${LG.isBoss(x.level) ? "👑" : "🎯"}</td><td class="n">Seviye ${x.level}<div style="font-size:11px;color:var(--txt-dim);font-weight:400">${esc(LG.WORLD_NAMES[LG.worldOf(x.level) - 1])}</div></td><td class="v">%<b>${Math.round(x.rate * 100)}</b> geçiyor<br><span style="font-size:11px">${x.attempts} deneme</span></td></tr>`).join("")}</table>
-           <div class="lbnote">Oyuncuların en çok takıldığı seviyeler (en az 5 deneme)</div>`
-        : `<div class="lbnote">Henüz yeterli veri yok.</div>`;
+        ? `<table class="lb">${hard.map(x => `<tr><td class="r">${LG.isBoss(x.level) ? "👑" : "🎯"}</td><td class="n">${T("Seviye {l}", { l: x.level })}<div style="font-size:11px;color:var(--txt-dim);font-weight:400">${esc(worldName(LG.worldOf(x.level)))}</div></td><td class="v">${T("%<b>{p}</b> geçiyor", { p: Math.round(x.rate * 100) })}<br><span style="font-size:11px">${T("{n} deneme", { n: x.attempts })}</span></td></tr>`).join("")}</table>
+           <div class="lbnote">${T("Oyuncuların en çok takıldığı seviyeler (en az 5 deneme)")}</div>`
+        : `<div class="lbnote">${T("Henüz yeterli veri yok.")}</div>`;
     }
-  }catch(e){ box.innerHTML = `<div class="lbnote">⚠️ Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.</div>`; }
+  }catch(e){ box.innerHTML = `<div class="lbnote">${T("⚠️ Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.")}</div>`; }
 }
 let currentTab = "genel";
-const needJoinHTML = what => `<div class="lbnote" style="font-size:13px">${what} için önce sıralamaya katılman gerekiyor (yalnızca takma ad).</div>
-  <div class="lbbtns"><button class="btn" id="needJoin">🏆 Katıl</button></div>`;
+const needJoinHTML = what => `<div class="lbnote" style="font-size:13px">${T("{w} için önce sıralamaya katılman gerekiyor (yalnızca takma ad).", { w: what })}</div>
+  <div class="lbbtns"><button class="btn" id="needJoin">${T("🏆 Katıl")}</button></div>`;
 function wireNeedJoin(box){ const b = box.querySelector("#needJoin"); if(b) b.onclick = () => closeCard("joinThen"); }
 
 // --- 👥 Arkadaş grupları
 const inviteLink = code => location.origin + location.pathname + "?grup=" + code;
 async function shareInvite(code, name){
-  const url = inviteLink(code), text = `π Puzzle Party'de "${name}" grubuma katıl, kim daha yukarıda görelim! Kod: ${code}`;
+  const url = inviteLink(code), text = T("π Puzzle Party'de \"{n}\" grubuma katıl, kim daha yukarıda görelim! Kod: {c}", { n: name, c: code });
   try{ if(navigator.share){ await navigator.share({ title:"π Puzzle Party", text, url }); return; } }catch(e){ if(e && e.name === "AbortError") return; }
-  try{ await navigator.clipboard.writeText(text + " " + url); toast("🔗 Davet linki kopyalandı"); }
-  catch(e){ toast(`Kod: <b>${code}</b>`, 4000); }
+  try{ await navigator.clipboard.writeText(text + " " + url); toast(T("🔗 Davet linki kopyalandı")); }
+  catch(e){ toast(T("Kod: <b>{c}</b>", { c: code }), 4000); }
 }
 async function groupTab(box){
-  if(settings.online !== true){ box.innerHTML = needJoinHTML("Arkadaş grupları"); wireNeedJoin(box); return; }
+  if(settings.online !== true){ box.innerHTML = needJoinHTML(T("Arkadaş grupları")); wireNeedJoin(box); return; }
   const mine = (await api("GET", "/api/groups?id=" + encodeURIComponent(progress.pid))).groups;
-  const form = (kind) => `<div class="gform"><input class="nick" id="gIn" maxlength="${kind === "new" ? 16 : 6}" placeholder="${kind === "new" ? "Grup adı (ör. Kemal Ailesi)" : "6 harfli kod"}" style="margin:0;${kind === "join" ? "text-transform:uppercase;letter-spacing:2px" : ""}"><button class="btn" id="gGo">${kind === "new" ? "Kur" : "Katıl"}</button></div><div class="err" id="gErr"></div>`;
-  const actions = `<div class="lbbtns"><button class="btn ghost" id="gNew">➕ Grup kur</button><button class="btn ghost" id="gJoin">🔗 Kodla katıl</button></div><div id="gForm"></div>`;
+  const form = (kind) => `<div class="gform"><input class="nick" id="gIn" maxlength="${kind === "new" ? 16 : 6}" placeholder="${kind === "new" ? T("Grup adı (ör. Kemal Ailesi)") : T("6 harfli kod")}" style="margin:0;${kind === "join" ? "text-transform:uppercase;letter-spacing:2px" : ""}"><button class="btn" id="gGo">${kind === "new" ? T("Kur") : T("Katıl")}</button></div><div class="err" id="gErr"></div>`;
+  const actions = `<div class="lbbtns"><button class="btn ghost" id="gNew">${T("➕ Grup kur")}</button><button class="btn ghost" id="gJoin">${T("🔗 Kodla katıl")}</button></div><div id="gForm"></div>`;
   const wireActions = () => {
     const show = kind => { const f = box.querySelector("#gForm"); f.innerHTML = form(kind); const inp = f.querySelector("#gIn"); inp.focus();
       f.querySelector("#gGo").onclick = async () => {
@@ -1971,69 +2235,69 @@ async function groupTab(box){
           const r = kind === "new" ? await api("POST", "/api/group", { id: progress.pid, name: v })
                                    : await api("POST", "/api/group/join", { id: progress.pid, code: v.toUpperCase() });
           settings.group = r.code; saveSettings();
-          toast(kind === "new" ? `👥 <b>${esc(r.name)}</b> kuruldu! Şimdi arkadaşlarını davet et` : `👥 <b>${esc(r.name)}</b> grubuna katıldın`, 3000);
+          toast(kind === "new" ? T("👥 <b>{n}</b> kuruldu! Şimdi arkadaşlarını davet et", { n: esc(r.name) }) : T("👥 <b>{n}</b> grubuna katıldın", { n: esc(r.name) }), 3000);
           await groupTab(box);
-        }catch(e){ err.textContent = e.status ? e.message : "Sunucuya ulaşılamadı"; }
+        }catch(e){ err.textContent = e.status ? e.message : T("Sunucuya ulaşılamadı"); }
       }; };
     box.querySelector("#gNew").onclick = () => show("new");
     box.querySelector("#gJoin").onclick = () => show("join");
   };
   if(!mine.length){
-    box.innerHTML = `<div class="lbnote" style="font-size:13px">👥 Ailenle, arkadaşlarınla <b>kendi sıralamanızı</b> kurun. Grup kur, davet linkini paylaş; yalnızca grup üyeleri birbirini görür.</div>${actions}`;
+    box.innerHTML = `<div class="lbnote" style="font-size:13px">${T("👥 Ailenle, arkadaşlarınla <b>kendi sıralamanızı</b> kurun. Grup kur, davet linkini paylaş; yalnızca grup üyeleri birbirini görür.")}</div>${actions}`;
     wireActions(); return;
   }
   const code = mine.some(g => g.code === settings.group) ? settings.group : mine[0].code;
   const metric = settings.groupMetric || "seviye";
   const d = await api("GET", `/api/group?code=${code}&id=${encodeURIComponent(progress.pid)}&day=${todayKey()}`);
   const key = { seviye: x => x.max_level * 1e9 + x.stars * 1e6 + x.total_score, bugun: x => x.daily || 0, hafta: x => x.weekly || 0 }[metric];
-  const val = { seviye: x => `Sv <b>${x.max_level}</b> · ${x.stars}★`, bugun: x => x.daily ? `<b>${x.daily.toLocaleString("tr-TR")}</b>` : "—",
-                hafta: x => x.weekly ? `<b>${(+x.weekly).toLocaleString("tr-TR")}</b>` : "—" }[metric];
+  const val = { seviye: x => `${T("Sv")} <b>${x.max_level}</b> · ${x.stars}★`, bugun: x => x.daily ? `<b>${x.daily.toLocaleString(LOC)}</b>` : "—",
+                hafta: x => x.weekly ? `<b>${(+x.weekly).toLocaleString(LOC)}</b>` : "—" }[metric];
   const list = d.members.slice().sort((a, b) => key(b) - key(a));
   const medal = r => r === 1 ? "🥇" : r === 2 ? "🥈" : r === 3 ? "🥉" : r;
   box.innerHTML = `<div class="chips">${mine.map(g => `<button data-g="${g.code}" class="${g.code === code ? "on" : ""}">${esc(g.name)} · ${g.members}</button>`).join("")}</div>
-    <div class="seg">${[["seviye","Seviye"],["bugun","Bugün"],["hafta","Hafta"]].map(([k, l]) => `<button data-m="${k}" class="${k === metric ? "on" : ""}">${l}</button>`).join("")}</div>
+    <div class="seg">${[["seviye", T("Seviye")], ["bugun", T("Bugün")], ["hafta", T("Hafta")]].map(([k, l]) => `<button data-m="${k}" class="${k === metric ? "on" : ""}">${l}</button>`).join("")}</div>
     <table class="lb">${list.map((x, k) => `<tr class="${x.me ? "me" : ""}"><td class="r">${medal(k + 1)}</td><td class="n">${esc(x.name)}${badgeIcons(x.badges)}</td><td class="v">${val(x)}</td></tr>`).join("")}</table>
-    <div class="lbnote">Kod: <b style="letter-spacing:2px;color:var(--accent)">${code}</b> · ${list.length}/50 üye</div>
-    <div class="lbbtns"><button class="btn" id="gShare">📤 Davet et</button><button class="btn ghost" id="gLeave">🚪 Ayrıl</button></div>${actions}`;
+    <div class="lbnote">${T("Kod")}: <b style="letter-spacing:2px;color:var(--accent)">${code}</b> · ${T("{n}/50 üye", { n: list.length })}</div>
+    <div class="lbbtns"><button class="btn" id="gShare">${T("📤 Davet et")}</button><button class="btn ghost" id="gLeave">${T("🚪 Ayrıl")}</button></div>${actions}`;
   box.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { settings.group = b.dataset.g; saveSettings(); groupTab(box); });
   box.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { settings.groupMetric = b.dataset.m; saveSettings(); groupTab(box); });
   box.querySelector("#gShare").onclick = () => shareInvite(code, d.name);
   let armed = false; const lv = box.querySelector("#gLeave");
   lv.onclick = async () => {
-    if(!armed){ armed = true; lv.textContent = "Emin misin? Tekrar dokun"; return; }
-    try{ await api("POST", "/api/group/leave", { id: progress.pid, code }); toast(`👥 ${esc(d.name)} grubundan ayrıldın`); settings.group = null; saveSettings(); await groupTab(box); }
-    catch(e){ toast("⚠️ Sunucuya ulaşılamadı"); }
+    if(!armed){ armed = true; lv.textContent = T("Emin misin? Tekrar dokun"); return; }
+    try{ await api("POST", "/api/group/leave", { id: progress.pid, code }); toast(T("👥 {n} grubundan ayrıldın", { n: esc(d.name) })); settings.group = null; saveSettings(); await groupTab(box); }
+    catch(e){ toast(T("⚠️ Sunucuya ulaşılamadı")); }
   };
   wireActions();
 }
 /** ?grup=KOD davet linkiyle açılınca */
 async function inviteFlow(code){
   let g; try{ g = await api("GET", "/api/group?code=" + encodeURIComponent(code) + (settings.online === true ? "&id=" + encodeURIComponent(progress.pid) : "")); }
-  catch(e){ toast(e.status === 404 ? "⚠️ Davet edildiğin grup bulunamadı" : "⚠️ Sunucuya ulaşılamadı", 3000); return; }
+  catch(e){ toast(e.status === 404 ? T("⚠️ Davet edildiğin grup bulunamadı") : T("⚠️ Sunucuya ulaşılamadı"), 3000); return; }
   if(g.member){ settings.group = g.code; saveSettings(); openBoard("grup"); return; }
-  const v = await showCard({ icon:"👥", title:"Gruba davet edildin", body:`<b>${esc(g.name)}</b> grubunda ${g.members.length} kişi var:<br><span style="color:var(--txt-dim)">${g.members.slice(0, 8).map(x => esc(x.name)).join(", ")}${g.members.length > 8 ? " …" : ""}</span><br><br>Katılırsan yalnızca grup üyeleri birbirinin seviyesini ve skorlarını görür.`,
-    buttons:[{ label:"Şimdi değil" }, { label:"👥 Katıl", primary:true, value:"yes" }] });
+  const v = await showCard({ icon:"👥", title:T("Gruba davet edildin"), body:`${T("<b>{g}</b> grubunda {n} kişi var:", { g: esc(g.name), n: g.members.length })}<br><span style="color:var(--txt-dim)">${g.members.slice(0, 8).map(x => esc(x.name)).join(", ")}${g.members.length > 8 ? " …" : ""}</span><br><br>${T("Katılırsan yalnızca grup üyeleri birbirinin seviyesini ve skorlarını görür.")}`,
+    buttons:[{ label:T("Şimdi değil") }, { label:T("👥 Katıl"), primary:true, value:"yes" }] });
   if(v !== "yes") return;
   if(settings.online !== true && !(await askJoin())) return;
   try{ const r = await api("POST", "/api/group/join", { id: progress.pid, code: g.code }); settings.group = r.code; saveSettings();
-       toast(`👥 <b>${esc(r.name)}</b> grubuna katıldın`); openBoard("grup"); }
-  catch(e){ toast("⚠️ " + (e.status ? e.message : "Sunucuya ulaşılamadı"), 3000); }
+       toast(T("👥 <b>{n}</b> grubuna katıldın", { n: esc(r.name) })); openBoard("grup"); }
+  catch(e){ toast("⚠️ " + (e.status ? e.message : T("Sunucuya ulaşılamadı")), 3000); }
 }
 
 // --- 🎖 Rozetlerim
 async function badgeTab(box){
-  if(settings.online !== true){ box.innerHTML = needJoinHTML("Rozet kazanmak"); wireNeedJoin(box); return; }
+  if(settings.online !== true){ box.innerHTML = needJoinHTML(T("Rozet kazanmak")); wireNeedJoin(box); return; }
   const d = await api("GET", "/api/badges?id=" + encodeURIComponent(progress.pid));
   const got = Object.fromEntries(d.badges.map(b => [b.badge, b.at]));
-  box.innerHTML = `<div class="bgrid">${Object.entries(BADGES).map(([id, b]) => `<div class="${got[id] ? "on" : "off"}"><i>${b.e}</i><b>${b.n}</b>${b.d}${got[id] ? `<br><span style="color:var(--accent)">✓ ${new Date(got[id]).toLocaleDateString("tr-TR")}</span>` : ""}</div>`).join("")}</div>
-    <div class="lbnote">🔥 Günlük serin: <b>${d.streak}</b> gün · ${d.badges.length}/${Object.keys(BADGES).length} rozet · rozetler sıralamada adının yanında görünür</div>`;
+  box.innerHTML = `<div class="bgrid">${Object.entries(BADGES).map(([id, b]) => `<div class="${got[id] ? "on" : "off"}"><i>${b.e}</i><b>${b.n}</b>${b.d}${got[id] ? `<br><span style="color:var(--accent)">✓ ${new Date(got[id]).toLocaleDateString(LOC)}</span>` : ""}</div>`).join("")}</div>
+    <div class="lbnote">${T("🔥 Günlük serin: <b>{s}</b> gün · {a}/{b} rozet · rozetler sıralamada adının yanında görünür", { s: d.streak, a: d.badges.length, b: Object.keys(BADGES).length })}</div>`;
 }
 
 function openBoard(tab){
   const join = settings.online !== true;
-  showCard({ icon:"🏆", title:"Sıralama",
-    body: `<div class="tabs"><button data-tab="genel">Genel</button><button data-tab="gunluk">Günlük</button><button data-tab="hafta">Hafta</button><button data-tab="grup">Grup</button><button data-tab="rozet">Rozet</button><button data-tab="zor">Zor</button></div><div id="lbBody"></div>`,
-    buttons: join ? [{ label:"Kapat" }, { label:"🏆 Katıl", primary:true, value:"join" }] : [{ label:"Kapat", primary:true }],
+  showCard({ icon:"🏆", title:T("Sıralama"),
+    body: `<div class="tabs"><button data-tab="genel">${T("Genel")}</button><button data-tab="gunluk">${T("Günlük")}</button><button data-tab="hafta">${T("Hafta")}</button><button data-tab="grup">${T("Grup")}</button><button data-tab="rozet">${T("Rozet")}</button><button data-tab="zor">${T("Zor")}</button></div><div id="lbBody"></div>`,
+    buttons: join ? [{ label:T("Kapat") }, { label:T("🏆 Katıl"), primary:true, value:"join" }] : [{ label:T("Kapat"), primary:true }],
     onOpen(card){
       const box = card.querySelector("#lbBody"), tabs = card.querySelectorAll("[data-tab]");
       const go = t => { currentTab = t; tabs.forEach(b => b.classList.toggle("on", b.dataset.tab === t)); loadBoard(t, box);
@@ -2052,21 +2316,21 @@ function openBoard(tab){
 // --- Ayarlar: çevrimiçi bölüm
 function onlineSettingsHTML(){
   const on = settings.online === true;
-  return `<div style="margin-top:14px;font-weight:800;text-align:left">🏆 Çevrimiçi sıralama</div>
-    <div class="setrow"><span>Sıralamaya katıl</span><span class="switch${on ? " on" : ""}" data-online="online"></span></div>
-    ${on ? `<div class="setrow"><span>Takma ad: <b>${esc(progress.name || "—")}</b></span><button class="btn ghost" id="nickBtn" style="padding:6px 10px">Değiştir</button></div>
-    <div class="setrow"><span>👁 Listede görün</span><span class="switch${settings.hidden ? "" : " on"}" data-online="visible"></span></div>` : ""}
-    <div style="margin-top:14px;font-weight:800;text-align:left">📲 Başka telefona taşı</div>
-    <div class="lbbtns" style="margin-top:6px"><button class="btn ghost" id="xferOutBtn">📤 Kod oluştur</button><button class="btn ghost" id="xferInBtn">📥 Kodum var</button></div>
-    <button class="btn ghost" id="wipeBtn" style="width:100%;margin-top:10px">🧹 Çevrimiçi verilerimi sil</button>`;
+  return `<div style="margin-top:14px;font-weight:800;text-align:left">${T("🏆 Çevrimiçi sıralama")}</div>
+    <div class="setrow"><span>${T("Sıralamaya katıl")}</span><span class="switch${on ? " on" : ""}" data-online="online"></span></div>
+    ${on ? `<div class="setrow"><span>${T("Takma ad")}: <b>${esc(progress.name || "—")}</b></span><button class="btn ghost" id="nickBtn" style="padding:6px 10px">${T("Değiştir")}</button></div>
+    <div class="setrow"><span>${T("👁 Listede görün")}</span><span class="switch${settings.hidden ? "" : " on"}" data-online="visible"></span></div>` : ""}
+    <div style="margin-top:14px;font-weight:800;text-align:left">${T("📲 Başka telefona taşı")}</div>
+    <div class="lbbtns" style="margin-top:6px"><button class="btn ghost" id="xferOutBtn">${T("📤 Kod oluştur")}</button><button class="btn ghost" id="xferInBtn">${T("📥 Kodum var")}</button></div>
+    <button class="btn ghost" id="wipeBtn" style="width:100%;margin-top:10px">${T("🧹 Çevrimiçi verilerimi sil")}</button>`;
 }
 function wireOnlineSettings(card){
   card.querySelector("#xferOutBtn").onclick = () => { closeCard(); transferOut(); };
   card.querySelector("#xferInBtn").onclick = () => { closeCard(); transferIn(); };
   const sw = card.querySelector('[data-online="online"]');
   sw.onclick = async () => {
-    if(settings.online === true){ settings.online = false; saveSettings(); closeCard(); toast("Sıralamadan çıktın. Verilerin duruyor; silmek için ayarlardaki düğmeyi kullan.", 3200); return; }
-    closeCard(); if(progress.name){ settings.online = true; saveSettings(); api("POST", "/api/player", { id: progress.pid, name: progress.name, hidden: !!settings.hidden }).catch(() => {}); toast("🏆 Sıralamaya geri döndün"); }
+    if(settings.online === true){ settings.online = false; saveSettings(); closeCard(); toast(T("Sıralamadan çıktın. Verilerin duruyor; silmek için ayarlardaki düğmeyi kullan."), 3200); return; }
+    closeCard(); if(progress.name){ settings.online = true; saveSettings(); api("POST", "/api/player", { id: progress.pid, name: progress.name, hidden: !!settings.hidden }).catch(() => {}); toast(T("🏆 Sıralamaya geri döndün")); }
     else askJoin();
   };
   const nb = card.querySelector("#nickBtn"); if(nb) nb.onclick = () => { closeCard(); askJoin(progress.name || " "); };
@@ -2074,17 +2338,17 @@ function wireOnlineSettings(card){
   if(vis) vis.onclick = async () => {
     const hidden = !settings.hidden;
     try{ await api("POST", "/api/player", { id: progress.pid, name: progress.name, hidden }); settings.hidden = hidden; saveSettings(); vis.classList.toggle("on", !hidden);
-         toast(hidden ? "👁 Artık listede görünmüyorsun" : "👁 Listede görünüyorsun"); }
-    catch(e){ toast("⚠️ Sunucuya ulaşılamadı"); }
+         toast(hidden ? T("👁 Artık listede görünmüyorsun") : T("👁 Listede görünüyorsun")); }
+    catch(e){ toast(T("⚠️ Sunucuya ulaşılamadı")); }
   };
   let armed = false; const wb = card.querySelector("#wipeBtn");
   wb.onclick = async () => {
-    if(!armed){ armed = true; wb.textContent = "⚠️ Sunucudaki tüm sonuçların silinsin mi? Tekrar dokun"; wb.style.color = "var(--bad)"; return; }
+    if(!armed){ armed = true; wb.textContent = T("⚠️ Sunucudaki tüm sonuçların silinsin mi? Tekrar dokun"); wb.style.color = "var(--bad)"; return; }
     wb.disabled = true;
     try{ await api("DELETE", "/api/player?id=" + encodeURIComponent(progress.pid));
          settings.online = false; settings.hidden = false; saveSettings(); progress.name = null; saveProgress(); store.set(OBX, []);
-         closeCard(); toast("🧹 Çevrimiçi verilerin silindi"); }
-    catch(e){ wb.disabled = false; toast("⚠️ Silinemedi: sunucuya ulaşılamadı"); }
+         closeCard(); toast(T("🧹 Çevrimiçi verilerin silindi")); }
+    catch(e){ wb.disabled = false; toast(T("⚠️ Silinemedi: sunucuya ulaşılamadı")); }
   };
 }
 if(ONLINE){ $("btnBoard").style.display = ""; flushOutbox(); }

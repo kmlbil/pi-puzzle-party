@@ -51,14 +51,42 @@ function corsHeaders(req) {
   return {
     "Access-Control-Allow-Origin": ORIGINS.includes(o) ? o : ORIGINS[0],
     "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Authorization",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, Accept-Language",
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin"
   };
 }
 const json = (req, data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json; charset=utf-8", ...corsHeaders(req) } });
-const bad = (req, msg, status = 400) => json(req, { ok: false, error: msg }, status);
+// Hata mesajları: istemci Accept-Language: en gönderirse İngilizce
+const langOf = req => /^en\b/i.test(req.headers.get("Accept-Language") || "") ? "en" : "tr";
+const EN_MSG = {
+  "Bu grup adı kullanılamaz, başka bir ad dene": "This group name isn't allowed, try another",
+  "Bu takma ad alınmış, başka bir ad dene": "This nickname is taken, try another",
+  "Bu takma ad kullanılamaz, başka bir ad dene": "This nickname isn't allowed, try another",
+  "Kod bulunamadı ya da süresi doldu": "Code not found or expired",
+  "bu hafta kapandı": "this week has closed", "bulunamadı": "not found", "böyle bir grup yok": "no such group",
+  "geçersiz grup kodu": "invalid group code", "geçersiz gün": "invalid day", "geçersiz güç seviyeleri": "invalid power levels",
+  "geçersiz hafta": "invalid week", "geçersiz hamle listesi": "invalid move list", "geçersiz istek": "invalid request",
+  "geçersiz kimlik": "invalid id", "geçersiz seviye": "invalid level", "geçersiz tahta": "invalid board", "geçersiz tohum": "invalid seed",
+  "grup adı 2–16 karakter olmalı": "group name must be 2–16 characters", "grup dolu (en fazla 50 kişi)": "group is full (max 50 members)",
+  "ilerleme verisi yok": "no progress data", "ilerleme verisi çok büyük": "progress data too large", "istek çok büyük": "request too large",
+  "kayıt yok": "no recording", "kod üretilemedi, tekrar dene": "couldn't create a code, try again", "oyun bitmemiş": "game not finished",
+  "sunucu hatası": "server error", "yetkisiz": "unauthorized", "önce sıralamaya katıl": "join the ranking first",
+  "takma ad 2–16 karakter olmalı; harf, rakam, boşluk, _ . - kullanılabilir": "nickname must be 2–16 characters: letters, digits, space, _ . -",
+  "Çok sık istek; biraz bekleyip tekrar dene": "Too many requests; wait a moment and try again",
+  "doğrulanamadı: ": "could not verify: ", "kazanıldıktan sonra hamle": "move after win", "geçersiz hamle #": "invalid move #",
+  "en fazla {n} grupta olabilirsin": "you can be in at most {n} groups"
+};
+function trMsg(req, msg) {
+  if (langOf(req) !== "en") return msg;
+  if (EN_MSG[msg]) return EN_MSG[msg];
+  let m = msg.match(/^en fazla (\d+) grupta olabilirsin$/); if (m) return EN_MSG["en fazla {n} grupta olabilirsin"].replace("{n}", m[1]);
+  if (msg.startsWith("doğrulanamadı: ")) { const r = msg.slice(15); m = r.match(/^geçersiz hamle #(\d+)$/);
+    return EN_MSG["doğrulanamadı: "] + (m ? EN_MSG["geçersiz hamle #"] + m[1] : (EN_MSG[r] || r)); }
+  return msg;
+}
+const bad = (req, msg, status = 400) => json(req, { ok: false, error: trMsg(req, msg) }, status);
 
 const validId = id => typeof id === "string" && /^[a-zA-Z0-9-]{16,40}$/.test(id);
 function cleanName(name) {
@@ -464,11 +492,16 @@ const SUG_ADJ = ["Hızlı", "Kurnaz", "Sonsuz", "Altın", "Gizli", "Parlak", "Ce
   "Minik", "Dev", "Bilge", "Asal", "Kuantum", "Turbo", "Yıldız", "Uçan", "Gece", "Şimşek", "Mor", "Kızıl"];
 const SUG_NOUN = ["Pi", "Sinüs", "Kosinüs", "Kesir", "Vektör", "Oran", "Sigma", "Delta", "Omega", "Euler", "Kare", "Küp",
   "Çember", "Sıfır", "Kök", "Teğet", "İntegral", "Türev", "Matris", "Tanjant", "Fibonacci", "Asal", "Sayı", "Fraktal"];
+const SUG_ADJ_EN = ["Swift", "Clever", "Infinite", "Golden", "Secret", "Shiny", "Brave", "Smart", "Happy", "Crazy", "Calm", "Master",
+  "Tiny", "Giant", "Wise", "Prime", "Quantum", "Turbo", "Star", "Flying", "Night", "Lightning", "Purple", "Crimson"];
+const SUG_NOUN_EN = ["Pi", "Sine", "Cosine", "Fraction", "Vector", "Ratio", "Sigma", "Delta", "Omega", "Euler", "Square", "Cube",
+  "Circle", "Zero", "Root", "Tangent", "Integral", "Matrix", "Fibonacci", "Prime", "Number", "Fractal", "Radius", "Axis"];
 async function suggestNames(req, env) {
   const rnd = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+  const en = langOf(req) === "en", ADJ = en ? SUG_ADJ_EN : SUG_ADJ, NOUN = en ? SUG_NOUN_EN : SUG_NOUN;
   const cand = new Set();
   for (let k = 0; k < 40 && cand.size < 12; k++) {
-    const a = SUG_ADJ[rnd(SUG_ADJ.length)], n = SUG_NOUN[rnd(SUG_NOUN.length)];
+    const a = ADJ[rnd(ADJ.length)], n = NOUN[rnd(NOUN.length)];
     if (a === n) continue;
     let name = a + " " + n;
     if (k >= 8 || rnd(3) === 0) name += " " + (rnd(2) ? String(rnd(90) + 10) : ["3", "14", "31", "314"][rnd(4)]);

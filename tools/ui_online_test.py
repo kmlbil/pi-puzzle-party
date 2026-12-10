@@ -37,7 +37,7 @@ PLAY = """async (maxMoves) => {
 
 with sync_playwright() as p:
     b = p.chromium.launch()
-    ctx = b.new_context(viewport={"width": 412, "height": 880}, device_scale_factor=2)
+    ctx = b.new_context(locale="tr-TR", viewport={"width": 412, "height": 880}, device_scale_factor=2)
     pg = ctx.new_page()
     pg.on("pageerror", lambda e: errors.append("PAGEERROR " + str(e)))
     pg.on("console", lambda m: errors.append("CONSOLE " + m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
