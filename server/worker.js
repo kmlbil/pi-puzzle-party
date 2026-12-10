@@ -30,7 +30,7 @@ import E from "../src/engine.js";
 import LG from "../src/levelgen.js";
 import LEVELS from "../tools/levels.json";
 import SCHEMA from "./schema.sql";
-import { nameAllowed } from "./namefilter.js";
+import { nameAllowed, nameKey } from "./namefilter.js";
 
 const ORIGINS = ["https://kmlbil.github.io", "http://localhost:8765", "http://127.0.0.1:8765"];
 const UPG_COST = { 2: 5, 3: 10 };
@@ -186,6 +186,16 @@ async function postPlayer(req, env) {
   const name = b.name == null ? null : cleanName(b.name);
   if (b.name != null && !name) return bad(req, "takma ad 2–16 karakter olmalı; harf, rakam, boşluk, _ . - kullanılabilir");
   if (name && !nameAllowed(name)) return bad(req, "Bu takma ad kullanılamaz, başka bir ad dene");
+  if (name) {                                     // benzersiz ad: anahtarı al ya da zaten benim olduğunu doğrula
+    const key = nameKey(name);
+    const owner = await env.DB.prepare("SELECT player_id FROM name_keys WHERE key = ?").bind(key).first();
+    if (owner && owner.player_id !== b.id) return bad(req, "Bu takma ad alınmış, başka bir ad dene", 409);
+    if (!owner) {
+      await env.DB.prepare("DELETE FROM name_keys WHERE player_id = ?").bind(b.id).run();          // eski adımı bırak
+      const r = await env.DB.prepare("INSERT INTO name_keys (key, player_id) VALUES (?, ?) ON CONFLICT DO NOTHING").bind(key, b.id).run();
+      if (!(r.meta && r.meta.changes)) return bad(req, "Bu takma ad alınmış, başka bir ad dene", 409);   // aynı anda başkası aldı
+    }
+  }
   const now = Date.now();
   await env.DB.prepare(`INSERT INTO players (id, name, hidden, created, updated) VALUES (?1, ?2, ?3, ?4, ?4)
     ON CONFLICT(id) DO UPDATE SET name = ?2, hidden = ?3, updated = ?4`).bind(b.id, name, b.hidden ? 1 : 0, now).run();
@@ -203,7 +213,8 @@ async function deletePlayer(req, env, url) {
     env.DB.prepare("DELETE FROM weekly_scores WHERE player_id = ?").bind(id),
     env.DB.prepare("DELETE FROM group_members WHERE player_id = ?").bind(id),
     env.DB.prepare("DELETE FROM badges WHERE player_id = ?").bind(id),
-    env.DB.prepare("DELETE FROM activity WHERE player_id = ?").bind(id)
+    env.DB.prepare("DELETE FROM activity WHERE player_id = ?").bind(id),
+    env.DB.prepare("DELETE FROM name_keys WHERE player_id = ?").bind(id)
   ]);                                     // engel kaydı (blocked) bilerek silinmez
   return json(req, { ok: true, deleted: true });
 }
@@ -519,13 +530,22 @@ async function allowed(env, kind, req) {
   return memLimit(key, LIMITS[kind]);
 }
 
+// Benzersiz ad kuralından önce katılmış oyuncuların adlarını ayır (en eski kayıt önce; çakışan sonraki ad değiştirince seçer)
+async function backfillNameKeys(db) {
+  const rows = (await db.prepare(`SELECT id, name FROM players WHERE name IS NOT NULL
+    AND id NOT IN (SELECT player_id FROM name_keys) ORDER BY created LIMIT 500`).all()).results;
+  for (const r of rows) await db.prepare("INSERT INTO name_keys (key, player_id) VALUES (?, ?) ON CONFLICT DO NOTHING").bind(nameKey(r.name), r.id).run();
+}
+
 // Tablolar yoksa kur (her yeni Worker örneğinde bir kez; CREATE ... IF NOT EXISTS zararsız)
 let schemaReady = null;
 function ensureSchema(db) {
   if (!schemaReady) {
     const stmts = SCHEMA.split("\n").filter(l => !l.trim().startsWith("--")).join("\n")
       .split(";").map(x => x.trim()).filter(Boolean);
-    schemaReady = db.batch(stmts.map(sql => db.prepare(sql))).catch(e => { schemaReady = null; throw e; });
+    schemaReady = db.batch(stmts.map(sql => db.prepare(sql)))
+      .then(() => backfillNameKeys(db))
+      .catch(e => { schemaReady = null; throw e; });
   }
   return schemaReady;
 }

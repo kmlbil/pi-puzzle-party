@@ -100,3 +100,9 @@ CREATE TABLE IF NOT EXISTS finalized (
   key TEXT PRIMARY KEY,                      -- d:2026-12-10 / w:2026-W50
   at  INTEGER NOT NULL
 );
+
+-- Benzersiz takma adlar: büyük/küçük harf, Türkçe harf, boşluk ve _ . - farkı aynı ad sayılır
+CREATE TABLE IF NOT EXISTS name_keys (
+  key       TEXT PRIMARY KEY,
+  player_id TEXT NOT NULL UNIQUE
+);

@@ -73,3 +73,11 @@ export function blockedReason(name) {
 }
 
 export const nameAllowed = name => blockedReason(name) === null;
+
+/** Benzersizlik anahtarı: "Kemal" = "kemal" = "KEMAL" = "Ke mal" = "Kemal_" ; "Şükrü" = "sukru". Rakamlar korunur ("Ali1" ≠ "Ali2"). */
+export function nameKey(name) {
+  let s = String(name).toLocaleLowerCase("tr");
+  s = s.replace(/[ışğüöçâîûİ]/g, ch => FOLD[ch] || ch);
+  s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  return s.replace(/[\s_.\-]+/g, "");
+}

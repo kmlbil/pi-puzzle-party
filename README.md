@@ -131,7 +131,7 @@ Haritadaki **🏆 Sıralama** düğmesiyle üç liste görülür:
 
 **Hileye karşı:** oyun yalnızca tohum + hamle listesini gönderir. Sunucu aynı oyun motoruyla oyunu baştan **tekrar oynatır**; skor elle değiştirilse bile kabul edilmez.
 
-**Gizlilik:** ilk galibiyette katılmak isteyip istemediğin sorulur; katılmazsan hiçbir veri gönderilmez. Yalnızca seçtiğin **takma ad** ve oyun sonuçları saklanır (e-posta, konum vb. yok). Kaba ya da yetkili taklidi yapan takma adlar kabul edilmez; sunucu aşırı sık istekleri sınırlar. Ayarlar'dan listeden gizlenebilir, takma ad değiştirilebilir veya **"Çevrimiçi verilerimi sil"** ile sunucudaki her şey silinebilir. İnternet yokken sonuçlar bekletilir, bağlantı gelince gönderilir.
+**Gizlilik:** ilk galibiyette katılmak isteyip istemediğin sorulur; katılmazsan hiçbir veri gönderilmez. Yalnızca seçtiğin **takma ad** ve oyun sonuçları saklanır (e-posta, konum vb. yok). Takma adlar benzersizdir (büyük/küçük harf, Türkçe harf, boşluk ve _ . - farkı aynı ad sayılır); ad değiştirmek ilerlemeyi etkilemez. Kaba ya da yetkili taklidi yapan takma adlar kabul edilmez; sunucu aşırı sık istekleri sınırlar. Ayarlar'dan listeden gizlenebilir, takma ad değiştirilebilir veya **"Çevrimiçi verilerimi sil"** ile sunucudaki her şey silinebilir. İnternet yokken sonuçlar bekletilir, bağlantı gelince gönderilir.
 
 ## ⚖️ Zorluk Nasıl Ayarlandı?
 

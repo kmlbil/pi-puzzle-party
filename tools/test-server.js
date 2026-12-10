@@ -167,6 +167,21 @@ const FX1 = uid(), FX2 = uid();
   ok((await call("POST", "/api/player", { id: Q, name: "Hizli Oyuncu" })).status === 200, "başka IP etkilenmiyor");
   await call("DELETE", "/api/player?id=" + Q);
 
+  console.log("17) Benzersiz takma ad");
+  const U1 = uid(), U2 = uid();
+  ok((await call("POST", "/api/player", { id: U1, name: "Tekil Ad" })).data.ok, "ad alındı");
+  for (const v of ["tekil ad", "TEKİL AD", "Tekil_Ad", "Tekil.Ad", "Tekilad"]) {
+    r = await call("POST", "/api/player", { id: U2, name: v });
+    ok(r.status === 409 && /alınmış/.test(r.data.error), `başkası "${v}" alamaz (409)`);
+  }
+  ok((await call("POST", "/api/player", { id: U2, name: "Tekil Ad 2" })).data.ok, "rakamlı farklı ad serbest");
+  ok((await call("POST", "/api/player", { id: U1, name: "tekil ad", hidden: true })).data.ok, "sahibi kendi adını yeniden yazabilir / gizleyebilir");
+  ok((await call("POST", "/api/player", { id: U1, name: "Baska Ad" })).data.ok, "sahibi adını değiştirdi");
+  ok((await call("POST", "/api/player", { id: U2, name: "Tekil Ad" })).data.ok, "eski ad serbest kaldı, başkası aldı");
+  await call("DELETE", "/api/player?id=" + U2);
+  ok((await call("POST", "/api/player", { id: U1, name: "Tekil Ad" })).data.ok, "verisini silenin adı serbest kalır");
+  ok((await call("POST", "/api/player", { id: uid(), name: "Şükrü Öge" })).status === 409, "Türkçe harf farkı da aynı ad: Şükrü Öğe = Şükrü Öge");
+
   console.log("12) Birincinin oyununu izle (günlük tekrar)");
   const today = new Date().toISOString().slice(0, 10), dsp = LG.dailySpec(today);
   const R1 = uid(), R2 = uid();
