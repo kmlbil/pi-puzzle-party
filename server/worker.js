@@ -20,6 +20,10 @@
 //   GET    /api/groups?id=                                   gruplarım
 //   GET    /api/group?code=&id=&day=                         grup sıralaması
 //   GET    /api/badges?id=                                   rozetlerim
+//   GET    /api/name/suggest                                 boşta olan π temalı takma ad önerileri
+//   POST   /api/transfer         {id, progress, settings}    aktarım kodu üret (24 saat, tek kullanım)
+//   GET    /api/transfer/peek?code=                          koddaki ilerlemenin özeti (silmeden)
+//   POST   /api/transfer/claim   {code}                      kodu kullan → kimlik + ilerleme
 //   GET    /api/admin/players?q=                             (yönetici) oyuncu ara
 //   GET    /api/admin/overview                               (yönetici) aktif oyuncu, geri dönüş, bırakılan seviye
 //   POST   /api/admin/block      {id, blocked}               (yönetici) oyuncuyu listeden gizle / geri al
@@ -214,7 +218,8 @@ async function deletePlayer(req, env, url) {
     env.DB.prepare("DELETE FROM group_members WHERE player_id = ?").bind(id),
     env.DB.prepare("DELETE FROM badges WHERE player_id = ?").bind(id),
     env.DB.prepare("DELETE FROM activity WHERE player_id = ?").bind(id),
-    env.DB.prepare("DELETE FROM name_keys WHERE player_id = ?").bind(id)
+    env.DB.prepare("DELETE FROM name_keys WHERE player_id = ?").bind(id),
+    env.DB.prepare("DELETE FROM transfers WHERE player_id = ?").bind(id)
   ]);                                     // engel kaydı (blocked) bilerek silinmez
   return json(req, { ok: true, deleted: true });
 }
@@ -454,6 +459,69 @@ async function getBadges(req, env, url) {
   return json(req, { ok: true, badges: rows.results, all: BADGE_IDS, streak });
 }
 
+// --- takma ad önerileri (π / matematik temalı; yalnızca boşta ve filtreden geçenler)
+const SUG_ADJ = ["Hızlı", "Kurnaz", "Sonsuz", "Altın", "Gizli", "Parlak", "Cesur", "Zeki", "Neşeli", "Çılgın", "Sakin", "Usta",
+  "Minik", "Dev", "Bilge", "Asal", "Kuantum", "Turbo", "Yıldız", "Uçan", "Gece", "Şimşek", "Mor", "Kızıl"];
+const SUG_NOUN = ["Pi", "Sinüs", "Kosinüs", "Kesir", "Vektör", "Oran", "Sigma", "Delta", "Omega", "Euler", "Kare", "Küp",
+  "Çember", "Sıfır", "Kök", "Teğet", "İntegral", "Türev", "Matris", "Tanjant", "Fibonacci", "Asal", "Sayı", "Fraktal"];
+async function suggestNames(req, env) {
+  const rnd = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+  const cand = new Set();
+  for (let k = 0; k < 40 && cand.size < 12; k++) {
+    const a = SUG_ADJ[rnd(SUG_ADJ.length)], n = SUG_NOUN[rnd(SUG_NOUN.length)];
+    if (a === n) continue;
+    let name = a + " " + n;
+    if (k >= 8 || rnd(3) === 0) name += " " + (rnd(2) ? String(rnd(90) + 10) : ["3", "14", "31", "314"][rnd(4)]);
+    if (name.length <= 16 && cleanName(name) && nameAllowed(name)) cand.add(name);
+  }
+  const list = [...cand], keys = list.map(nameKey);
+  const taken = new Set((await env.DB.prepare(`SELECT key FROM name_keys WHERE key IN (${keys.map(() => "?").join(",")})`).bind(...keys).all()).results.map(r => r.key));
+  return json(req, { ok: true, names: list.filter((_, i) => !taken.has(keys[i])).slice(0, 4) });
+}
+
+// --- cihazlar arası aktarım
+const XFER_TTL = 24 * 3600000, XFER_MAX = 12000;
+const cleanXfer = c => String(c || "").toUpperCase().replace(/[\s-]/g, "");
+async function postTransfer(req, env) {
+  const b = await req.json().catch(() => null);
+  if (!b || !validId(b.id)) return bad(req, "geçersiz kimlik");
+  if (!b.progress || typeof b.progress !== "object" || Array.isArray(b.progress)) return bad(req, "ilerleme verisi yok");
+  const data = JSON.stringify({ progress: b.progress, settings: b.settings && typeof b.settings === "object" ? b.settings : {} });
+  if (data.length > XFER_MAX) return bad(req, "ilerleme verisi çok büyük", 413);
+  const now = Date.now();
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM transfers WHERE player_id = ? OR expires < ?").bind(b.id, now),
+  ]);
+  for (let k = 0; k < 5; k++) {
+    const a = crypto.getRandomValues(new Uint8Array(8)), code = [...a].map(x => CODE_ABC[x % CODE_ABC.length]).join("");
+    const r = await env.DB.prepare("INSERT INTO transfers (code, player_id, data, expires) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING")
+      .bind(code, b.id, data, now + XFER_TTL).run();
+    if (r.meta && r.meta.changes) return json(req, { ok: true, code: code.slice(0, 4) + "-" + code.slice(4), expires: now + XFER_TTL });
+  }
+  return bad(req, "kod üretilemedi, tekrar dene", 500);
+}
+async function findTransfer(env, raw) {
+  const code = cleanXfer(raw);
+  if (!new RegExp(`^[${CODE_ABC}]{8}$`).test(code)) return null;
+  return await env.DB.prepare("SELECT code, player_id, data FROM transfers WHERE code = ? AND expires > ?").bind(code, Date.now()).first();
+}
+async function peekTransfer(req, env, url) {
+  const t = await findTransfer(env, url.searchParams.get("code"));
+  if (!t) return bad(req, "Kod bulunamadı ya da süresi doldu", 404);
+  const d = JSON.parse(t.data), p = d.progress || {};
+  const stars = Object.values(p.stars || {}).reduce((a, x) => a + (+x || 0), 0);
+  return json(req, { ok: true, unlocked: +p.unlocked || 1, stars, name: typeof p.name === "string" ? p.name : null });
+}
+async function claimTransfer(req, env) {
+  const b = await req.json().catch(() => null);
+  const t = b && await findTransfer(env, b.code);
+  if (!t) return bad(req, "Kod bulunamadı ya da süresi doldu", 404);
+  const r = await env.DB.prepare("DELETE FROM transfers WHERE code = ?").bind(t.code).run();     // tek kullanım (yarışta ilk gelen alır)
+  if (!(r.meta && r.meta.changes)) return bad(req, "Kod bulunamadı ya da süresi doldu", 404);
+  const d = JSON.parse(t.data);
+  return json(req, { ok: true, pid: t.player_id, progress: d.progress, settings: d.settings });
+}
+
 async function getStats(req, env) {
   const rows = await env.DB.prepare("SELECT level, attempts, wins FROM level_stats ORDER BY level").all();
   return json(req, { ok: true, levels: rows.results });
@@ -577,6 +645,10 @@ export default {
       if (p === "/api/groups" && m === "GET") return await myGroups(req, env, url);
       if (p === "/api/group" && m === "GET") return await getGroup(req, env, url);
       if (p === "/api/badges" && m === "GET") return await getBadges(req, env, url);
+      if (p === "/api/name/suggest" && m === "GET") return await suggestNames(req, env);
+      if (p === "/api/transfer" && m === "POST") return await postTransfer(req, env);
+      if (p === "/api/transfer/peek" && m === "GET") return await peekTransfer(req, env, url);
+      if (p === "/api/transfer/claim" && m === "POST") return await claimTransfer(req, env);
       if (p.startsWith("/api/admin/")) {
         if (!adminOk(req, env)) return bad(req, "yetkisiz", 401);
         if (p === "/api/admin/players" && m === "GET") return await adminPlayers(req, env, url);

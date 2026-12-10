@@ -131,7 +131,7 @@ Haritadaki **🏆 Sıralama** düğmesiyle üç liste görülür:
 
 **Hileye karşı:** oyun yalnızca tohum + hamle listesini gönderir. Sunucu aynı oyun motoruyla oyunu baştan **tekrar oynatır**; skor elle değiştirilse bile kabul edilmez.
 
-**Gizlilik:** ilk galibiyette katılmak isteyip istemediğin sorulur; katılmazsan hiçbir veri gönderilmez. Yalnızca seçtiğin **takma ad** ve oyun sonuçları saklanır (e-posta, konum vb. yok). Takma adlar benzersizdir (büyük/küçük harf, Türkçe harf, boşluk ve _ . - farkı aynı ad sayılır); ad değiştirmek ilerlemeyi etkilemez. Kaba ya da yetkili taklidi yapan takma adlar kabul edilmez; sunucu aşırı sık istekleri sınırlar. Ayarlar'dan listeden gizlenebilir, takma ad değiştirilebilir veya **"Çevrimiçi verilerimi sil"** ile sunucudaki her şey silinebilir. İnternet yokken sonuçlar bekletilir, bağlantı gelince gönderilir.
+**Gizlilik:** ilk galibiyette katılmak isteyip istemediğin sorulur; katılmazsan hiçbir veri gönderilmez. Yalnızca seçtiğin **takma ad** ve oyun sonuçları saklanır (e-posta, konum vb. yok). Katılırken boşta olan π temalı takma ad önerileri gösterilir (🎲 ile yenilenir). Takma adlar benzersizdir (büyük/küçük harf, Türkçe harf, boşluk ve _ . - farkı aynı ad sayılır); ad değiştirmek ilerlemeyi etkilemez. Kaba ya da yetkili taklidi yapan takma adlar kabul edilmez; sunucu aşırı sık istekleri sınırlar. Ayarlar'dan listeden gizlenebilir, takma ad değiştirilebilir veya **"Çevrimiçi verilerimi sil"** ile sunucudaki her şey silinebilir. İnternet yokken sonuçlar bekletilir, bağlantı gelince gönderilir.
 
 ## ⚖️ Zorluk Nasıl Ayarlandı?
 
@@ -157,6 +157,8 @@ Kalibrasyonda oyuncunun güçlerini durak 5'ten sonra 2. kademeye, durak 11'den 
 Bot kalibrasyonu bir başlangıç noktasıdır. Sunucu, sıralamaya katılan oyuncuların her seviyedeki deneme ve galibiyet sayısını tutar. `tools/real-vs-bot.js` her seviyede gerçek geçme oranını ve %95 Wilson aralığını hesaplar. Tasarım hedefi bu aralığın dışında kalıyorsa (en az 30 deneme) seviyeyi işaretler ve botun hedefini logit ölçeğinde farkı kapatacak kadar kaydırır. Az veride aşırı tepki vermemek için gerçek oran hedefe doğru büzülür. `--apply` işaretli seviyeleri aynı simülasyonla yeniden kalibre edip `levels.json`'a yazar. Sunucu da aynı dosyayla doğruladığı için oyun ve sunucu birlikte güncellenir.
 
 ## 📱 Telefona Kurulum
+
+**Yeni telefona taşıma:** eski telefonda ⚙️ Ayarlar → 📲 Başka telefona taşı → **📤 Kod oluştur**; yeni telefonda **📥 Kodum var** → 8 haneli kodu yaz. Seviyeler, yıldızlar, güçler, takma ad, rozetler ve gruplar taşınır. Kod 24 saat geçerli ve tek kullanımlıktır.
 
 1. Telefonda **https://kmlbil.github.io/pi-puzzle-party/** adresini aç.
 2. Haritanın üstündeki **📲 Uygulamayı Yükle** düğmesine dokun.

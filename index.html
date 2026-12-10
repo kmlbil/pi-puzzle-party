@@ -1794,7 +1794,8 @@ function reportRun(won){
 function askJoin(prefill){
   return showCard({ icon:"🏆", title: prefill ? "Takma adı değiştir" : "Çevrimiçi sıralamaya katıl",
     body: `${prefill ? "" : "Kazandığın seviyeler ve günün bulmacası skorların <b>herkese açık sıralamada</b> görünsün, arkadaşlarınla yarış."}
-      <input class="nick" id="nickIn" maxlength="16" autocomplete="nickname" placeholder="Takma ad (2–16 karakter)" value="${esc(prefill || progress.name || "")}">
+      <input class="nick" id="nickIn" maxlength="16" autocomplete="nickname" placeholder="Takma ad (2–16 karakter)" value="${esc((prefill || progress.name || "").trim())}">
+      <div class="chips" id="nickSug" style="margin:6px 0 0;flex-wrap:wrap;justify-content:center"></div>
       <div class="err" id="nickErr"></div>
       <div class="fine">Gönderilen: takma ad, rastgele bir cihaz kimliği ve oyun sonuçların (doğrulama için hamle listesi dahil). Gerçek ad, e-posta, konum <b>yok</b>. Ayarlardan istediğin an listeden çıkabilir ya da tüm verini silebilirsin.
       ${prefill ? "" : "<br>Sıralamaya, katıldıktan sonra kazandığın seviyeler sayılır."}</div>`,
@@ -1812,7 +1813,7 @@ function askJoin(prefill){
         return false;
       } }
     ],
-    onOpen(card){ const i = card.querySelector("#nickIn"); setTimeout(() => i && i.focus(), 60); }
+    onOpen(card){ const i = card.querySelector("#nickIn"); setTimeout(() => i && i.focus(), 60); loadNameSuggestions(card); }
   });
 }
 
@@ -1831,6 +1832,68 @@ function announceBadges(list, delay){
   list.filter(b => BADGES[b]).forEach((b, k) => setTimeout(() => {
     toast(`${BADGES[b].e} Yeni rozet: <b>${BADGES[b].n}</b>`, 3200); arp([784, 988, 1175, 1568], 80, "triangle"); vibrate([30, 40, 30]);
   }, (delay || 0) + k * 3400));
+}
+
+/** Boşta olan π temalı takma ad önerileri (sunucu alınmış adları elemiştir). Dokununca kutuya yazılır. */
+async function loadNameSuggestions(card){
+  const box = card.querySelector("#nickSug"); if(!box) return;
+  box.innerHTML = `<span style="font-size:12px;color:var(--txt-dim)">Öneriler yükleniyor…</span>`;
+  try{
+    const d = await api("GET", "/api/name/suggest");
+    if(!card.isConnected) return;
+    box.innerHTML = `<span style="font-size:12px;color:var(--txt-dim);width:100%;text-align:center">Öneri:</span>` +
+      d.names.map(n => `<button type="button" data-sug="${esc(n)}">${esc(n)}</button>`).join("") + `<button type="button" data-reroll title="Başka öneriler">🎲</button>`;
+    box.querySelectorAll("[data-sug]").forEach(b => b.onclick = () => { const i = card.querySelector("#nickIn"); i.value = b.dataset.sug; i.focus();
+      const e = card.querySelector("#nickErr"); if(e) e.textContent = ""; });
+    box.querySelector("[data-reroll]").onclick = () => loadNameSuggestions(card);
+  }catch(e){ box.innerHTML = ""; }
+}
+
+// --- 📲 Başka telefona taşı (aktarım kodu)
+const xferSettings = () => ({ online: settings.online, hidden: settings.hidden, group: settings.group, groupMetric: settings.groupMetric });
+async function transferOut(){
+  let d;
+  try{ d = await api("POST", "/api/transfer", { id: progress.pid, progress, settings: xferSettings() }); }
+  catch(e){ toast("⚠️ " + (e.status ? e.message : "Sunucuya ulaşılamadı"), 3000); return; }
+  showCard({ icon:"📲", title:"Aktarım kodun",
+    body:`<div style="font-size:34px;font-weight:900;letter-spacing:4px;color:var(--accent);text-align:center;margin:6px 0">${d.code}</div>
+      <div class="fine" style="text-align:center">Yeni telefonda oyunu aç → ⚙️ Ayarlar → <b>📥 Kodum var</b> → bu kodu yaz.<br>
+      <b>24 saat</b> geçerli, <b>tek kullanımlık</b>. Seviyelerin, yıldızların, güçlerin, takma adın, rozetlerin ve grupların taşınır.<br>
+      Kodu kimseyle paylaşma: kodu giren kişi ilerlemeni alır.</div>`,
+    buttons:[{ label:"📋 Kopyala", onClick(btn){ navigator.clipboard && navigator.clipboard.writeText(d.code).then(() => { btn.textContent = "✓ Kopyalandı"; }).catch(() => {}); return false; } },
+             { label:"Tamam", primary:true }] });
+}
+async function transferIn(){
+  const code = await showCard({ icon:"📥", title:"Kodla ilerleme al",
+    body:`Eski telefonunda ⚙️ Ayarlar → <b>📤 Kod oluştur</b> ile aldığın 8 haneli kodu yaz.
+      <input class="nick" id="xferIn" maxlength="9" autocomplete="off" placeholder="XXXX-XXXX" style="text-transform:uppercase;letter-spacing:3px;text-align:center">
+      <div class="err" id="xferErr"></div>`,
+    buttons:[{ label:"Vazgeç" }, { label:"Devam", primary:true, onClick(btn){
+      const v = $("xferIn").value.toUpperCase().replace(/[\s-]/g, ""), err = $("xferErr");
+      if(!/^[A-Z2-9]{8}$/.test(v)){ err.textContent = "Kod 8 harf/rakamdan oluşur (ör. AB3D-EF7H)"; return false; }
+      btn.disabled = true;
+      api("GET", "/api/transfer/peek?code=" + v).then(p => { closeCard({ code: v, peek: p }); })
+        .catch(e => { btn.disabled = false; err.textContent = e.status ? e.message : "Sunucuya ulaşılamadı"; });
+      return false; } }],
+    onOpen(card){ setTimeout(() => { const i = card.querySelector("#xferIn"); i && i.focus(); }, 60); } });
+  if(!code || !code.code) return;
+  const p = code.peek, mine = totalStars();
+  const ok = await showCard({ icon:"📥", title:"İlerlemeyi al?",
+    body:`<b>Gelen:</b> seviye <b>${p.unlocked}</b> açık · <b>${p.stars}</b>★${p.name ? ` · takma ad <b>${esc(p.name)}</b>` : ""}<br>
+      <b>Bu telefondaki:</b> seviye ${progress.unlocked} · ${mine}★<br><br>
+      Bu telefondaki ilerleme <b>gelen ilerlemeyle değiştirilecek</b>. Kod bu işlemle kullanılmış olur.`,
+    buttons:[{ label:"Vazgeç" }, { label:"📥 Al", primary:true, value:true }] });
+  if(!ok) return;
+  try{ applyTransfer(await api("POST", "/api/transfer/claim", { code: code.code })); }
+  catch(e){ toast("⚠️ " + (e.status ? e.message : "Sunucuya ulaşılamadı"), 3000); }
+}
+function applyTransfer(d){
+  progress = Object.assign({ unlocked:1, stars:{}, spent:0, upg:{}, seen:{}, daily:{}, weekly:{} }, d.progress || {}, { pid: d.pid });
+  saveProgress();
+  const st = d.settings || {};
+  for(const k of ["online", "hidden", "group", "groupMetric"]) if(k in st) settings[k] = st[k];
+  saveSettings(); store.set(OBX, []);
+  showMap(); toast(`📥 İlerlemen taşındı: seviye <b>${progress.unlocked}</b> · ${totalStars()}★`, 3500);
 }
 
 // --- 🏆 Sıralama ekranı
@@ -1993,9 +2056,13 @@ function onlineSettingsHTML(){
     <div class="setrow"><span>Sıralamaya katıl</span><span class="switch${on ? " on" : ""}" data-online="online"></span></div>
     ${on ? `<div class="setrow"><span>Takma ad: <b>${esc(progress.name || "—")}</b></span><button class="btn ghost" id="nickBtn" style="padding:6px 10px">Değiştir</button></div>
     <div class="setrow"><span>👁 Listede görün</span><span class="switch${settings.hidden ? "" : " on"}" data-online="visible"></span></div>` : ""}
+    <div style="margin-top:14px;font-weight:800;text-align:left">📲 Başka telefona taşı</div>
+    <div class="lbbtns" style="margin-top:6px"><button class="btn ghost" id="xferOutBtn">📤 Kod oluştur</button><button class="btn ghost" id="xferInBtn">📥 Kodum var</button></div>
     <button class="btn ghost" id="wipeBtn" style="width:100%;margin-top:10px">🧹 Çevrimiçi verilerimi sil</button>`;
 }
 function wireOnlineSettings(card){
+  card.querySelector("#xferOutBtn").onclick = () => { closeCard(); transferOut(); };
+  card.querySelector("#xferInBtn").onclick = () => { closeCard(); transferIn(); };
   const sw = card.querySelector('[data-online="online"]');
   sw.onclick = async () => {
     if(settings.online === true){ settings.online = false; saveSettings(); closeCard(); toast("Sıralamadan çıktın. Verilerin duruyor; silmek için ayarlardaki düğmeyi kullan.", 3200); return; }
@@ -2030,7 +2097,7 @@ if(ONLINE){ $("btnBoard").style.display = ""; flushOutbox(); }
 
 // test kancası (otomatik tarayıcı testleri için)
 window.__pi = { get G(){ return G; }, get busy(){ return busy; }, get progress(){ return progress; }, get settings(){ return settings; },
-  startLevel, startDaily, startWeekly, weeklyCard, watchReplay, inviteFlow, showMap, doMove, openBoard, askJoin, outbox, E, LG, ONLINE, BADGES };
+  transferOut, transferIn, startLevel, startDaily, startWeekly, weeklyCard, watchReplay, inviteFlow, showMap, doMove, openBoard, askJoin, outbox, E, LG, ONLINE, BADGES };
 
 showMap();
 })();

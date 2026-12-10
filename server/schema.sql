@@ -106,3 +106,11 @@ CREATE TABLE IF NOT EXISTS name_keys (
   key       TEXT PRIMARY KEY,
   player_id TEXT NOT NULL UNIQUE
 );
+
+-- Cihazlar arası aktarım kodları (24 saat geçerli, tek kullanımlık)
+CREATE TABLE IF NOT EXISTS transfers (
+  code      TEXT PRIMARY KEY,               -- XXXXXXXX (gösterimde XXXX-XXXX)
+  player_id TEXT NOT NULL,
+  data      TEXT NOT NULL,                  -- {progress, settings} JSON
+  expires   INTEGER NOT NULL
+);

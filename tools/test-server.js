@@ -182,6 +182,34 @@ const FX1 = uid(), FX2 = uid();
   ok((await call("POST", "/api/player", { id: U1, name: "Tekil Ad" })).data.ok, "verisini silenin adı serbest kalır");
   ok((await call("POST", "/api/player", { id: uid(), name: "Şükrü Öge" })).status === 409, "Türkçe harf farkı da aynı ad: Şükrü Öğe = Şükrü Öge");
 
+  console.log("18) Takma ad önerileri");
+  r = await call("GET", "/api/name/suggest");
+  ok(r.data.names.length >= 3 && r.data.names.every(n => n.length >= 2 && n.length <= 16), "öneriler: " + r.data.names.join(" · "));
+  const taken = r.data.names[0]; await call("POST", "/api/player", { id: uid(), name: taken });
+  let seen = false; for (let k = 0; k < 15; k++) if ((await call("GET", "/api/name/suggest")).data.names.includes(taken)) seen = true;
+  ok(!seen, "alınmış ad bir daha önerilmiyor");
+
+  console.log("19) Aktarım kodu (yeni telefona taşıma)");
+  const T1 = uid();
+  await call("POST", "/api/player", { id: T1, name: "Tasinan" });
+  const prog = { unlocked: 23, stars: { 1: 3, 2: 2, 3: 3 }, spent: 5, upg: { 1: 2 }, seen: { welcome: 1 }, daily: {}, weekly: {}, pid: T1, name: "Tasinan" };
+  r = await call("POST", "/api/transfer", { id: T1, progress: prog, settings: { online: true, hidden: false } });
+  const xc = r.data.code;
+  ok(/^[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(xc || ""), "kod üretildi: " + xc);
+  r = await call("GET", "/api/transfer/peek?code=" + xc.toLowerCase().replace("-", " "));
+  ok(r.data.unlocked === 23 && r.data.stars === 8 && r.data.name === "Tasinan", "özet (silmeden): seviye 23, 8★, ad");
+  r = await call("POST", "/api/transfer/claim", { code: xc });
+  ok(r.data.pid === T1 && r.data.progress.unlocked === 23 && r.data.settings.online === true, "kod kullanıldı: kimlik + ilerleme + ayarlar geldi");
+  ok((await call("POST", "/api/transfer/claim", { code: xc })).status === 404, "kod ikinci kez kullanılamaz");
+  const xc2 = (await call("POST", "/api/transfer", { id: T1, progress: prog })).data.code;
+  const xc3 = (await call("POST", "/api/transfer", { id: T1, progress: prog })).data.code;
+  ok((await call("GET", "/api/transfer/peek?code=" + xc2)).status === 404 && (await call("GET", "/api/transfer/peek?code=" + xc3)).status === 200, "yeni kod eskisini geçersiz kılar");
+  sql(`UPDATE transfers SET expires = 1 WHERE player_id = '${T1}'`);
+  ok((await call("POST", "/api/transfer/claim", { code: xc3 })).status === 404, "süresi dolan kod reddedildi");
+  ok((await call("POST", "/api/transfer", { id: T1, progress: { big: "x".repeat(13000) } })).status === 413, "aşırı büyük veri reddedildi");
+  ok((await call("POST", "/api/transfer/claim", { code: "ABCD-EFGH" })).status === 404, "uydurma kod: 404");
+  await call("DELETE", "/api/player?id=" + T1);
+
   console.log("12) Birincinin oyununu izle (günlük tekrar)");
   const today = new Date().toISOString().slice(0, 10), dsp = LG.dailySpec(today);
   const R1 = uid(), R2 = uid();
