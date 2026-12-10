@@ -108,7 +108,7 @@ Haritadaki **🏆 Sıralama** düğmesiyle üç liste görülür:
 
 **Hileye karşı:** oyun yalnızca tohum + hamle listesini gönderir. Sunucu aynı oyun motoruyla oyunu baştan **tekrar oynatır**; skor elle değiştirilse bile kabul edilmez.
 
-**Gizlilik:** ilk galibiyette katılmak isteyip istemediğin sorulur; katılmazsan hiçbir veri gönderilmez. Yalnızca seçtiğin **takma ad** ve oyun sonuçları saklanır (e-posta, konum vb. yok). Ayarlar'dan listeden gizlenebilir, takma ad değiştirilebilir veya **"Çevrimiçi verilerimi sil"** ile sunucudaki her şey silinebilir. İnternet yokken sonuçlar bekletilir, bağlantı gelince gönderilir.
+**Gizlilik:** ilk galibiyette katılmak isteyip istemediğin sorulur; katılmazsan hiçbir veri gönderilmez. Yalnızca seçtiğin **takma ad** ve oyun sonuçları saklanır (e-posta, konum vb. yok). Kaba ya da yetkili taklidi yapan takma adlar kabul edilmez; sunucu aşırı sık istekleri sınırlar. Ayarlar'dan listeden gizlenebilir, takma ad değiştirilebilir veya **"Çevrimiçi verilerimi sil"** ile sunucudaki her şey silinebilir. İnternet yokken sonuçlar bekletilir, bağlantı gelince gönderilir.
 
 ## ⚖️ Zorluk Nasıl Ayarlandı?
 
@@ -156,6 +156,8 @@ tools/test-server.js API testleri (yerel Worker'a karşı)
 tools/ui_online_test.py  Çevrimiçi uçtan uca test
 server/worker.js     Cloudflare Worker: sıralama API'si (aynı motorla tekrar oynatma)
 server/schema.sql    D1 veritabanı şeması (ilk istekte otomatik kurulur)
+server/namefilter.js Takma ad filtresi (kaba / taklit adlar)
+admin.html           Yönetim sayfası (oyuncu gizle/geri al, seviye istatistikleri)
 wrangler.toml        Worker ayarları — main dalına her push'ta Cloudflare otomatik yayınlar
 ```
 
@@ -168,14 +170,16 @@ node tools/build.js                                         # index.html üret
 python3 -m http.server 8765 & python3 tools/ui_test.py      # tarayıcı testi
 npx wrangler dev --local --port 8787                        # yerel API
 PI_API_URL=http://127.0.0.1:8787 node tools/build.js        # yerel API ile derle
-node tools/test-server.js && python3 tools/ui_online_test.py
+node tools/test-namefilter.mjs && node tools/test-server.js
+python3 tools/ui_online_test.py && python3 tools/ui_admin_test.py
 ```
 
 Kütüphane yok: HTML5 + CSS + saf JavaScript. Sesler ve müzik WebAudio ile anlık üretilir; ses dosyası yok.
 
 ## 📄 Lisans
 
-- **Kaynak kod** (HTML/CSS/JavaScript, `src/engine.js`, `src/levelgen.js`, `tools/`, `sw.js`, manifest): [MIT](LICENSE)
-- **Karakterler ve görseller** (10 π karakterinin tasarımları, adları, `src/sprites.json`, ikonlar, ekran görüntüleri): © 2026 Kemal (kmlbil), **tüm hakları saklıdır**
+© 2026 Kemal (kmlbil) — **tüm hakları saklıdır.**
+
+Kaynak kod yalnızca **incelenebilsin** diye açıktır; açık kaynak lisansı değildir. Kod, oyun tasarımı, seviye verileri, karakterler ve görseller sahibinin yazılı izni olmadan kopyalanamaz, değiştirilemez, başka yerde yayınlanamaz veya herhangi bir üründe kullanılamaz. Oyunu [resmi adresinden](https://kmlbil.github.io/pi-puzzle-party/) oynamak ve telefona yüklemek serbesttir.
 
 Ayrıntılar için [LICENSE](LICENSE) dosyasına bakın.

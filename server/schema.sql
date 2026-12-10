@@ -37,3 +37,9 @@ CREATE TABLE IF NOT EXISTS level_stats (
   attempts INTEGER NOT NULL DEFAULT 0,
   wins     INTEGER NOT NULL DEFAULT 0
 );
+
+-- Yönetici tarafından listeden gizlenen oyuncular (oyuncu kendi verisini silse bile engel kalır)
+CREATE TABLE IF NOT EXISTS blocked (
+  id TEXT PRIMARY KEY,
+  at INTEGER NOT NULL
+);

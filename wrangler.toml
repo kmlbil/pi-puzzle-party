@@ -17,3 +17,21 @@ enabled = true
 type = "Text"
 globs = ["**/*.sql"]
 fallthrough = true
+
+# IP başına hız sınırları (dakikada). Bağ yoksa worker bellek içi yedeğe düşer.
+[[ratelimits]]
+name = "RL_WRITE"
+namespace_id = "3141"
+simple = { limit = 30, period = 60 }
+
+[[ratelimits]]
+name = "RL_READ"
+namespace_id = "3142"
+simple = { limit = 120, period = 60 }
+
+[[ratelimits]]
+name = "RL_ADMIN"
+namespace_id = "3143"
+simple = { limit = 60, period = 60 }
+
+# Yönetici anahtarı burada DEĞİL: Cloudflare panelinde Settings → Variables and Secrets → "ADMIN_KEY" (Secret)

@@ -1,48 +1,74 @@
 Pi Puzzle Party
-Copyright (c) 2026 Kemal (kmlbil)
-
-Bu depo iki ayrı lisans altındadır / This repository is dual-licensed:
+Copyright (c) 2026 Kemal (kmlbil). Tüm hakları saklıdır. / All rights reserved.
 
 ────────────────────────────────────────────────────────────────────
-1) KAYNAK KOD — MIT Lisansı / SOURCE CODE — MIT License
+TÜRKÇE
 ────────────────────────────────────────────────────────────────────
 
-Kapsam: oyunun HTML, CSS ve JavaScript kodu (src/engine.js, src/levelgen.js, src/app.html,
-index.html içindeki kod), tools/ klasörü, sw.js, manifest.webmanifest.
-Scope: the game's HTML, CSS and JavaScript code (src/engine.js, src/levelgen.js,
-src/app.html, the code inside index.html), the tools/ folder, sw.js, manifest.webmanifest.
+Bu depodaki her şey — kaynak kod (HTML, CSS, JavaScript; src/, server/, tools/,
+index.html, admin.html, sw.js, manifest.webmanifest ve diğer tüm dosyalar), oyun
+tasarımı, seviye verileri, 10 π karakterinin tasarımları, adları ve görselleri
+(src/sprites.json ve index.html içine gömülü görseller dahil), icons/ ve docs/
+klasörleri ile og-image.png — Kemal'in (kmlbil) mülkiyetindedir ve telif hakkı
+yasalarıyla korunur.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Kaynak kod yalnızca İNCELENEBİLSİN diye herkese açık tutulmaktadır. Açık kaynak
+lisansı DEĞİLDİR. Sahibinin önceden verilmiş yazılı izni olmadan:
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+  • kopyalanamaz, çoğaltılamaz,
+  • değiştirilemez, başka bir esere uyarlanamaz,
+  • yayınlanamaz, dağıtılamaz, başka bir adreste barındırılamaz,
+  • satılamaz, kiralanamaz, ticari ya da ticari olmayan bir üründe kullanılamaz,
+  • yapay zekâ / makine öğrenmesi modellerinin eğitiminde kullanılamaz.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+İzin verilenler:
+
+  • Oyunu resmi adresinden (https://kmlbil.github.io/pi-puzzle-party/) oynamak ve
+    cihaza uygulama olarak yüklemek.
+  • Kaynak kodu bu depoda okumak.
+  • GitHub Hizmet Şartları'nın herkese açık depolar için zorunlu kıldığı ölçüde,
+    GitHub arayüzünde görüntülemek ve GitHub içinde çatallamak (fork). Bu, yukarıdaki
+    kısıtlamalardan herhangi birini kaldırmaz.
+
+Bu lisans, depo daha önce MIT lisansı altında yayımlanmış olsa da, bu değişikliğin
+yapıldığı tarihten (11 Aralık 2026) itibaren yayımlanan tüm sürümler için geçerlidir.
+
+İzin talepleri için: https://github.com/kmlbil
 
 ────────────────────────────────────────────────────────────────────
-2) KARAKTERLER VE GÖRSELLER — Tüm hakları saklıdır
-   CHARACTERS AND ARTWORK — All rights reserved
+ENGLISH
 ────────────────────────────────────────────────────────────────────
 
-Kapsam: 10 π karakterinin tasarımları, adları ve görselleri (index.html içine
-gömülü karakter görselleri ve src/sprites.json dahil); icons/, docs/ klasörleri ve og-image.png.
+Everything in this repository — the source code (HTML, CSS, JavaScript; src/,
+server/, tools/, index.html, admin.html, sw.js, manifest.webmanifest and all other
+files), the game design, level data, the designs, names and images of the 10 π
+characters (including src/sprites.json and the images embedded in index.html), the
+icons/ and docs/ folders and og-image.png — is the property of Kemal (kmlbil) and is
+protected by copyright law.
 
-Bu varlıklar MIT lisansına dahil değildir. Sahibinin yazılı izni olmadan
-kopyalanamaz, değiştirilemez, dağıtılamaz veya ticari amaçla kullanılamaz.
+The source code is publicly visible for REVIEW ONLY. This is NOT an open-source
+license. Without the owner's prior written permission, you may not:
 
-Scope: the designs, names and images of the 10 π characters (including the
-character images embedded inside index.html and src/sprites.json); the icons/ and
-docs/ folders and og-image.png. These assets are NOT covered by the MIT License and may not be
-copied, modified, distributed or used commercially without the owner's prior
-written permission.
+  • copy or reproduce it,
+  • modify it or create derivative works,
+  • publish, distribute or host it at any other address,
+  • sell, rent, or use it in any commercial or non-commercial product,
+  • use it to train artificial intelligence / machine learning models.
+
+You may:
+
+  • play the game at its official address
+    (https://kmlbil.github.io/pi-puzzle-party/) and install it on your device as an app;
+  • read the source code in this repository;
+  • view and fork it within GitHub to the extent required by the GitHub Terms of
+    Service for public repositories. This does not lift any of the restrictions above.
+
+This license applies to all versions published on or after the date of this change
+(11 December 2026), even though the repository was earlier published under the MIT
+License.
+
+For permission requests: https://github.com/kmlbil
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
+IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR ITS USE.

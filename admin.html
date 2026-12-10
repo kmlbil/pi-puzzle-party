@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>π Puzzle Party — Yönetim</title>
+<style>
+  :root { --bg:#0f1226; --card:#1a1f3d; --line:#2c3363; --tx:#e8ebff; --mut:#9aa3d6; --acc:#ffcc33; --bad:#ff5c7a; --good:#3ddc97; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--tx); }
+  main { max-width:860px; margin:0 auto; padding:20px 16px 60px; }
+  h1 { font-size:22px; margin:0 0 4px; } h2 { font-size:16px; margin:26px 0 10px; color:var(--acc); }
+  .mut { color:var(--mut); font-size:13px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-top:14px; }
+  input, button { font:inherit; border-radius:10px; border:1px solid var(--line); background:#0c0f20; color:var(--tx); padding:9px 12px; }
+  button { background:var(--acc); color:#1a1400; border:0; font-weight:700; cursor:pointer; }
+  button.ghost { background:transparent; color:var(--tx); border:1px solid var(--line); }
+  button.bad { background:var(--bad); color:#fff; } button.good { background:var(--good); color:#062014; }
+  button:disabled { opacity:.5; cursor:default; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .row input { flex:1; min-width:180px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:7px 6px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th { color:var(--mut); font-weight:600; font-size:12px; }
+  td.n { text-align:right; font-variant-numeric:tabular-nums; }
+  tr.blocked td { color:var(--bad); } tr.blocked td.name { text-decoration:line-through; }
+  .tag { font-size:11px; padding:2px 7px; border-radius:99px; border:1px solid var(--line); color:var(--mut); }
+  .scroll { overflow-x:auto; }
+  .err { color:var(--bad); margin-top:8px; min-height:1.2em; }
+  .bar { height:8px; border-radius:4px; background:#0c0f20; overflow:hidden; min-width:80px; }
+  .bar i { display:block; height:100%; background:var(--good); }
+  .kpi { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:10px; }
+  .kpi div { background:#0c0f20; border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
+  .kpi b { display:block; font-size:22px; color:var(--acc); }
+</style>
+</head>
+<body>
+<main>
+  <h1>π Puzzle Party — Yönetim</h1>
+  <div class="mut">Bu sayfa oyundan bağlantılı değildir ve arama motorlarına kapalıdır. Anahtar yalnızca bu sekmede, oturum boyunca tutulur.</div>
+
+  <div class="card" id="login">
+    <div class="row">
+      <input id="key" type="password" autocomplete="off" placeholder="Yönetici anahtarı (Cloudflare'deki ADMIN_KEY)">
+      <button id="go">Giriş</button>
+    </div>
+    <div class="err" id="loginErr"></div>
+  </div>
+
+  <div id="panel" hidden>
+    <div class="row" style="justify-content:space-between;margin-top:14px">
+      <div class="mut" id="who"></div>
+      <button class="ghost" id="out">Çıkış</button>
+    </div>
+
+    <div class="kpi" style="margin-top:12px">
+      <div><span class="mut">Takma adlı oyuncu</span><b id="kPlayers">–</b></div>
+      <div><span class="mut">Toplam deneme</span><b id="kTries">–</b></div>
+      <div><span class="mut">Genel geçme oranı</span><b id="kRate">–</b></div>
+      <div><span class="mut">Gizlenen oyuncu</span><b id="kBlocked">–</b></div>
+    </div>
+
+    <h2>Oyuncular</h2>
+    <div class="row">
+      <input id="q" placeholder="Takma adda ara (boş: son 100 oyuncu)">
+      <button id="search">Ara</button>
+    </div>
+    <div class="err" id="listErr"></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Takma ad</th><th>Durum</th><th class="n">Seviye</th><th class="n">★</th><th class="n">Puan</th><th>Son</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+
+    <h2>Seviyeler (gerçek oyuncu verisi)</h2>
+    <div class="mut">Deneme = kazanılan + kaybedilen tüm oyunlar. Bot kalibrasyonuyla karşılaştırma için ham veri.</div>
+    <div class="scroll"><table>
+      <thead><tr><th>Seviye</th><th>Durak</th><th class="n">Deneme</th><th class="n">Galibiyet</th><th class="n">Oran</th><th></th></tr></thead>
+      <tbody id="lv"></tbody>
+    </table></div>
+  </div>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+let API = "", KEY = sessionStorage.getItem("pi_admin_key") || "";
+
+async function call(method, path, body) {
+  const r = await fetch(API + path, { method, headers: { "Content-Type": "application/json", ...(KEY ? { Authorization: "Bearer " + KEY } : {}) },
+    body: body ? JSON.stringify(body) : undefined });
+  const d = await r.json().catch(() => null);
+  if (!r.ok) { const e = new Error((d && d.error) || ("HTTP " + r.status)); e.status = r.status; throw e; }
+  return d;
+}
+const ago = t => { const m = Math.round((Date.now() - t) / 60000);
+  return m < 1 ? "şimdi" : m < 60 ? m + " dk" : m < 1440 ? Math.round(m / 60) + " sa" : Math.round(m / 1440) + " gün"; };
+
+async function load() {
+  $("listErr").textContent = "";
+  try {
+    const d = await call("GET", "/api/admin/players?q=" + encodeURIComponent($("q").value.trim()));
+    $("kPlayers").textContent = d.total;
+    $("kBlocked").textContent = d.players.filter(p => p.blocked).length + (d.players.length === 100 ? "+" : "");
+    $("rows").innerHTML = d.players.map(p => `<tr class="${p.blocked ? "blocked" : ""}">
+      <td class="name">${esc(p.name)}</td>
+      <td>${p.blocked ? '<span class="tag">gizlendi</span>' : p.hidden ? '<span class="tag">kendisi gizli</span>' : '<span class="tag">listede</span>'}</td>
+      <td class="n">${p.max_level}</td><td class="n">${p.stars}</td><td class="n">${p.total_score.toLocaleString("tr")}</td>
+      <td class="mut">${ago(p.updated)}</td>
+      <td><button class="${p.blocked ? "good" : "bad"}" data-id="${esc(p.id)}" data-b="${p.blocked ? 0 : 1}">${p.blocked ? "Geri al" : "Gizle"}</button></td>
+    </tr>`).join("") || '<tr><td colspan="7" class="mut">Oyuncu yok.</td></tr>';
+  } catch (e) { $("listErr").textContent = e.message; if (e.status === 401) logout(); }
+}
+async function loadStats() {
+  const d = await call("GET", "/api/stats");
+  let tries = 0, wins = 0;
+  $("lv").innerHTML = d.levels.map(l => { tries += l.attempts; wins += l.wins;
+    const r = l.attempts ? l.wins / l.attempts : 0;
+    return `<tr><td>${l.level}</td><td class="mut">${Math.ceil(l.level / 7)}</td><td class="n">${l.attempts}</td><td class="n">${l.wins}</td>
+      <td class="n">${(r * 100).toFixed(0)}%</td><td><div class="bar"><i style="width:${(r * 100).toFixed(0)}%"></i></div></td></tr>`; }).join("")
+    || '<tr><td colspan="6" class="mut">Henüz veri yok.</td></tr>';
+  $("kTries").textContent = tries.toLocaleString("tr");
+  $("kRate").textContent = tries ? (wins / tries * 100).toFixed(0) + "%" : "–";
+}
+async function login() {
+  $("loginErr").textContent = "";
+  KEY = $("key").value.trim() || KEY;
+  try {
+    await call("GET", "/api/admin/players?q=__yok__");
+    sessionStorage.setItem("pi_admin_key", KEY);
+    $("login").hidden = true; $("panel").hidden = false; $("who").textContent = "Sunucu: " + API;
+    await Promise.all([load(), loadStats()]);
+  } catch (e) {
+    KEY = ""; sessionStorage.removeItem("pi_admin_key");
+    $("loginErr").textContent = e.status === 401 ? "Anahtar yanlış ya da Cloudflare'de ADMIN_KEY tanımlı değil."
+      : e.status === 429 ? "Çok fazla deneme; bir dakika bekle." : "Sunucuya ulaşılamadı: " + e.message;
+  }
+}
+function logout() { KEY = ""; sessionStorage.removeItem("pi_admin_key"); $("panel").hidden = true; $("login").hidden = false; $("key").value = ""; }
+
+$("rows").addEventListener("click", async ev => {
+  const b = ev.target.closest("button[data-id]"); if (!b) return;
+  b.disabled = true;
+  try { await call("POST", "/api/admin/block", { id: b.dataset.id, blocked: b.dataset.b === "1" }); await load(); }
+  catch (e) { $("listErr").textContent = e.message; b.disabled = false; }
+});
+$("go").onclick = login; $("key").onkeydown = e => { if (e.key === "Enter") login(); };
+$("search").onclick = load; $("q").onkeydown = e => { if (e.key === "Enter") load(); };
+$("out").onclick = logout;
+
+(async () => {
+  const q = new URLSearchParams(location.search).get("api");
+  if (q) API = q.replace(/\/+$/, "");
+  else { try { API = ((await (await fetch("config.json", { cache: "no-store" })).json()).apiUrl || "").replace(/\/+$/, ""); } catch (e) {} }
+  if (!API) { $("loginErr").textContent = "API adresi bulunamadı (config.json)."; return; }
+  if (KEY) login();
+})();
+</script>
+</body>
+</html>

@@ -6,8 +6,12 @@ const API = process.argv[2] || "http://127.0.0.1:8787";
 let pass = 0, fail = 0;
 const ok = (c, n) => { if (c) pass++; else fail++; console.log((c ? "  ✓ " : "  ✗ ") + n); };
 const uid = () => "t" + Math.random().toString(16).slice(2) + Date.now().toString(16) + "abcdef";
-async function call(method, path, body, origin) {
-  const r = await fetch(API + path, { method, headers: { "Content-Type": "application/json", Origin: origin || "https://kmlbil.github.io" }, body: body ? JSON.stringify(body) : undefined });
+const ADMIN_KEY = process.env.TEST_ADMIN_KEY || "yerel-test-anahtari-0123456789abcdef";   // .dev.vars ile aynı
+const randIp = () => "10." + [0, 0, 0].map(() => Math.floor(Math.random() * 250) + 1).join(".");
+// Yerelde her istek farklı IP'den gelir (hız sınırı testleri bozmasın); 11. bölüm sabit IP kullanır
+async function call(method, path, body, origin, extra) {
+  const headers = { "Content-Type": "application/json", Origin: origin || "https://kmlbil.github.io", "CF-Connecting-IP": randIp(), ...(extra || {}) };
+  const r = await fetch(API + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
   return { status: r.status, cors: r.headers.get("access-control-allow-origin"), data: await r.json().catch(() => null) };
 }
 // Botla bir seviye oyna, (tohum, hamleler) kaydet
@@ -96,6 +100,49 @@ const ONE = new Array(10).fill(1);
   ok(!r.data.top.some(x => x.name === "Kemal"), "silinen oyuncu sıralamada yok");
   r = await call("GET", "/api/daily?day=" + day);
   ok(!r.data.top.some(x => x.name === "Kemal"), "silinen oyuncunun günlük skoru da yok");
+
+  console.log("9) Takma ad filtresi");
+  const F = uid();
+  r = await call("POST", "/api/player", { id: F, name: "s1kt1r" });
+  ok(r.status === 400 && /kullanılamaz/.test(r.data.error), "kaba ad reddedildi (leet yazımı dahil)");
+  ok((await call("POST", "/api/player", { id: F, name: "Admin" })).status === 400, "yetkili taklidi reddedildi");
+  ok((await call("POST", "/api/player", { id: F, name: "Klasik Tir" })).data.ok, "masum ad kabul (yanlış pozitif yok)");
+
+  console.log("10) Yönetim: anahtarsız kapalı, anahtarla gizle / geri al");
+  const H = uid(), w = play(1, 77, ONE, true);
+  await call("POST", "/api/player", { id: H, name: "Kacak Ad" });
+  await call("POST", "/api/result", { id: H, level: 1, seed: w.seed, moves: w.moves, upg: ONE });
+  ok((await call("GET", "/api/admin/players")).status === 401, "anahtarsız: 401");
+  ok((await call("GET", "/api/admin/players", null, null, { Authorization: "Bearer yanlis-anahtar-yanlis-anahtar-00" })).status === 401, "yanlış anahtar: 401");
+  const AUTH = { Authorization: "Bearer " + ADMIN_KEY };
+  r = await call("GET", "/api/admin/players?q=Kacak", null, null, AUTH);
+  ok(r.status === 200 && r.data.players.length === 1 && r.data.players[0].id === H, "anahtarla oyuncu arama");
+  ok((await call("POST", "/api/admin/block", { id: H, blocked: true }, null, AUTH)).data.blocked === true, "oyuncu gizlendi");
+  ok(!(await call("GET", "/api/leaderboard")).data.top.some(x => x.name === "Kacak Ad"), "gizlenen oyuncu sıralamada yok");
+  ok((await call("GET", "/api/leaderboard?id=" + H)).data.me === null, "kendi sırası da görünmüyor");
+  await call("POST", "/api/player", { id: H, name: "Yeni Ad" });
+  ok(!(await call("GET", "/api/leaderboard")).data.top.some(x => x.name === "Yeni Ad"), "ad değiştirerek geri dönemiyor");
+  await call("DELETE", "/api/player?id=" + H);
+  await call("POST", "/api/player", { id: H, name: "Ucuncu Ad" });
+  await call("POST", "/api/result", { id: H, level: 1, seed: w.seed, moves: w.moves, upg: ONE });
+  ok(!(await call("GET", "/api/leaderboard")).data.top.some(x => x.name === "Ucuncu Ad"), "verisini silip yeniden katılarak da dönemiyor");
+  ok((await call("POST", "/api/admin/block", { id: H, blocked: false }, null, AUTH)).data.blocked === false, "engel kaldırıldı");
+  ok((await call("GET", "/api/leaderboard")).data.top.some(x => x.name === "Ucuncu Ad"), "engeli kalkınca listede");
+  await call("DELETE", "/api/player?id=" + H);
+
+  console.log("11) Hız sınırı ve boyut sınırı");
+  const big = await fetch(API + "/api/player", { method: "POST", headers: { "Content-Type": "application/json", "CF-Connecting-IP": randIp() },
+    body: JSON.stringify({ id: uid(), name: "x".repeat(20000) }) });
+  ok(big.status === 413, "16 KB'tan büyük istek reddedildi (413)");
+  const ip = { "CF-Connecting-IP": "10.99.99.99" }, Q = uid();
+  let first429 = 0;
+  for (let k = 1; k <= 40 && !first429; k++) {
+    const x = await call("POST", "/api/player", { id: Q, name: "Hizli Oyuncu" }, null, ip);
+    if (x.status === 429) first429 = k;
+  }
+  ok(first429 === 31, `aynı IP'den dakikada 30 yazma serbest, 31. istek 429 (ilk 429: ${first429 || "yok"})`);
+  ok((await call("POST", "/api/player", { id: Q, name: "Hizli Oyuncu" })).status === 200, "başka IP etkilenmiyor");
+  await call("DELETE", "/api/player?id=" + Q);
 
   console.log(`\nSonuç: ${pass} geçti, ${fail} kaldı`);
   process.exit(fail ? 1 : 0);
