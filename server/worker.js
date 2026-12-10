@@ -11,7 +11,17 @@
 //   GET    /api/leaderboard?id=                              genel sıralama (+ benim sıram)
 //   GET    /api/daily?day=&id=                               günlük sıralama (+ benim sıram)
 //   GET    /api/stats                                        seviye başına deneme/galibiyet
+//   GET    /api/daily/replay?day=&rank=                      günlük sıralamada N. oyuncunun oyunu (izlemek için)
+//   POST   /api/weekly           {id, week, board, moves}    haftalık turnuva tahtası
+//   GET    /api/weekly?week=&id=                             haftalık sıralama (+ benim tahtalarım)
+//   POST   /api/group            {id, name}                  grup kur → davet kodu
+//   POST   /api/group/join       {id, code}                  gruba katıl
+//   POST   /api/group/leave      {id, code}                  gruptan ayrıl
+//   GET    /api/groups?id=                                   gruplarım
+//   GET    /api/group?code=&id=&day=                         grup sıralaması
+//   GET    /api/badges?id=                                   rozetlerim
 //   GET    /api/admin/players?q=                             (yönetici) oyuncu ara
+//   GET    /api/admin/overview                               (yönetici) aktif oyuncu, geri dönüş, bırakılan seviye
 //   POST   /api/admin/block      {id, blocked}               (yönetici) oyuncuyu listeden gizle / geri al
 //
 // Koruma: takma ad filtresi (namefilter.js), IP başına hız sınırı (429), istek boyutu sınırı (413).
@@ -78,15 +88,29 @@ function cleanMoves(moves) {
 /** Oyunu baştan oynatır. Her hamle geçerli olmalı; kazanıldıktan sonra hamle olmamalı. */
 function replay(spec, seed, moves, upgrades, stopOnWin) {
   const s = E.createState(spec, { rand: E.mulberry32(seed >>> 0), upgrades });
+  let maxBlast = 0;                                   // tek hamlede patlayan en çok taş (rozet için)
   for (let k = 0; k < moves.length; k++) {
     if (stopOnWin && E.isWon(s)) return { ok: false, reason: "kazanıldıktan sonra hamle" };
     const r = E.applyMove(s, moves[k], false);
     if (!r.valid) return { ok: false, reason: "geçersiz hamle #" + (k + 1) };
+    let n = 0;
+    for (const f of r.frames) n += (f.removed ? f.removed.length : 0) + (f.stonesBroken ? f.stonesBroken.length : 0);
+    if (n > maxBlast) maxBlast = n;
   }
-  return { ok: true, s };
+  return { ok: true, s, maxBlast };
 }
 
 const todayUTC = () => new Date().toISOString().slice(0, 10);
+const dayShift = (day, k) => new Date(Date.parse(day + "T00:00:00Z") + k * 86400000).toISOString().slice(0, 10);
+const WEEK_GRACE = 6 * 3600000;                  // pazartesi ilk 6 saat: geçen haftanın kuyruktaki sonuçları kabul
+function weekAllowed(week) {
+  const now = new Date();
+  if (week === LG.weekKey(now)) return true;
+  return week === LG.weekKey(new Date(now - 7 * 86400000)) && now - LG.weekStart(now) < WEEK_GRACE;
+}
+const VISIBLE = (a) => `${a}hidden = 0 AND ${a}name IS NOT NULL AND ${a}id NOT IN (SELECT id FROM blocked)`;
+const BADGES_OF = (col) => `(SELECT group_concat(badge) FROM badges WHERE player_id = ${col}) AS badges`;
+const activityStmt = (db, id) => db.prepare("INSERT INTO activity (day, player_id) VALUES (?, ?) ON CONFLICT DO NOTHING").bind(todayUTC(), id);
 function dayAllowed(day) {                  // saat dilimi farkı için ±1 gün tolerans
   if (typeof day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
   const diff = Math.abs(Date.parse(day + "T00:00:00Z") - Date.parse(todayUTC() + "T00:00:00Z"));
@@ -109,6 +133,52 @@ async function myRank(db, id) {
   return { rank: r.rank, name: me.name, max_level: me.max_level, stars: me.stars, total_score: me.total_score };
 }
 
+// ---------- rozetler ----------
+// pi: puanı 3-1-4 ile başlar (ör. 3140, 31405) · patlama31: tek hamlede ≥31 taş · seri14: 14 gün üst üste günlük
+// kapi: 112. seviye (Yokluk Kapısı) geçildi · gunun1: bir günün birincisi · hafta1: bir haftanın şampiyonu
+const BADGE_IDS = ["pi", "patlama31", "seri14", "kapi", "gunun1", "hafta1"];
+function gameBadges(score, maxBlast) {
+  const out = [];
+  if (score >= 3140 && String(score).startsWith("314")) out.push("pi");
+  if (maxBlast >= 31) out.push("patlama31");
+  return out;
+}
+async function award(db, id, list) {
+  const got = [];
+  for (const b of list) {
+    const r = await db.prepare("INSERT INTO badges (player_id, badge, at) VALUES (?, ?, ?) ON CONFLICT DO NOTHING").bind(id, b, Date.now()).run();
+    if (r.meta && r.meta.changes) got.push(b);
+  }
+  return got;
+}
+async function dailyStreak(db, id, day) {
+  const rows = (await db.prepare("SELECT day FROM daily_scores WHERE player_id = ? AND day <= ? ORDER BY day DESC LIMIT 20").bind(id, day).all()).results;
+  let n = 0, want = day;
+  for (const r of rows) { if (r.day !== want) break; n++; want = dayShift(want, -1); }
+  return n;
+}
+// Biten günlük/haftalık yarışların birincisine rozet (yazma isteklerinde tembel çalışır; her anahtar bir kez)
+const finalizedSeen = new Set();
+async function finalizeContests(db) {
+  const now = new Date(), today = todayUTC(), keys = [];
+  for (let k = 2; k <= 8; k++) keys.push("d:" + dayShift(today, -k));          // gün anahtarları ±1 gün kabul edildiği için 2 gün sonra kapanır
+  if (now - LG.weekStart(now) >= WEEK_GRACE) keys.push("w:" + LG.weekKey(new Date(now - 7 * 86400000)));
+  const todo = keys.filter(k => !finalizedSeen.has(k));
+  if (!todo.length) return;
+  const done = (await db.prepare(`SELECT key FROM finalized WHERE key IN (${todo.map(() => "?").join(",")})`).bind(...todo).all()).results.map(r => r.key);
+  for (const k of done) finalizedSeen.add(k);
+  for (const k of todo.filter(k => !done.includes(k))) {
+    let top = null;
+    if (k.startsWith("d:")) top = await db.prepare(`SELECT d.player_id AS id FROM daily_scores d JOIN players p ON p.id = d.player_id
+        WHERE d.day = ? AND ${VISIBLE("p.")} ORDER BY d.score DESC, d.updated ASC LIMIT 1`).bind(k.slice(2)).first();
+    else top = await db.prepare(`SELECT w.player_id AS id, SUM(w.score) AS t, MAX(w.updated) AS u FROM weekly_scores w JOIN players p ON p.id = w.player_id
+        WHERE w.week = ? AND ${VISIBLE("p.")} GROUP BY w.player_id ORDER BY t DESC, u ASC LIMIT 1`).bind(k.slice(2)).first();
+    if (top) await award(db, top.id, [k.startsWith("d:") ? "gunun1" : "hafta1"]);
+    await db.prepare("INSERT INTO finalized (key, at) VALUES (?, ?) ON CONFLICT DO NOTHING").bind(k, Date.now()).run();
+    finalizedSeen.add(k);
+  }
+}
+
 // ---------- uçlar ----------
 async function postPlayer(req, env) {
   const b = await req.json().catch(() => null);
@@ -128,7 +198,12 @@ async function deletePlayer(req, env, url) {
   await env.DB.batch([
     env.DB.prepare("DELETE FROM players WHERE id = ?").bind(id),
     env.DB.prepare("DELETE FROM level_results WHERE player_id = ?").bind(id),
-    env.DB.prepare("DELETE FROM daily_scores WHERE player_id = ?").bind(id)
+    env.DB.prepare("DELETE FROM daily_scores WHERE player_id = ?").bind(id),
+    env.DB.prepare("DELETE FROM daily_replays WHERE player_id = ?").bind(id),
+    env.DB.prepare("DELETE FROM weekly_scores WHERE player_id = ?").bind(id),
+    env.DB.prepare("DELETE FROM group_members WHERE player_id = ?").bind(id),
+    env.DB.prepare("DELETE FROM badges WHERE player_id = ?").bind(id),
+    env.DB.prepare("DELETE FROM activity WHERE player_id = ?").bind(id)
   ]);                                     // engel kaydı (blocked) bilerek silinmez
   return json(req, { ok: true, deleted: true });
 }
@@ -151,6 +226,7 @@ async function postResult(req, env) {
 
   await ensurePlayer(env.DB, b.id);
   const stmts = [
+    activityStmt(env.DB, b.id),
     env.DB.prepare(`INSERT INTO level_stats (level, attempts, wins) VALUES (?1, 1, ?2)
       ON CONFLICT(level) DO UPDATE SET attempts = attempts + 1, wins = wins + ?2`).bind(level, won ? 1 : 0)
   ];
@@ -165,7 +241,8 @@ async function postResult(req, env) {
         updated = ?2 WHERE id = ?1`).bind(b.id, now));
   }
   await env.DB.batch(stmts);
-  return json(req, { ok: true, verified: true, won, stars, score: s.score, me: await myRank(env.DB, b.id) });
+  const newBadges = won ? await award(env.DB, b.id, [...gameBadges(s.score, r.maxBlast), ...(level === LG.LEVEL_COUNT ? ["kapi"] : [])]) : [];
+  return json(req, { ok: true, verified: true, won, stars, score: s.score, me: await myRank(env.DB, b.id), newBadges });
 }
 
 async function postDaily(req, env) {
@@ -179,9 +256,19 @@ async function postDaily(req, env) {
   if (r.s.moves > 0) return bad(req, "oyun bitmemiş", 422);
   const score = r.s.score, now = Date.now();
   await ensurePlayer(env.DB, b.id);
-  await env.DB.prepare(`INSERT INTO daily_scores (day, player_id, score, updated) VALUES (?1, ?2, ?3, ?4)
-    ON CONFLICT(day, player_id) DO UPDATE SET score = MAX(score, ?3), updated = ?4`).bind(b.day, b.id, score, now).run();
-  return json(req, { ok: true, verified: true, score, me: await myDailyRank(env.DB, b.day, b.id) });
+  const old = await env.DB.prepare("SELECT score FROM daily_scores WHERE day = ? AND player_id = ?").bind(b.day, b.id).first();
+  const stmts = [activityStmt(env.DB, b.id)];
+  if (!old || score > old.score) {                 // yalnızca rekor: skor + izlenebilir hamle listesi
+    stmts.push(env.DB.prepare(`INSERT INTO daily_scores (day, player_id, score, updated) VALUES (?1, ?2, ?3, ?4)
+      ON CONFLICT(day, player_id) DO UPDATE SET score = ?3, updated = ?4`).bind(b.day, b.id, score, now));
+    stmts.push(env.DB.prepare(`INSERT INTO daily_replays (day, player_id, moves) VALUES (?1, ?2, ?3)
+      ON CONFLICT(day, player_id) DO UPDATE SET moves = ?3`).bind(b.day, b.id, JSON.stringify(moves)));
+  }
+  await env.DB.batch(stmts);
+  const cand = gameBadges(score, r.maxBlast);
+  if (await dailyStreak(env.DB, b.id, b.day) >= 14) cand.push("seri14");
+  const newBadges = await award(env.DB, b.id, cand);
+  return json(req, { ok: true, verified: true, score, record: !old || score > old.score, me: await myDailyRank(env.DB, b.day, b.id), newBadges });
 }
 
 async function myDailyRank(db, day, id) {
@@ -194,7 +281,7 @@ async function myDailyRank(db, day, id) {
 }
 
 async function getLeaderboard(req, env, url) {
-  const rows = await env.DB.prepare(`SELECT name, max_level, stars, total_score FROM players
+  const rows = await env.DB.prepare(`SELECT name, max_level, stars, total_score, ${BADGES_OF("players.id")} FROM players
     WHERE hidden = 0 AND name IS NOT NULL AND max_level > 0 AND id ${NOT_BLOCKED}
     ORDER BY max_level DESC, stars DESC, total_score DESC LIMIT ?`).bind(TOP).all();
   const total = await env.DB.prepare(`SELECT COUNT(*) AS n FROM players WHERE hidden = 0 AND name IS NOT NULL AND max_level > 0 AND id ${NOT_BLOCKED}`).first();
@@ -205,10 +292,155 @@ async function getLeaderboard(req, env, url) {
 async function getDaily(req, env, url) {
   const day = url.searchParams.get("day") || todayUTC();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return bad(req, "geçersiz gün");
-  const rows = await env.DB.prepare(`SELECT p.name, d.score FROM daily_scores d JOIN players p ON p.id = d.player_id
+  const rows = await env.DB.prepare(`SELECT p.name, d.score, ${BADGES_OF("p.id")} FROM daily_scores d JOIN players p ON p.id = d.player_id
     WHERE d.day = ? AND p.hidden = 0 AND p.name IS NOT NULL AND p.id ${NOT_BLOCKED} ORDER BY d.score DESC LIMIT ?`).bind(day, TOP).all();
   const id = url.searchParams.get("id");
   return json(req, { ok: true, day, top: rows.results, me: validId(id) ? await myDailyRank(env.DB, day, id) : null });
+}
+
+async function getDailyReplay(req, env, url) {
+  const day = url.searchParams.get("day") || todayUTC(), rank = +(url.searchParams.get("rank") || 1);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !Number.isInteger(rank) || rank < 1 || rank > 10) return bad(req, "geçersiz istek");
+  const row = await env.DB.prepare(`SELECT p.name, d.score, r.moves FROM daily_scores d JOIN players p ON p.id = d.player_id
+    JOIN daily_replays r ON r.day = d.day AND r.player_id = d.player_id
+    WHERE d.day = ? AND ${VISIBLE("p.")} ORDER BY d.score DESC, d.updated ASC LIMIT 1 OFFSET ?`).bind(day, rank - 1).first();
+  if (!row) return bad(req, "kayıt yok", 404);
+  return json(req, { ok: true, day, rank, name: row.name, score: row.score, moves: JSON.parse(row.moves) });
+}
+
+// --- haftalık turnuva
+async function postWeekly(req, env) {
+  const b = await req.json().catch(() => null);
+  if (!b || !validId(b.id)) return bad(req, "geçersiz kimlik");
+  if (typeof b.week !== "string" || !weekAllowed(b.week)) return bad(req, "bu hafta kapandı");
+  if (!Number.isInteger(b.board) || b.board < 0 || b.board >= LG.WEEKLY_BOARDS) return bad(req, "geçersiz tahta");
+  const moves = cleanMoves(b.moves); if (!moves) return bad(req, "geçersiz hamle listesi");
+  const spec = LG.weeklySpec(b.week, b.board);
+  const r = replay(spec, spec.seed, moves, new Array(10).fill(1), false);
+  if (!r.ok) return bad(req, "doğrulanamadı: " + r.reason, 422);
+  if (r.s.moves > 0) return bad(req, "oyun bitmemiş", 422);
+  const score = r.s.score, now = Date.now();
+  await ensurePlayer(env.DB, b.id);
+  await env.DB.batch([
+    activityStmt(env.DB, b.id),
+    env.DB.prepare(`INSERT INTO weekly_scores (week, player_id, board, score, moves, updated) VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+      ON CONFLICT(week, player_id, board) DO UPDATE SET score = ?4, moves = ?5, updated = ?6 WHERE ?4 > weekly_scores.score`)
+      .bind(b.week, b.id, b.board, score, JSON.stringify(moves), now)
+  ]);
+  const newBadges = await award(env.DB, b.id, gameBadges(score, r.maxBlast));
+  return json(req, { ok: true, verified: true, score, me: await myWeekly(env.DB, b.week, b.id), newBadges });
+}
+async function myWeekly(db, week, id) {
+  const rows = (await db.prepare("SELECT board, score FROM weekly_scores WHERE week = ? AND player_id = ?").bind(week, id).all()).results;
+  if (!rows.length) return null;
+  const boards = new Array(LG.WEEKLY_BOARDS).fill(0); let total = 0;
+  for (const r of rows) { boards[r.board] = r.score; total += r.score; }
+  const p = await db.prepare("SELECT name, hidden FROM players WHERE id = ?").bind(id).first();
+  let rank = null;
+  if (p && p.name && !p.hidden && !(await isBlocked(db, id))) {
+    const r = await db.prepare(`SELECT COUNT(*) + 1 AS rank FROM (SELECT SUM(w.score) AS t FROM weekly_scores w JOIN players p ON p.id = w.player_id
+      WHERE w.week = ? AND ${VISIBLE("p.")} GROUP BY w.player_id HAVING t > ?)`).bind(week, total).first();
+    rank = r.rank;
+  }
+  return { rank, name: p && p.name, total, boards };
+}
+async function getWeekly(req, env, url) {
+  const week = url.searchParams.get("week") || LG.weekKey(new Date());
+  if (!/^\d{4}-W\d{2}$/.test(week)) return bad(req, "geçersiz hafta");
+  const rows = await env.DB.prepare(`SELECT p.name, SUM(w.score) AS total, COUNT(*) AS boards, ${BADGES_OF("p.id")}
+    FROM weekly_scores w JOIN players p ON p.id = w.player_id
+    WHERE w.week = ? AND ${VISIBLE("p.")} GROUP BY w.player_id ORDER BY total DESC, MAX(w.updated) ASC LIMIT ?`).bind(week, TOP).all();
+  const id = url.searchParams.get("id");
+  return json(req, { ok: true, week, top: rows.results, resetAt: LG.weekStart(new Date()) + 7 * 86400000,
+    me: validId(id) ? await myWeekly(env.DB, week, id) : null });
+}
+
+// --- arkadaş grupları
+const CODE_ABC = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";       // karışan harfler (I, L, O, 0, 1) yok
+const MAX_GROUPS_PER_PLAYER = 5, MAX_MEMBERS = 50;
+const validCode = c => typeof c === "string" && new RegExp(`^[${CODE_ABC}]{6}$`).test(c);
+function newCode() { const a = crypto.getRandomValues(new Uint8Array(6)); return [...a].map(x => CODE_ABC[x % CODE_ABC.length]).join(""); }
+async function requireNamed(db, id) {
+  const p = await db.prepare("SELECT name FROM players WHERE id = ?").bind(id).first();
+  return !!(p && p.name);
+}
+async function groupCount(db, id) { return (await db.prepare("SELECT COUNT(*) AS n FROM group_members WHERE player_id = ?").bind(id).first()).n; }
+async function postGroup(req, env) {
+  const b = await req.json().catch(() => null);
+  if (!b || !validId(b.id)) return bad(req, "geçersiz kimlik");
+  const name = cleanName(b.name);
+  if (!name) return bad(req, "grup adı 2–16 karakter olmalı");
+  if (!nameAllowed(name)) return bad(req, "Bu grup adı kullanılamaz, başka bir ad dene");
+  if (!(await requireNamed(env.DB, b.id))) return bad(req, "önce sıralamaya katıl", 403);
+  if (await groupCount(env.DB, b.id) >= MAX_GROUPS_PER_PLAYER) return bad(req, `en fazla ${MAX_GROUPS_PER_PLAYER} grupta olabilirsin`);
+  let code = null;
+  for (let k = 0; k < 5 && !code; k++) {
+    const c = newCode();
+    const r = await env.DB.prepare("INSERT INTO groups (code, name, owner, created) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING").bind(c, name, b.id, Date.now()).run();
+    if (r.meta && r.meta.changes) code = c;
+  }
+  if (!code) return bad(req, "kod üretilemedi, tekrar dene", 500);
+  await env.DB.prepare("INSERT INTO group_members (code, player_id, joined) VALUES (?, ?, ?)").bind(code, b.id, Date.now()).run();
+  return json(req, { ok: true, code, name });
+}
+async function joinGroup(req, env) {
+  const b = await req.json().catch(() => null);
+  if (!b || !validId(b.id)) return bad(req, "geçersiz kimlik");
+  const code = String(b.code || "").toUpperCase().trim();
+  if (!validCode(code)) return bad(req, "geçersiz grup kodu");
+  const g = await env.DB.prepare("SELECT name FROM groups WHERE code = ?").bind(code).first();
+  if (!g) return bad(req, "böyle bir grup yok", 404);
+  if (!(await requireNamed(env.DB, b.id))) return bad(req, "önce sıralamaya katıl", 403);
+  const already = await env.DB.prepare("SELECT 1 AS x FROM group_members WHERE code = ? AND player_id = ?").bind(code, b.id).first();
+  if (!already) {
+    if (await groupCount(env.DB, b.id) >= MAX_GROUPS_PER_PLAYER) return bad(req, `en fazla ${MAX_GROUPS_PER_PLAYER} grupta olabilirsin`);
+    const n = (await env.DB.prepare("SELECT COUNT(*) AS n FROM group_members WHERE code = ?").bind(code).first()).n;
+    if (n >= MAX_MEMBERS) return bad(req, "grup dolu (en fazla 50 kişi)");
+    await env.DB.prepare("INSERT INTO group_members (code, player_id, joined) VALUES (?, ?, ?)").bind(code, b.id, Date.now()).run();
+  }
+  return json(req, { ok: true, code, name: g.name, already: !!already });
+}
+async function leaveGroup(req, env) {
+  const b = await req.json().catch(() => null);
+  if (!b || !validId(b.id) || !validCode(b.code)) return bad(req, "geçersiz istek");
+  await env.DB.prepare("DELETE FROM group_members WHERE code = ? AND player_id = ?").bind(b.code, b.id).run();
+  const n = (await env.DB.prepare("SELECT COUNT(*) AS n FROM group_members WHERE code = ?").bind(b.code).first()).n;
+  if (!n) await env.DB.prepare("DELETE FROM groups WHERE code = ?").bind(b.code).run();      // boş grup kalmasın
+  return json(req, { ok: true });
+}
+async function myGroups(req, env, url) {
+  const id = url.searchParams.get("id");
+  if (!validId(id)) return bad(req, "geçersiz kimlik");
+  const rows = await env.DB.prepare(`SELECT g.code, g.name, (SELECT COUNT(*) FROM group_members m2 WHERE m2.code = g.code) AS members
+    FROM group_members m JOIN groups g ON g.code = m.code WHERE m.player_id = ? ORDER BY m.joined`).bind(id).all();
+  return json(req, { ok: true, groups: rows.results });
+}
+async function getGroup(req, env, url) {
+  const code = String(url.searchParams.get("code") || "").toUpperCase(), id = url.searchParams.get("id");
+  if (!validCode(code)) return bad(req, "geçersiz grup kodu");
+  const g = await env.DB.prepare("SELECT name FROM groups WHERE code = ?").bind(code).first();
+  if (!g) return bad(req, "böyle bir grup yok", 404);
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get("day") || "") ? url.searchParams.get("day") : todayUTC();
+  const week = LG.weekKey(new Date());
+  // Grupta "listede görünme" tercihi aranmaz: oyuncu gruba kendisi katıldı. Yönetici engeli geçerli.
+  const rows = await env.DB.prepare(`SELECT p.id, p.name, p.max_level, p.stars, p.total_score, ${BADGES_OF("p.id")},
+      (SELECT score FROM daily_scores d WHERE d.day = ?2 AND d.player_id = p.id) AS daily,
+      (SELECT SUM(score) FROM weekly_scores w WHERE w.week = ?3 AND w.player_id = p.id) AS weekly
+    FROM group_members m JOIN players p ON p.id = m.player_id
+    WHERE m.code = ?1 AND p.name IS NOT NULL AND p.id NOT IN (SELECT id FROM blocked)
+    ORDER BY p.max_level DESC, p.stars DESC, p.total_score DESC`).bind(code, day, week).all();
+  const member = validId(id) && rows.results.some(r => r.id === id);
+  return json(req, { ok: true, code, name: g.name, day, week, member,
+    members: rows.results.map(r => ({ name: r.name, me: r.id === id, max_level: r.max_level, stars: r.stars, total_score: r.total_score,
+      daily: r.daily, weekly: r.weekly, badges: r.badges })) });
+}
+
+async function getBadges(req, env, url) {
+  const id = url.searchParams.get("id");
+  if (!validId(id)) return bad(req, "geçersiz kimlik");
+  const rows = await env.DB.prepare("SELECT badge, at FROM badges WHERE player_id = ? ORDER BY at").bind(id).all();
+  const streak = await dailyStreak(env.DB, id, todayUTC()) || await dailyStreak(env.DB, id, dayShift(todayUTC(), -1));
+  return json(req, { ok: true, badges: rows.results, all: BADGE_IDS, streak });
 }
 
 async function getStats(req, env) {
@@ -235,6 +467,30 @@ async function adminPlayers(req, env, url) {
     ORDER BY blocked DESC, p.updated DESC LIMIT 100`).bind(q).all();
   const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM players WHERE name IS NOT NULL").first();
   return json(req, { ok: true, players: rows.results, total: n.n });
+}
+async function adminOverview(req, env) {
+  const db = env.DB, today = todayUTC(), from = dayShift(today, -13);
+  const firsts = "(SELECT player_id, MIN(day) AS f FROM activity GROUP BY player_id)";
+  const [dau, ret, ret1, ret7, drop, act7, joined] = await db.batch([
+    db.prepare("SELECT day, COUNT(*) AS n FROM activity WHERE day >= ? GROUP BY day ORDER BY day").bind(from),
+    db.prepare(`SELECT a.day, COUNT(*) AS n FROM activity a JOIN ${firsts} x ON x.player_id = a.player_id
+      WHERE a.day >= ? AND x.f < a.day GROUP BY a.day`).bind(from),
+    db.prepare(`SELECT COUNT(*) AS cohort, COALESCE(SUM(EXISTS (SELECT 1 FROM activity b WHERE b.player_id = x.player_id AND b.day = date(x.f, '+1 day'))), 0) AS back
+      FROM ${firsts} x WHERE x.f <= date(?, '-1 day')`).bind(today),
+    db.prepare(`SELECT COUNT(*) AS cohort, COALESCE(SUM(EXISTS (SELECT 1 FROM activity b WHERE b.player_id = x.player_id AND b.day > x.f AND b.day <= date(x.f, '+7 day'))), 0) AS back
+      FROM ${firsts} x WHERE x.f <= date(?, '-7 day')`).bind(today),
+    db.prepare(`SELECT p.max_level AS level, COUNT(*) AS n FROM players p JOIN (SELECT player_id, MAX(day) AS l FROM activity GROUP BY player_id) y
+      ON y.player_id = p.id WHERE y.l < date(?, '-3 day') GROUP BY p.max_level ORDER BY p.max_level`).bind(today),
+    db.prepare("SELECT COUNT(DISTINCT player_id) AS n FROM activity WHERE day >= date(?, '-6 day')").bind(today),
+    db.prepare("SELECT COUNT(*) AS n FROM players WHERE name IS NOT NULL")
+  ]);
+  const days = [];
+  for (let k = 13; k >= 0; k--) {
+    const d = dayShift(today, -k);
+    days.push({ day: d, active: (dau.results.find(x => x.day === d) || { n: 0 }).n, returning: (ret.results.find(x => x.day === d) || { n: 0 }).n });
+  }
+  return json(req, { ok: true, today, days, d1: ret1.results[0], d7: ret7.results[0], dropoff: drop.results,
+    active7: act7.results[0].n, joined: joined.results[0].n });
 }
 async function adminBlock(req, env) {
   const b = await req.json().catch(() => null);
@@ -291,10 +547,21 @@ export default {
       if (p === "/api/daily" && m === "GET") return await getDaily(req, env, url);
       if (p === "/api/leaderboard" && m === "GET") return await getLeaderboard(req, env, url);
       if (p === "/api/stats" && m === "GET") return await getStats(req, env);
+      if (m === "POST" && !p.startsWith("/api/admin/")) await finalizeContests(env.DB).catch(() => {});
+      if (p === "/api/daily/replay" && m === "GET") return await getDailyReplay(req, env, url);
+      if (p === "/api/weekly" && m === "POST") return await postWeekly(req, env);
+      if (p === "/api/weekly" && m === "GET") return await getWeekly(req, env, url);
+      if (p === "/api/group" && m === "POST") return await postGroup(req, env);
+      if (p === "/api/group/join" && m === "POST") return await joinGroup(req, env);
+      if (p === "/api/group/leave" && m === "POST") return await leaveGroup(req, env);
+      if (p === "/api/groups" && m === "GET") return await myGroups(req, env, url);
+      if (p === "/api/group" && m === "GET") return await getGroup(req, env, url);
+      if (p === "/api/badges" && m === "GET") return await getBadges(req, env, url);
       if (p.startsWith("/api/admin/")) {
         if (!adminOk(req, env)) return bad(req, "yetkisiz", 401);
         if (p === "/api/admin/players" && m === "GET") return await adminPlayers(req, env, url);
         if (p === "/api/admin/block" && m === "POST") return await adminBlock(req, env);
+        if (p === "/api/admin/overview" && m === "GET") return await adminOverview(req, env);
       }
       if (p === "/" || p === "/api") return json(req, { ok: true, service: "pi-puzzle-api" });
       return bad(req, "bulunamadı", 404);

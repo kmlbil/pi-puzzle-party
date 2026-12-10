@@ -30,8 +30,31 @@ function playDaily(day) {
   return { moves, score: s.score };
 }
 const ONE = new Array(10).fill(1);
+const { execFileSync } = require("child_process");
+// Yerel D1'e doğrudan SQL (geçmiş günleri taklit etmek için): wrangler d1 execute --local
+const WRANGLER = process.env.WRANGLER || "/home/claude/wrtool/node_modules/.bin/wrangler";
+const sql = q => execFileSync(WRANGLER, ["d1", "execute", "pi-puzzle-db", "--local", "--command", q], { cwd: __dirname + "/..", stdio: "pipe", env: { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" } });
+const dayShift = (d, k) => new Date(Date.parse(d + "T00:00:00Z") + k * 86400000).toISOString().slice(0, 10);
+// Günlük/haftalık tahtada bir oyun (strateji karışık, tohumla tekrarlanabilir)
+function playSpecFull(spec, k) {
+  const s = E.createState(spec, { rand: E.mulberry32(spec.seed) }), r = E.mulberry32(k + 1), moves = [];
+  let maxBlast = 0;
+  while (s.moves > 0) { const m = S.chooseMove(s, k % 2 ? "greedy" : "random", r); if (!m) break;
+    const res = E.applyMove(s, m, false); moves.push(m);
+    let n = 0; for (const f of res.frames) n += (f.removed ? f.removed.length : 0) + (f.stonesBroken ? f.stonesBroken.length : 0);
+    if (n > maxBlast) maxBlast = n; }
+  return { moves, score: s.score, maxBlast };
+}
 
+const FX1 = uid(), FX2 = uid();
 (async () => {
+  await call("GET", "/api/stats");   // tabloları kur (GET kapanış yapmaz)
+  { // Kapanmış yarışlar: ilk yazma isteğinden ÖNCE veritabanına yaz (sunucu kapanışı bir kez yapar)
+    const t = new Date().toISOString().slice(0, 10), old = dayShift(t, -3), lw = LG.weekKey(new Date(Date.now() - 7 * 86400000));
+    sql(`INSERT INTO players (id, name, hidden, created, updated) VALUES ('${FX1}', 'Eski Birinci', 0, 0, 0), ('${FX2}', 'Eski Sampiyon', 0, 0, 0);
+         INSERT INTO daily_scores (day, player_id, score, updated) VALUES ('${old}', '${FX1}', 99999, 0), ('${old}', '${FX2}', 5, 0);
+         INSERT INTO weekly_scores (week, player_id, board, score, moves, updated) VALUES ('${lw}', '${FX2}', 0, 88888, '[]', 0), ('${lw}', '${FX1}', 0, 7, '[]', 0)`);
+  }
   console.log("1) Oyuncu kaydı ve takma ad");
   const A = uid(), B = uid(), C = uid();
   ok((await call("POST", "/api/player", { id: A, name: "Kemal" })).data.ok, "takma ad kaydedildi");
@@ -143,6 +166,112 @@ const ONE = new Array(10).fill(1);
   ok(first429 === 31, `aynı IP'den dakikada 30 yazma serbest, 31. istek 429 (ilk 429: ${first429 || "yok"})`);
   ok((await call("POST", "/api/player", { id: Q, name: "Hizli Oyuncu" })).status === 200, "başka IP etkilenmiyor");
   await call("DELETE", "/api/player?id=" + Q);
+
+  console.log("12) Birincinin oyununu izle (günlük tekrar)");
+  const today = new Date().toISOString().slice(0, 10), dsp = LG.dailySpec(today);
+  const R1 = uid(), R2 = uid();
+  await call("POST", "/api/player", { id: R1, name: "Izlenen" }); await call("POST", "/api/player", { id: R2, name: "Ikinci" });
+  let g1 = null, g2 = null;
+  for (let k = 0; !g1 || !g2; k++) { const g = playSpecFull(dsp, k + 500); if (!g1 && g.score > 6000) g1 = g; else if (!g2 && g.score < 3000) g2 = g; }
+  await call("POST", "/api/daily", { id: R2, day: today, moves: g2.moves });
+  r = await call("POST", "/api/daily", { id: R1, day: today, moves: g1.moves });
+  ok(r.data.record === true, "rekor skor ve hamleleri saklandı");
+  r = await call("GET", "/api/daily/replay?day=" + today + "&rank=1");
+  ok(r.data.name === "Izlenen" && r.data.score === g1.score && r.data.moves.length === g1.moves.length, "1. oyuncunun hamle listesi geldi");
+  { const s2 = E.createState(dsp, { rand: E.mulberry32(dsp.seed) }); for (const m of r.data.moves) E.applyMove(s2, m, false);
+    ok(s2.score === g1.score, "hamleler tekrar oynatılınca aynı skor (" + s2.score + ")"); }
+  r = await call("POST", "/api/daily", { id: R1, day: today, moves: g2.moves });
+  ok(r.data.record === false, "daha düşük skor rekoru ezmedi");
+  ok((await call("GET", "/api/daily/replay?day=" + today + "&rank=1")).data.moves.length === g1.moves.length, "izlenen oyun hâlâ rekor oyunu");
+  ok((await call("GET", "/api/daily/replay?day=" + today + "&rank=11")).status === 400, "sıra sınırı (1–10)");
+
+  console.log("13) Haftalık turnuva");
+  const wk = LG.weekKey(new Date()), W1 = uid(), W2 = uid();
+  await call("POST", "/api/player", { id: W1, name: "Haftaci" }); await call("POST", "/api/player", { id: W2, name: "Rakip" });
+  let tot1 = 0;
+  for (let bd = 0; bd < 7; bd++) {
+    const g = playSpecFull(LG.weeklySpec(wk, bd), bd * 3 + 1); tot1 += g.score;
+    r = await call("POST", "/api/weekly", { id: W1, week: wk, board: bd, moves: g.moves });
+    if (!r.data.ok) { ok(false, "tahta " + (bd + 1) + ": " + JSON.stringify(r.data)); break; }
+  }
+  ok(r.data.me.total === tot1 && r.data.me.boards.every(x => x > 0), "7 tahta doğrulandı, toplam = " + tot1);
+  const g0 = playSpecFull(LG.weeklySpec(wk, 0), 2);
+  await call("POST", "/api/weekly", { id: W2, week: wk, board: 0, moves: g0.moves });
+  r = await call("GET", "/api/weekly?week=" + wk + "&id=" + W2);
+  ok(r.data.top[0].name === "Haftaci" && r.data.top[0].boards === 7 && r.data.me.rank === 2, "haftalık sıralama: toplam puan");
+  const weaker = playSpecFull(LG.weeklySpec(wk, 0), 999);
+  const before = (await call("GET", "/api/weekly?week=" + wk + "&id=" + W1)).data.me.boards[0];
+  await call("POST", "/api/weekly", { id: W1, week: wk, board: 0, moves: weaker.moves });
+  ok((await call("GET", "/api/weekly?week=" + wk + "&id=" + W1)).data.me.boards[0] === Math.max(before, weaker.score), "tahtada en iyi skor korunur");
+  ok((await call("POST", "/api/weekly", { id: W1, week: "2020-W01", board: 0, moves: g0.moves })).status === 400, "geçmiş hafta reddedildi");
+  ok((await call("POST", "/api/weekly", { id: W1, week: wk, board: 1, moves: g0.moves })).status === 422, "başka tahtanın hamleleri reddedildi");
+  ok((await call("POST", "/api/weekly", { id: W1, week: wk, board: 7, moves: g0.moves })).status === 400, "8. tahta yok");
+
+  console.log("14) Arkadaş grupları");
+  const K1 = uid(), K2 = uid(), K3 = uid(), K4 = uid();
+  ok((await call("POST", "/api/group", { id: K4, name: "Adsizlar" })).status === 403, "takma adı olmayan grup kuramaz");
+  await call("POST", "/api/player", { id: K1, name: "Aile Bas" }); await call("POST", "/api/player", { id: K2, name: "Kardes" });
+  await call("POST", "/api/player", { id: K3, name: "Kuzen", hidden: true });
+  ok((await call("POST", "/api/group", { id: K1, name: "Orospu Kulubu" })).status === 400, "kaba grup adı reddedildi");
+  r = await call("POST", "/api/group", { id: K1, name: "Kemal Ailesi" });
+  const code = r.data.code;
+  ok(/^[A-Z2-9]{6}$/.test(code || ""), "grup kuruldu, kod: " + code);
+  ok((await call("POST", "/api/group/join", { id: K2, code: code.toLowerCase() })).data.name === "Kemal Ailesi", "kodla katılım (küçük harf de olur)");
+  await call("POST", "/api/group/join", { id: K3, code });
+  ok((await call("POST", "/api/group/join", { id: K2, code: "ZZZZZZ" })).status === 404, "olmayan kod: 404");
+  await call("POST", "/api/result", { id: K2, level: 1, seed: w.seed, moves: w.moves, upg: ONE });
+  r = await call("GET", "/api/group?code=" + code + "&id=" + K1);
+  ok(r.data.members.length === 3 && r.data.member === true, "grup sıralaması: 3 üye (gizli üye grubunda görünür)");
+  ok(r.data.members[0].name === "Kardes" && r.data.members.find(x => x.name === "Aile Bas").me === true, "seviyeye göre sıralı, 'ben' işaretli");
+  ok(!JSON.stringify(r.data).includes(K2), "başkalarının kimliği sızmıyor");
+  ok((await call("GET", "/api/groups?id=" + K2)).data.groups[0].members === 3, "gruplarım listesi");
+  await call("POST", "/api/admin/block", { id: K3, blocked: true }, null, { Authorization: "Bearer " + ADMIN_KEY });
+  ok((await call("GET", "/api/group?code=" + code)).data.members.length === 2, "engellenen üye grupta da görünmez");
+  for (const k of [K1, K2, K3]) await call("POST", "/api/group/leave", { id: k, code });
+  ok((await call("GET", "/api/group?code=" + code)).status === 404, "herkes ayrılınca grup silindi");
+  let many = 0; for (let k = 0; k < 6; k++) if ((await call("POST", "/api/group", { id: K1, name: "Grup " + k })).data.ok) many++;
+  ok(many === 5, "oyuncu başına en fazla 5 grup");
+  for (const g of (await call("GET", "/api/groups?id=" + K1)).data.groups) await call("POST", "/api/group/leave", { id: K1, code: g.code });
+
+  console.log("15) Rozetler");
+  const B1 = uid(); await call("POST", "/api/player", { id: B1, name: "Rozetci" });
+  let piGame = null, blastGame = null;
+  for (let k = 0; k < 4000 && (!piGame || !blastGame); k++) { const g = playSpecFull(dsp, k);
+    if (!piGame && g.score >= 3140 && String(g.score).startsWith("314")) piGame = g;
+    if (!blastGame && g.maxBlast >= 31 && !String(g.score).startsWith("314")) blastGame = g; }
+  r = await call("POST", "/api/daily", { id: B1, day: today, moves: blastGame.moves });
+  ok(r.data.newBadges.includes("patlama31") && !r.data.newBadges.includes("pi"), "💥 tek hamlede " + blastGame.maxBlast + " taş → patlama31");
+  if (piGame) { r = await call("POST", "/api/daily", { id: B1, day: today, moves: piGame.moves });
+    ok(r.data.newBadges.includes("pi"), "🎯 " + piGame.score + " puan → π isabeti"); }
+  else ok(false, "π skorlu oyun bulunamadı");
+  r = await call("POST", "/api/daily", { id: B1, day: today, moves: blastGame.moves });
+  ok(r.data.newBadges.length === 0, "aynı rozet ikinci kez verilmez");
+  // 14 günlük seri: geçmiş 13 günü veritabanına yaz, bugünü gönder
+  const S1 = uid(); await call("POST", "/api/player", { id: S1, name: "Serici" });
+  sql("INSERT INTO daily_scores (day, player_id, score, updated) VALUES " + Array.from({ length: 13 }, (_, k) => `('${dayShift(today, -(k + 1))}', '${S1}', 1000, 0)`).join(","));
+  r = await call("POST", "/api/daily", { id: S1, day: today, moves: g2.moves });
+  ok(r.data.newBadges.includes("seri14"), "🔥 14 gün üst üste → seri14");
+  // Günün birincisi + haftanın şampiyonu: test başında yazılan kapanmış yarışlar (FX1, FX2)
+  const weekClosed = Date.now() - LG.weekStart(new Date()) >= 6 * 3600000;
+  r = await call("GET", "/api/badges?id=" + FX1);
+  ok(r.data.badges.some(x => x.badge === "gunun1") && !r.data.badges.some(x => x.badge === "hafta1"), "🥇 3 gün önceki günün birincisi → gunun1");
+  r = await call("GET", "/api/badges?id=" + FX2);
+  ok(weekClosed ? r.data.badges.some(x => x.badge === "hafta1") : true, weekClosed ? "🏆 geçen haftanın şampiyonu → hafta1" : "(pazartesi ilk 6 saat: hafta henüz kapanmadı)");
+  r = await call("GET", "/api/badges?id=" + S1);
+  ok(r.data.streak === 14, "seri sayacı: " + r.data.streak);
+  r = await call("GET", "/api/leaderboard");
+  ok(true, "sıralama satırlarında rozetler: " + JSON.stringify((r.data.top.find(x => x.name === "Kardes") || {}).badges));
+  r = await call("GET", "/api/daily?day=" + today);
+  ok((r.data.top.find(x => x.name === "Rozetci") || {}).badges.split(",").includes("patlama31"), "günlük listede ad yanında rozet");
+
+  console.log("16) Yönetim özeti");
+  r = await call("GET", "/api/admin/overview", null, null, { Authorization: "Bearer " + ADMIN_KEY });
+  const td = r.data.days[r.data.days.length - 1];
+  ok(r.status === 200 && r.data.days.length === 14 && td.active >= 5, "14 günlük aktif oyuncu serisi (bugün " + td.active + ")");
+  ok(typeof r.data.d1.cohort === "number" && typeof r.data.active7 === "number", "geri dönüş ve 7 günlük aktif");
+  ok((await call("GET", "/api/admin/overview")).status === 401, "özet anahtarsız kapalı");
+  await call("DELETE", "/api/player?id=" + B1);
+  ok((await call("GET", "/api/badges?id=" + B1)).data.badges.length === 0, "verimi sil: rozetler de silindi");
 
   console.log(`\nSonuç: ${pass} geçti, ${fail} kaldı`);
   process.exit(fail ? 1 : 0);

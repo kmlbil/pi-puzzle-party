@@ -43,3 +43,60 @@ CREATE TABLE IF NOT EXISTS blocked (
   id TEXT PRIMARY KEY,
   at INTEGER NOT NULL
 );
+
+-- Günlük bulmacada oyuncunun en iyi oyununun hamle listesi ("birincinin oyununu izle")
+CREATE TABLE IF NOT EXISTS daily_replays (
+  day       TEXT NOT NULL,
+  player_id TEXT NOT NULL,
+  moves     TEXT NOT NULL,                   -- JSON hamle listesi
+  PRIMARY KEY (day, player_id)
+);
+
+-- Haftalık turnuva: oyuncunun her tahtadaki en iyi skoru (+ hamleleri)
+CREATE TABLE IF NOT EXISTS weekly_scores (
+  week      TEXT NOT NULL,                   -- 2026-W50
+  player_id TEXT NOT NULL,
+  board     INTEGER NOT NULL,                -- 0..6
+  score     INTEGER NOT NULL,
+  moves     TEXT NOT NULL,
+  updated   INTEGER NOT NULL,
+  PRIMARY KEY (week, player_id, board)
+);
+CREATE INDEX IF NOT EXISTS idx_weekly ON weekly_scores (week, player_id);
+
+-- Arkadaş grupları
+CREATE TABLE IF NOT EXISTS groups (
+  code    TEXT PRIMARY KEY,                  -- 6 karakter davet kodu
+  name    TEXT NOT NULL,
+  owner   TEXT NOT NULL,
+  created INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS group_members (
+  code      TEXT NOT NULL,
+  player_id TEXT NOT NULL,
+  joined    INTEGER NOT NULL,
+  PRIMARY KEY (code, player_id)
+);
+CREATE INDEX IF NOT EXISTS idx_gm_player ON group_members (player_id);
+
+-- Rozetler (sunucuda doğrulanmış oyunlardan kazanılır)
+CREATE TABLE IF NOT EXISTS badges (
+  player_id TEXT NOT NULL,
+  badge     TEXT NOT NULL,
+  at        INTEGER NOT NULL,
+  PRIMARY KEY (player_id, badge)
+);
+
+-- Etkinlik günlüğü (UTC gün × oyuncu): günlük aktif oyuncu, geri dönüş oranı
+CREATE TABLE IF NOT EXISTS activity (
+  day       TEXT NOT NULL,
+  player_id TEXT NOT NULL,
+  PRIMARY KEY (day, player_id)
+);
+CREATE INDEX IF NOT EXISTS idx_activity_player ON activity (player_id, day);
+
+-- Kapanmış günlük/haftalık yarışlar (birinciye rozet bir kez verilir)
+CREATE TABLE IF NOT EXISTS finalized (
+  key TEXT PRIMARY KEY,                      -- d:2026-12-10 / w:2026-W50
+  at  INTEGER NOT NULL
+);

@@ -29,8 +29,10 @@ function targetPass(l) {
 const upper = (sorted, p) => sorted[Math.min(sorted.length - 1, Math.max(0, Math.floor((1 - p) * sorted.length)))];
 const lower = (sorted, p) => sorted[Math.min(sorted.length - 1, Math.max(0, Math.ceil(p * sorted.length) - 1))];
 
-function calibrateLevel(l) {
-  const type = LG.goalTypeFor(l), p = targetPass(l), w = LG.worldOf(l);
+/** pOverride: botun hedef geçme oranını elle ver (gerçek oyuncu verisine göre yeniden ayar). Kayıttaki target hep tasarım hedefidir. */
+function calibrateLevel(l, pOverride) {
+  const type = LG.goalTypeFor(l), p = pOverride != null ? pOverride : targetPass(l), w = LG.worldOf(l);
+  const tag = pOverride != null ? { target: +targetPass(l).toFixed(4), botTarget: +p.toFixed(4) } : {};
   const rand = E.mulberry32(700001 + l * 7919), upg = S.upgradesFor(w);
   if (type === "score") {
     const moves = LG.scoreMoves(l);
@@ -42,7 +44,7 @@ function calibrateLevel(l) {
     const goal = r10(upper(sc, p));
     const s2 = Math.max(goal + 10, r10(upper(sc, p * STAR2)));
     const s3 = Math.max(s2 + 10, r10(upper(sc, p * STAR3)));
-    return { level: l, type, target: +p.toFixed(4), moves, goal, s2, s3, median: sc[sc.length >> 1] };
+    return { level: l, type, target: +p.toFixed(4), moves, goal, s2, s3, median: sc[sc.length >> 1], ...tag };
   }
   // topla / buz: miktarı ayarla, hamleyi kalibre et
   let amount = type === "collect" ? LG.defaultCollectAmount(l) : LG.defaultIceCount(l);
@@ -59,7 +61,7 @@ function calibrateLevel(l) {
       const moves = isFinite(m) ? Math.max(MOVE_RANGE[0], Math.min(40, m)) : 40;
       const left2 = Math.max(1, moves - lower(need, p * STAR2));
       const left3 = Math.max(left2 + 1, moves - lower(need, p * STAR3));
-      const rec = { level: l, type, target: +p.toFixed(4), moves, m2: isFinite(left2) ? left2 : 3, m3: isFinite(left3) ? left3 : 6 };
+      const rec = { level: l, type, target: +p.toFixed(4), moves, m2: isFinite(left2) ? left2 : 3, m3: isFinite(left3) ? left3 : 6, ...tag };
       if (type === "collect") rec.amount = amount; else rec.iceCount = amount;
       return rec;
     }

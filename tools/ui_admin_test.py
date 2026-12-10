@@ -24,6 +24,9 @@ for i, (n, pid) in enumerate(ids.items()):
     post("/api/player", {"id": pid, "name": n}, f"10.1.1.{i+1}")
     post("/api/result", {"id": pid, "level": 1, "seed": win["seed"], "moves": win["moves"], "upg": [1]*10}, f"10.1.1.{i+1}")
 check(sum(1 for x in lb() if x["name"] in ids) == 3, "3 örnek oyuncu sıralamada")
+subprocess.run(["/home/claude/wrtool/node_modules/.bin/wrangler", "d1", "execute", "pi-puzzle-db", "--local", "--command",
+    "INSERT OR REPLACE INTO level_stats (level, attempts, wins) VALUES (5, 200, 40), (6, 120, 100), (7, 12, 6)"],
+    capture_output=True, check=True, env={"CI": "1", "WRANGLER_SEND_METRICS": "false", "PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": "/root"})
 
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={"width": 900, "height": 900})
@@ -43,7 +46,10 @@ with sync_playwright() as p:
     check("yanlış" in pg.inner_text("#loginErr") and pg.is_hidden("#panel"), "yanlış anahtar reddedildi")
     pg.fill("#key", KEY); pg.click("#go"); pg.wait_for_selector("#panel:not([hidden])", timeout=5000); pg.wait_for_timeout(500)
     check(pg.locator("#rows tr").count() == 3, "giriş yapıldı, 3 oyuncu listelendi")
-    check(pg.inner_text("#kTries") != "–" and pg.locator("#lv tr").count() >= 1, "seviye istatistikleri görünüyor")
+    check(pg.inner_text("#kTries") != "–" and pg.locator("#durak svg rect").count() == 16, "durak bazında geçme grafiği (16 durak)")
+    check(pg.locator("#dau svg rect").count() == 28 and pg.inner_text("#kActive") != "–", "14 günlük aktif oyuncu grafiği + 7 günlük aktif")
+    check("çok zor" in pg.inner_text("#cmp"), "gerçek ↔ hedef: zor bulunan seviye işaretlendi")
+    pg.screenshot(path="/tmp/pi_shots/41_yonetim_panel.png", full_page=True)
     pg.fill("#q", "Kotu"); pg.click("#search"); pg.wait_for_timeout(500)
     check(pg.locator("#rows tr").count() == 1, "arama çalışıyor")
     pg.click("#rows button.bad"); pg.wait_for_timeout(700)

@@ -98,12 +98,35 @@ Yeni karakterler yolculuk boyunca katılır: **Kararlı** 4., **Dâhi** 8., **Ha
 - **Günün Bulmacası:** her gün herkes **aynı tahtayla** oynar; düşen taşlar bile aynıdır. 25 hamlede en yüksek puanı yap.
 - **📤 Paylaş:** seviye ya da günlük sonucunu skor kartı görseli olarak WhatsApp, Telegram vb. uygulamalara gönder.
 
+## 🏁 Haftalık Turnuva
+
+Her hafta herkes **aynı 7 tahtayla** oynar (her tahtada 20 hamle, kolaydan zora). Her tahtadaki en iyi skorun toplanır; tahtaları istediğin kadar tekrar oynayabilirsin. Turnuva **pazartesi 03:00**'te (TR) sıfırlanır, haftanın birincisi 🏆 rozet kazanır.
+
+## 👥 Arkadaş Grupları ve ▶ İzleme
+
+- **Grup kur**, 6 harfli kodu ya da davet linkini paylaş (`…/pi-puzzle-party/?grup=KOD`). Grup sıralaması yalnızca üyelere görünür: seviye, bugünün bulmacası ya da haftalık turnuvaya göre sıralanır. Bir oyuncu en fazla 5 grupta olabilir, bir grupta en fazla 50 kişi bulunur.
+- **▶ Birincinin oyununu izle:** günün bulmacasında birinci olanın oyunu, kaydedilen hamle listesinden tahtada adım adım yeniden oynatılır. Motor aynı tohumla her seferinde aynı sonucu ürettiği için izlenen oyun gerçek oyunun birebir aynısıdır.
+
+## 🎖 π Rozetleri
+
+| | Rozet | Nasıl kazanılır |
+|---|---|---|
+| 🎯 | π İsabeti | Bir oyunu 3·1·4 ile başlayan puanla bitir (3140, 31405 …) |
+| 💥 | 31'lik Patlama | Tek hamlede 31 ya da daha çok taş patlat |
+| 🔥 | 14 Gün Seri | Günün bulmacasını 14 gün üst üste oyna |
+| 🚪 | Yokluk Kapısı | 112. seviyeyi geç |
+| 🥇 | Günün Birincisi | Bir günün bulmacasını 1. bitir |
+| 🏆 | Haftanın Şampiyonu | Haftalık turnuvayı 1. bitir |
+
+Rozetler sunucunun **tekrar oynayarak doğruladığı** oyunlardan verilir ve sıralamada adın yanında görünür.
+
 ## 🏆 Çevrimiçi Sıralama
 
 Haritadaki **🏆 Sıralama** düğmesiyle üç liste görülür:
 
 - **Genel:** en yüksek seviyeye ulaşanlar (eşitlikte yıldız, sonra toplam puan).
 - **Günlük:** bugünün bulmacasında en yüksek puanlar. Herkes aynı tahtayla oynar.
+- **Hafta / Grup / Rozet:** haftalık turnuva, arkadaş grupların ve rozetlerin.
 - **Zor seviyeler:** oyuncuların en çok takıldığı seviyeler ve geçme oranları.
 
 **Hileye karşı:** oyun yalnızca tohum + hamle listesini gönderir. Sunucu aynı oyun motoruyla oyunu baştan **tekrar oynatır**; skor elle değiştirilse bile kabul edilmez.
@@ -128,6 +151,10 @@ Zorluk tahmine değil, **simülasyona** dayanır. Oyun ve simülasyon aynı moto
 | 16 Yokluk Kapısı | %13 | %14 | %1 | %0 |
 
 Kalibrasyonda oyuncunun güçlerini durak 5'ten sonra 2. kademeye, durak 11'den sonra 3. kademeye çıkardığı varsayıldı. Güç yükseltmeyen oyuncu için son duraklar çok daha zordur.
+
+### Gerçek oyuncu verisiyle yeniden ayar
+
+Bot kalibrasyonu bir başlangıç noktasıdır. Sunucu, sıralamaya katılan oyuncuların her seviyedeki deneme ve galibiyet sayısını tutar. `tools/real-vs-bot.js` her seviyede gerçek geçme oranını ve %95 Wilson aralığını hesaplar. Tasarım hedefi bu aralığın dışında kalıyorsa (en az 30 deneme) seviyeyi işaretler ve botun hedefini logit ölçeğinde farkı kapatacak kadar kaydırır. Az veride aşırı tepki vermemek için gerçek oran hedefe doğru büzülür. `--apply` işaretli seviyeleri aynı simülasyonla yeniden kalibre edip `levels.json`'a yazar. Sunucu da aynı dosyayla doğruladığı için oyun ve sunucu birlikte güncellenir.
 
 ## 📱 Telefona Kurulum
 
@@ -157,7 +184,8 @@ tools/ui_online_test.py  Çevrimiçi uçtan uca test
 server/worker.js     Cloudflare Worker: sıralama API'si (aynı motorla tekrar oynatma)
 server/schema.sql    D1 veritabanı şeması (ilk istekte otomatik kurulur)
 server/namefilter.js Takma ad filtresi (kaba / taklit adlar)
-admin.html           Yönetim sayfası (oyuncu gizle/geri al, seviye istatistikleri)
+admin.html           Yönetim paneli: aktif oyuncu, geri dönüş, bırakılan durak, gerçek ↔ hedef, oyuncu gizle
+tools/real-vs-bot.js Gerçek oyuncu verisiyle zorluk yeniden ayarı (--apply)
 wrangler.toml        Worker ayarları — main dalına her push'ta Cloudflare otomatik yayınlar
 ```
 
@@ -171,7 +199,8 @@ python3 -m http.server 8765 & python3 tools/ui_test.py      # tarayıcı testi
 npx wrangler dev --local --port 8787                        # yerel API
 PI_API_URL=http://127.0.0.1:8787 node tools/build.js        # yerel API ile derle
 node tools/test-namefilter.mjs && node tools/test-server.js
-python3 tools/ui_online_test.py && python3 tools/ui_admin_test.py
+python3 tools/ui_online_test.py && python3 tools/ui_social_test.py && python3 tools/ui_admin_test.py
+node tools/real-vs-bot.js                                   # gerçek oyuncu ↔ hedef raporu (canlı veri)
 ```
 
 Kütüphane yok: HTML5 + CSS + saf JavaScript. Sesler ve müzik WebAudio ile anlık üretilir; ses dosyası yok.

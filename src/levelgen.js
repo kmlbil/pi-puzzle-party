@@ -130,9 +130,41 @@
     };
   }
 
+  // ---------- Haftalık turnuva ----------
+  // Hafta anahtarı: UTC'ye göre ISO hafta ("2026-W50"). Pazartesi 00:00 UTC'de (TR 03:00) yeni hafta başlar.
+  const WEEKLY_BOARDS = 7, WEEKLY_MOVES = 20;
+  function weekKey(date) {
+    const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+    const dow = d.getUTCDay() || 7;                       // Pazartesi=1 … Pazar=7
+    d.setUTCDate(d.getUTCDate() + 4 - dow);               // haftanın perşembesi ISO yılını belirler
+    const y = d.getUTCFullYear(), w = Math.ceil(((d - Date.UTC(y, 0, 1)) / 86400000 + 1) / 7);
+    return y + "-W" + String(w).padStart(2, "0");
+  }
+  /** Haftanın pazartesisi (UTC, ms) — "pazartesi sıfırlanır" geri sayımı için */
+  function weekStart(date) {
+    const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+    d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() || 7) - 1));
+    return d.getTime();
+  }
+  /** Haftanın b. tahtası (0–6): her biri farklı karakter paleti ve giderek artan engeller. Puan avı, 20 hamle. */
+  function weeklySpec(wk, b) {
+    const seed = dailySeed("W|" + wk + "|" + b), r = E.mulberry32(seed);
+    const pool = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    const palette = pool.slice(0, 6 + (b >= 4 ? 1 : Math.floor(r() * 2))).sort((a, c) => a - c);
+    return {
+      level: 0, weekly: true, weekKey: wk, board: b, seed, world: 0, pos: 0, boss: false,
+      palette, colors: palette.length,
+      locks: 1 + b + Math.floor(r() * 3), stones: Math.floor(b / 2) + Math.floor(r() * 2), stoneHp: b >= 5 ? 2 : 1,
+      rule: null, ice: null, iceTotal: 0, moves: WEEKLY_MOVES,
+      goal: { type: "score", value: 1e9 }, stars: { s2: 1e9, s3: 1e9 }
+    };
+  }
+
   const api = { WORLD_SIZE, WORLD_COUNT, LEVEL_COUNT, WORLD_NAMES, CHAR_INTRO,
     worldOf, posOf, isBoss, colorsForLevel, paletteFor, unlockedChars, newestChar, introWorldChar, MAX_ON_BOARD, scoreMoves, goalTypeFor, obstaclesFor, ruleFor,
-    iceLayout, specFor, dailySpec, dailySeed, defaultCollectAmount, defaultIceCount };
+    iceLayout, specFor, dailySpec, dailySeed, defaultCollectAmount, defaultIceCount,
+    WEEKLY_BOARDS, WEEKLY_MOVES, weekKey, weekStart, weeklySpec };
   root.PiLevels = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

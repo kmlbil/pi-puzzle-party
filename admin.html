@@ -33,6 +33,10 @@
   .kpi { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:10px; }
   .kpi div { background:#0c0f20; border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
   .kpi b { display:block; font-size:22px; color:var(--acc); }
+  .sw { display:inline-block; width:10px; height:10px; border-radius:3px; margin:0 4px 0 2px; vertical-align:-1px; }
+  svg text { fill:var(--mut); font-size:10px; font-family:inherit; }
+  code { background:#0c0f20; padding:1px 6px; border-radius:6px; color:var(--acc); }
+  td.flag-hard { color:var(--bad); font-weight:700; } td.flag-easy { color:#7cc4ff; font-weight:700; }
 </style>
 </head>
 <body>
@@ -56,10 +60,32 @@
 
     <div class="kpi" style="margin-top:12px">
       <div><span class="mut">Takma adlı oyuncu</span><b id="kPlayers">–</b></div>
-      <div><span class="mut">Toplam deneme</span><b id="kTries">–</b></div>
-      <div><span class="mut">Genel geçme oranı</span><b id="kRate">–</b></div>
+      <div><span class="mut">Son 7 günde aktif</span><b id="kActive">–</b></div>
+      <div><span class="mut">Ertesi gün dönen</span><b id="kD1">–</b><span class="mut" id="kD1n"></span></div>
+      <div><span class="mut">7 gün içinde dönen</span><b id="kD7">–</b><span class="mut" id="kD7n"></span></div>
+      <div><span class="mut">Toplam deneme · geçme</span><b id="kTries">–</b><span class="mut" id="kRate"></span></div>
       <div><span class="mut">Gizlenen oyuncu</span><b id="kBlocked">–</b></div>
     </div>
+
+    <h2>Günlük aktif oyuncu (son 14 gün, UTC)</h2>
+    <div class="mut"><span class="sw" style="background:var(--acc)"></span>yeni · <span class="sw" style="background:var(--good)"></span>geri dönen</div>
+    <div id="dau"></div>
+
+    <h2>Durak bazında geçme oranı</h2>
+    <div class="mut">Yeşil: gerçek oyuncuların her duraktaki geçme oranı. Sarı kesikli çizgi: o durağın tasarım hedefi (ortalama).</div>
+    <div id="durak"></div>
+
+    <h2>Oyuncuların bıraktığı yer</h2>
+    <div class="mut">3 günden uzun süredir oynamayan oyuncuların ulaştığı en yüksek durak.</div>
+    <div id="drop"></div>
+
+    <h2>Gerçek oyuncu ↔ tasarım hedefi</h2>
+    <div class="mut">Seviye başına gerçek geçme oranı, %95 güven aralığı ve tasarım hedefi. En az <b>30</b> deneme ve anlamlı fark olunca işaretlenir.
+      Uygulamak için: <code>node tools/real-vs-bot.js --apply</code></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Seviye</th><th>Tür</th><th class="n">Deneme</th><th class="n">Gerçek</th><th class="n">%95 aralık</th><th class="n">Hedef</th><th>Karar</th></tr></thead>
+      <tbody id="cmp"></tbody>
+    </table></div>
 
     <h2>Oyuncular</h2>
     <div class="row">
@@ -72,12 +98,6 @@
       <tbody id="rows"></tbody>
     </table></div>
 
-    <h2>Seviyeler (gerçek oyuncu verisi)</h2>
-    <div class="mut">Deneme = kazanılan + kaybedilen tüm oyunlar. Bot kalibrasyonuyla karşılaştırma için ham veri.</div>
-    <div class="scroll"><table>
-      <thead><tr><th>Seviye</th><th>Durak</th><th class="n">Deneme</th><th class="n">Galibiyet</th><th class="n">Oran</th><th></th></tr></thead>
-      <tbody id="lv"></tbody>
-    </table></div>
   </div>
 </main>
 <script>
@@ -100,7 +120,6 @@ async function load() {
   $("listErr").textContent = "";
   try {
     const d = await call("GET", "/api/admin/players?q=" + encodeURIComponent($("q").value.trim()));
-    $("kPlayers").textContent = d.total;
     $("kBlocked").textContent = d.players.filter(p => p.blocked).length + (d.players.length === 100 ? "+" : "");
     $("rows").innerHTML = d.players.map(p => `<tr class="${p.blocked ? "blocked" : ""}">
       <td class="name">${esc(p.name)}</td>
@@ -111,16 +130,58 @@ async function load() {
     </tr>`).join("") || '<tr><td colspan="7" class="mut">Oyuncu yok.</td></tr>';
   } catch (e) { $("listErr").textContent = e.message; if (e.status === 401) logout(); }
 }
+const W = 16, WS = 7;
+const pctTxt = v => (v * 100).toFixed(0) + "%";
+function bars(el, items, opt) {               // items: [{label, parts:[{v,color}], tip}]  — basit SVG çubuk grafik
+  const w = 820, h = opt.h || 150, pad = 22, bw = (w - 10) / items.length;
+  const max = opt.max || Math.max(1, ...items.map(i => i.parts.reduce((a, p) => a + p.v, 0)));
+  let g = "";
+  items.forEach((it, k) => {
+    let y = h - pad;
+    for (const p of it.parts) { const ph = p.v / max * (h - pad - 14); y -= ph;
+      g += `<rect x="${5 + k * bw + 2}" y="${y.toFixed(1)}" width="${(bw - 4).toFixed(1)}" height="${ph.toFixed(1)}" rx="3" fill="${p.color}"><title>${it.tip || ""}</title></rect>`; }
+    if (it.mark != null) { const my = h - pad - it.mark / max * (h - pad - 14);
+      g += `<line x1="${5 + k * bw + 1}" x2="${5 + k * bw + bw - 1}" y1="${my.toFixed(1)}" y2="${my.toFixed(1)}" stroke="#ffcc33" stroke-width="2.5" stroke-dasharray="3 2"><title>hedef ${pctTxt(it.mark)}</title></line>`; }
+    const tot = it.parts.reduce((a, p) => a + p.v, 0);
+    if (opt.top) g += `<text x="${5 + k * bw + bw / 2}" y="${(y - 3).toFixed(1)}" text-anchor="middle">${opt.top(it, tot)}</text>`;
+    g += `<text x="${5 + k * bw + bw / 2}" y="${h - 6}" text-anchor="middle">${it.label}</text>`;
+  });
+  el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img">${g}</svg>`;
+}
+function wilson(w, n, z = 1.96) { const p = w / n, d = 1 + z * z / n, c = p + z * z / (2 * n), h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)); return [(c - h) / d, (c + h) / d]; }
+let LEVELS = null;
 async function loadStats() {
   const d = await call("GET", "/api/stats");
+  if (!LEVELS) { try { LEVELS = await (await fetch("tools/levels.json", { cache: "no-store" })).json(); } catch (e) { LEVELS = []; } }
   let tries = 0, wins = 0;
-  $("lv").innerHTML = d.levels.map(l => { tries += l.attempts; wins += l.wins;
-    const r = l.attempts ? l.wins / l.attempts : 0;
-    return `<tr><td>${l.level}</td><td class="mut">${Math.ceil(l.level / 7)}</td><td class="n">${l.attempts}</td><td class="n">${l.wins}</td>
-      <td class="n">${(r * 100).toFixed(0)}%</td><td><div class="bar"><i style="width:${(r * 100).toFixed(0)}%"></i></div></td></tr>`; }).join("")
-    || '<tr><td colspan="6" class="mut">Henüz veri yok.</td></tr>';
+  const per = Array.from({ length: W }, () => ({ a: 0, w: 0, t: 0, tn: 0 }));
+  for (const l of d.levels) { tries += l.attempts; wins += l.wins; const k = Math.ceil(l.level / WS) - 1; per[k].a += l.attempts; per[k].w += l.wins; }
+  LEVELS.forEach(L => { const k = Math.ceil(L.level / WS) - 1; per[k].t += L.target; per[k].tn++; });
   $("kTries").textContent = tries.toLocaleString("tr");
-  $("kRate").textContent = tries ? (wins / tries * 100).toFixed(0) + "%" : "–";
+  $("kRate").textContent = tries ? " · %" + (wins / tries * 100).toFixed(0) : "";
+  bars($("durak"), per.map((p, k) => ({ label: k + 1, tip: `Durak ${k + 1}: ${p.w}/${p.a} · hedef ${pctTxt(p.t / Math.max(1, p.tn))}`,
+    mark: p.tn ? p.t / p.tn : null, parts: [{ v: p.a ? p.w / p.a : 0, color: p.a ? "#3ddc97" : "#2c3363" }] })),
+    { max: 1, h: 160, top: (it, v) => it.parts[0].color === "#2c3363" ? "–" : pctTxt(v) });
+  // Gerçek ↔ hedef tablosu
+  const rows = d.levels.filter(l => l.attempts >= 5 && LEVELS[l.level - 1]).map(l => {
+    const L = LEVELS[l.level - 1], r = l.wins / l.attempts, [lo, hi] = wilson(l.wins, l.attempts), t = L.target;
+    const sig = l.attempts >= 30 && (t < lo || t > hi) && Math.abs(r - t) > 0.05;
+    return { l, L, r, lo, hi, t, verdict: l.attempts < 30 ? "veri az" : !sig ? "uygun" : r < t ? "çok zor → kolaylaştır" : "çok kolay → zorlaştır", cls: sig ? (r < t ? "flag-hard" : "flag-easy") : "" };
+  }).sort((a, b) => (b.cls ? 1 : 0) - (a.cls ? 1 : 0) || a.l.level - b.l.level);
+  $("cmp").innerHTML = rows.map(x => `<tr><td>${x.l.level}${x.l.level % WS === 0 ? " 👑" : ""}</td><td class="mut">${x.L.type}</td><td class="n">${x.l.attempts}</td>
+    <td class="n">${pctTxt(x.r)}</td><td class="n mut">${pctTxt(x.lo)}–${pctTxt(x.hi)}</td><td class="n">${pctTxt(x.t)}</td><td class="${x.cls}">${x.verdict}</td></tr>`).join("")
+    || '<tr><td colspan="7" class="mut">En az 5 denemeli seviye henüz yok.</td></tr>';
+}
+async function loadOverview() {
+  const d = await call("GET", "/api/admin/overview");
+  $("kPlayers").textContent = d.joined; $("kActive").textContent = d.active7;
+  const rate = (x, el, eln) => { $(el).textContent = x.cohort ? pctTxt(x.back / x.cohort) : "–"; $(eln).textContent = x.cohort ? ` · ${x.back}/${x.cohort}` : " · veri yok"; };
+  rate(d.d1, "kD1", "kD1n"); rate(d.d7, "kD7", "kD7n");
+  bars($("dau"), d.days.map(x => ({ label: x.day.slice(8) + "." + x.day.slice(5, 7), tip: `${x.day}: ${x.active} aktif (${x.returning} geri dönen)`,
+    parts: [{ v: x.returning, color: "#3ddc97" }, { v: x.active - x.returning, color: "#ffcc33" }] })), { h: 150, top: (it, v) => v || "" });
+  const byW = Array.from({ length: W }, () => 0);
+  for (const x of d.dropoff) byW[Math.max(0, Math.ceil(Math.max(1, x.level) / WS) - 1)] += x.n;
+  bars($("drop"), byW.map((n, k) => ({ label: k + 1, tip: `Durak ${k + 1}: ${n} oyuncu bıraktı`, parts: [{ v: n, color: "#ff5c7a" }] })), { h: 130, top: (it, v) => v || "" });
 }
 async function login() {
   $("loginErr").textContent = "";
@@ -129,7 +190,7 @@ async function login() {
     await call("GET", "/api/admin/players?q=__yok__");
     sessionStorage.setItem("pi_admin_key", KEY);
     $("login").hidden = true; $("panel").hidden = false; $("who").textContent = "Sunucu: " + API;
-    await Promise.all([load(), loadStats()]);
+    await Promise.all([load(), loadStats(), loadOverview()]);
   } catch (e) {
     KEY = ""; sessionStorage.removeItem("pi_admin_key");
     $("loginErr").textContent = e.status === 401 ? "Anahtar yanlış ya da Cloudflare'de ADMIN_KEY tanımlı değil."

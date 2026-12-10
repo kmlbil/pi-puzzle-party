@@ -170,11 +170,12 @@
   .map-head{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--panel);border:1px solid var(--panel-brd);
     border-radius:14px;padding:9px;margin-bottom:8px;font-size:15px;}
   .map-head b.acc{color:var(--accent);}
-  .map-tools{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-bottom:8px;}
+  .map-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px;}
   .map-tools .btn{padding:10px 2px;font-size:12px;white-space:nowrap;}
   /* sıralama */
-  .tabs{display:flex;gap:6px;margin-bottom:10px;}
-  .tabs button{flex:1;padding:8px 4px;border-radius:10px;border:1px solid var(--panel-brd);background:var(--panel);color:var(--txt);font-weight:700;font-size:12.5px;font-family:inherit;cursor:pointer;}
+  .tabs{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;scrollbar-width:none;}
+  .tabs::-webkit-scrollbar{display:none;}
+  .tabs button{flex:1 0 auto;padding:8px 4px;border-radius:10px;border:1px solid var(--panel-brd);background:var(--panel);color:var(--txt);font-weight:700;font-size:12.5px;font-family:inherit;cursor:pointer;}
   .tabs button.on{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#1a1030;border-color:transparent;}
   .lb{width:100%;border-collapse:collapse;font-size:13.5px;}
   .lb td{padding:7px 4px;border-bottom:1px solid var(--panel-brd);}
@@ -183,6 +184,25 @@
   .lb td.v{text-align:right;white-space:nowrap;color:var(--txt-dim);}
   .lb tr.me td{background:rgba(254,202,87,.14);}
   .lbnote{font-size:12px;color:var(--txt-dim);margin-top:8px;text-align:center;}
+  .bdg{font-size:12px;margin-left:4px;letter-spacing:1px;}
+  .lbbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;justify-content:center;}
+  .lbbtns .btn{padding:8px 10px;font-size:12.5px;}
+  .chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px;}
+  .chips button,.seg button{flex:0 0 auto;padding:6px 10px;border-radius:99px;border:1px solid var(--panel-brd);background:transparent;color:var(--txt);font:inherit;font-size:12px;font-weight:700;cursor:pointer;}
+  .chips button.on,.seg button.on{background:var(--accent);color:#1a1030;border-color:transparent;}
+  .seg{display:flex;gap:6px;justify-content:center;margin-bottom:8px;}
+  .wk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0;}
+  .wk button{padding:10px 4px;border-radius:12px;border:1px solid var(--panel-brd);background:var(--panel);color:var(--txt);font:inherit;cursor:pointer;line-height:1.25;}
+  .wk button b{display:block;font-size:15px;color:var(--accent);}
+  .wk button span{font-size:11px;color:var(--txt-dim);}
+  .wk button.done{border-color:var(--accent);}
+  .bgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
+  .bgrid div{border:1px solid var(--panel-brd);border-radius:12px;padding:10px 8px;text-align:center;font-size:12px;color:var(--txt-dim);}
+  .bgrid div i{display:block;font-style:normal;font-size:30px;line-height:1.2;}
+  .bgrid div b{display:block;color:var(--txt);font-size:13px;margin:2px 0;}
+  .bgrid div.off i{filter:grayscale(1);opacity:.35;}
+  .bgrid div.on{border-color:var(--accent);background:rgba(254,202,87,.08);}
+  .gform{display:flex;gap:6px;margin-top:8px;} .gform input{flex:1;min-width:0;}
   .nick{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--panel-brd);background:rgba(0,0,0,.25);color:var(--txt);font-size:16px;font-family:inherit;margin:8px 0 4px;}
   .err{color:var(--bad);font-size:12.5px;min-height:16px;}
   .fine{font-size:11.5px;color:var(--txt-dim);line-height:1.45;margin-top:6px;}
@@ -257,6 +277,7 @@
     <div class="map-head">⭐ <b class="acc" id="totalStars">0</b> yıldız <span style="opacity:.5">·</span> 🔷 <b class="acc" id="piPoints">0</b> güç puanı</div>
     <div class="map-tools">
       <button class="btn ghost" id="btnDaily">📅 Günlük</button>
+      <button class="btn ghost" id="btnWeekly">🏁 Hafta</button>
       <button class="btn ghost" id="btnBoard" style="display:none">🏆 Sıralama</button>
       <button class="btn ghost" id="btnUpg">⬆️ Güçler</button>
       <button class="btn ghost" id="btnSettings">⚙️ Ayarlar</button>
@@ -946,9 +967,41 @@
     };
   }
 
+  // ---------- Haftalık turnuva ----------
+  // Hafta anahtarı: UTC'ye göre ISO hafta ("2026-W50"). Pazartesi 00:00 UTC'de (TR 03:00) yeni hafta başlar.
+  const WEEKLY_BOARDS = 7, WEEKLY_MOVES = 20;
+  function weekKey(date) {
+    const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+    const dow = d.getUTCDay() || 7;                       // Pazartesi=1 … Pazar=7
+    d.setUTCDate(d.getUTCDate() + 4 - dow);               // haftanın perşembesi ISO yılını belirler
+    const y = d.getUTCFullYear(), w = Math.ceil(((d - Date.UTC(y, 0, 1)) / 86400000 + 1) / 7);
+    return y + "-W" + String(w).padStart(2, "0");
+  }
+  /** Haftanın pazartesisi (UTC, ms) — "pazartesi sıfırlanır" geri sayımı için */
+  function weekStart(date) {
+    const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+    d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() || 7) - 1));
+    return d.getTime();
+  }
+  /** Haftanın b. tahtası (0–6): her biri farklı karakter paleti ve giderek artan engeller. Puan avı, 20 hamle. */
+  function weeklySpec(wk, b) {
+    const seed = dailySeed("W|" + wk + "|" + b), r = E.mulberry32(seed);
+    const pool = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    const palette = pool.slice(0, 6 + (b >= 4 ? 1 : Math.floor(r() * 2))).sort((a, c) => a - c);
+    return {
+      level: 0, weekly: true, weekKey: wk, board: b, seed, world: 0, pos: 0, boss: false,
+      palette, colors: palette.length,
+      locks: 1 + b + Math.floor(r() * 3), stones: Math.floor(b / 2) + Math.floor(r() * 2), stoneHp: b >= 5 ? 2 : 1,
+      rule: null, ice: null, iceTotal: 0, moves: WEEKLY_MOVES,
+      goal: { type: "score", value: 1e9 }, stars: { s2: 1e9, s3: 1e9 }
+    };
+  }
+
   const api = { WORLD_SIZE, WORLD_COUNT, LEVEL_COUNT, WORLD_NAMES, CHAR_INTRO,
     worldOf, posOf, isBoss, colorsForLevel, paletteFor, unlockedChars, newestChar, introWorldChar, MAX_ON_BOARD, scoreMoves, goalTypeFor, obstaclesFor, ruleFor,
-    iceLayout, specFor, dailySpec, dailySeed, defaultCollectAmount, defaultIceCount };
+    iceLayout, specFor, dailySpec, dailySeed, defaultCollectAmount, defaultIceCount,
+    WEEKLY_BOARDS, WEEKLY_MOVES, weekKey, weekStart, weeklySpec };
   root.PiLevels = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);
@@ -989,9 +1042,9 @@ const store = {
   get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 };
-let progress = Object.assign({ unlocked:1, stars:{}, spent:0, upg:{}, seen:{}, daily:{} }, store.get(PKEY, {}));
+let progress = Object.assign({ unlocked:1, stars:{}, spent:0, upg:{}, seen:{}, daily:{}, weekly:{} }, store.get(PKEY, {}));
 ["stars","upg","seen","daily"].forEach(k => { if(!progress[k] || typeof progress[k] !== "object") progress[k] = {}; });
-let settings = Object.assign({ sfx:true, music:true, vibe:true, online:null, hidden:false }, store.get(SKEY, {}));
+let settings = Object.assign({ sfx:true, music:true, vibe:true, online:null, hidden:false, group:null, groupMetric:"seviye" }, store.get(SKEY, {}));
 const saveProgress = () => store.set(PKEY, progress);
 const saveSettings = () => store.set(SKEY, settings);
 const totalStars = () => Object.values(progress.stars).reduce((a,b) => a + b, 0);
@@ -1224,10 +1277,14 @@ function hudUpdate(){
   $("scoreV").textContent = G.shownScore;
   $("movesV").textContent = s.moves;
   $("movesBox").classList.toggle("low", s.moves <= 5 && G.mode === "level");
-  if(G.mode === "daily"){
-    const best = progress.daily[G.spec.dateKey] || 0;
-    $("goalIcon").textContent = "📅"; $("goalText").innerHTML = `En iyi: <b>${Math.max(best, G.shownScore)}</b>`;
+  if(G.mode === "daily" || G.mode === "weekly"){
+    const best = G.mode === "daily" ? (progress.daily[G.spec.dateKey] || 0) : weeklyBests(G.spec.weekKey)[G.spec.board];
+    $("goalIcon").textContent = G.mode === "daily" ? "📅" : "🏁"; $("goalText").innerHTML = `En iyi: <b>${Math.max(best, G.shownScore)}</b>`;
     $("goalBar").style.width = "0%"; return;
+  }
+  if(G.mode === "replay"){
+    $("goalIcon").textContent = "▶"; $("goalText").innerHTML = `<b>${esc(G.replay.name)}</b> · ${G.replay.score}`;
+    $("goalBar").style.width = Math.min(100, Math.round(G.shownScore / Math.max(1, G.replay.score) * 100)) + "%"; return;
   }
   const p = E.progress(s);
   if(goal.type === "score"){ $("goalIcon").textContent = "🎯"; $("goalText").innerHTML = `Hedef: <b>${goal.value}</b>`; }
@@ -1300,6 +1357,36 @@ async function startDaily(){
   armHint();
 }
 
+const weekNow = () => LG.weekKey(new Date());
+function weeklyBests(wk){ const a = (progress.weekly || {})[wk]; return Array.isArray(a) ? a : new Array(LG.WEEKLY_BOARDS).fill(0); }
+async function startWeekly(b){
+  const wk = weekNow(), spec = LG.weeklySpec(wk, b);
+  G = { mode:"weekly", level:0, spec, seed: spec.seed, moves:[], s: E.createState(spec, { rand: E.mulberry32(spec.seed) }), shownScore:0 };
+  showGame();
+  $("lvlLabel").textContent = "Hafta"; $("lvlV").textContent = "T" + (b + 1);
+  $("ruleText").style.display = "none";
+  music.setMode(b >= 5 ? "boss" : "calm");
+  render(G.s); hudUpdate();
+  if(!progress.seen.weekly){ progress.seen.weekly = 1; saveProgress();
+    await showCard({ icon:"🏁", title:"Haftalık Turnuva", body:`Her hafta herkes <b>aynı ${LG.WEEKLY_BOARDS} tahtayla</b> oynar. Her tahtada ${LG.WEEKLY_MOVES} hamle var; her tahtadaki <b>en iyi</b> skorun toplanır. Tahtaları istediğin kadar tekrar oyna.<br><br>Turnuva <b>pazartesi 03:00</b>'te (TR) sıfırlanır; haftanın birincisi 🏆 rozet kazanır.` }); }
+  armHint();
+}
+function untilReset(){
+  const ms = LG.weekStart(new Date()) + 7 * 86400000 - Date.now(), d = Math.floor(ms / 86400000), h = Math.floor(ms % 86400000 / 3600000);
+  return d ? `${d} gün ${h} sa` : `${h} sa ${Math.floor(ms % 3600000 / 60000)} dk`;
+}
+function weeklyCard(){
+  const wk = weekNow(), best = weeklyBests(wk), total = best.reduce((a, b) => a + b, 0);
+  return showCard({ icon:"🏁", title:"Haftalık Turnuva",
+    body:`<div style="text-align:center;font-size:12.5px;color:var(--txt-dim)">${+wk.slice(6)}. hafta (${wk.slice(0, 4)}) · sıfırlanmaya <b>${untilReset()}</b></div>
+      <div class="wk">${best.map((v, b) => `<button data-wb="${b}" class="${v ? "done" : ""}">T${b + 1}<b>${v ? v.toLocaleString("tr-TR") : "—"}</b><span>${b >= 5 ? "zor" : b >= 3 ? "orta" : "kolay"}</span></button>`).join("")}
+      <button data-wb="total" disabled style="cursor:default">Toplam<b>${total.toLocaleString("tr-TR")}</b><span>puan</span></button></div>
+      <div class="lbnote">Tahtaya dokun ve oyna · her tahtada en iyi skorun sayılır</div>`,
+    buttons: ONLINE ? [{ label:"Kapat" }, { label:"🏆 Sıralama", primary:true, value:"board" }] : [{ label:"Kapat", primary:true }],
+    onOpen(card){ card.querySelectorAll("[data-wb]").forEach(el => { if(el.dataset.wb !== "total") el.onclick = () => closeCard({ play:+el.dataset.wb }); }); }
+  }).then(v => { if(v === "board") openBoard("hafta"); else if(v && v.play != null) startWeekly(v.play); });
+}
+
 // Tanıtım kartları (ilk karşılaşmada bir kez)
 async function introCards(spec){
   const cards = [], seen = progress.seen, mark = k => { seen[k] = 1; };
@@ -1345,8 +1432,9 @@ function showHint(manual){
   cells.forEach(i => { const d = cellEl(i); d.classList.remove("hint"); void d.offsetWidth; d.classList.add("hint"); });
   if(manual) beep(880, .08, "sine", .05);
 }
-async function doMove(move){
+async function doMove(move, auto){
   if(!G || busy || G.s.moves <= 0) return;
+  if(G.mode === "replay" && !auto) return;                 // izlerken tahtaya dokunulmaz
   clearHint(); clearSel();
   const res = E.applyMove(G.s, move, true);
   if(!res.valid){
@@ -1362,13 +1450,15 @@ async function doMove(move){
   G.shownScore = G.s.score;
   hudUpdate();
   busy = false;
+  if(G.mode === "replay") return;
   if(G.mode === "daily"){ if(G.s.moves <= 0) finishDaily(); else armHint(); return; }
+  if(G.mode === "weekly"){ if(G.s.moves <= 0) finishWeekly(); else armHint(); return; }
   if(E.isWon(G.s)) return winLevel();
   if(E.isLost(G.s)) return loseLevel();
   armHint();
 }
 function tapCell(i){
-  if(!G || busy || modalOpen) return;
+  if(!G || busy || modalOpen || G.mode === "replay") return;
   const x = G.s.grid[i]; if(!x) return;
   if(x.t === E.STONE || x.lock){ const d = cellEl(i); d.classList.add("shakeX"); setTimeout(() => d.classList.remove("shakeX"), 320);
     toast(x.lock ? "🔒 Kilitli: bir eşleşmeye kat ya da güçle vur" : "🪨 Kaya: yanında eşleşme yap ya da güçle vur", 1800); clearSel(); return; }
@@ -1440,6 +1530,49 @@ function finishDaily(){
     { label:"📤 Paylaş", primary:true, onClick: () => shareResult({ daily:key, score }) },
     { label:"↺ Tekrar", onClick: () => { hideOverlay(); startDaily(); } }]);
 }
+function finishWeekly(){
+  clearHint();
+  const wk = G.spec.weekKey, b = G.spec.board, arr = weeklyBests(wk).slice(), prev = arr[b], score = G.s.score, record = score > prev;
+  arr[b] = Math.max(prev, score);
+  progress.weekly = { [wk]: arr }; saveProgress();               // yalnızca bu hafta saklanır
+  const total = arr.reduce((a, x) => a + x, 0);
+  arp([523, 659, 784, 1047], 90, "triangle"); vibrate([40, 60, 40]);
+  reportRun(true);
+  const btns = [{ label:"🏁 Turnuva", onClick: () => { showMap(); weeklyCard(); } }, { label:"↺ Tekrar", onClick: () => { hideOverlay(); startWeekly(b); } }];
+  if(b < LG.WEEKLY_BOARDS - 1) btns.push({ label:`T${b + 2} →`, primary:true, onClick: () => { hideOverlay(); startWeekly(b + 1); } });
+  overlay(record ? "Tahta rekoru! 🏅" : `Tahta ${b + 1} bitti`, "🏁", `Skor: <b>${score}</b> · bu tahtada en iyin: <b>${arr[b]}</b><br>Haftalık toplam: <b>${total.toLocaleString("tr-TR")}</b>`, btns);
+}
+
+/** Günlük sıralamada N. oyuncunun oyununu tahtada adım adım oynat (motor aynı tohumla aynı sonucu üretir). */
+async function watchReplay(day, rank){
+  let d;
+  try{ d = await api("GET", `/api/daily/replay?day=${day}&rank=${rank || 1}`); }
+  catch(e){ toast("⚠️ Oyun kaydı alınamadı"); return; }
+  const spec = LG.dailySpec(day);
+  const me = G = { mode:"replay", level:0, spec, seed: spec.seed, moves:[], s: E.createState(spec, { rand: E.mulberry32(spec.seed) }), shownScore:0,
+    replay:{ name:d.name, score:d.score, stop:false } };
+  showGame();
+  $("lvlLabel").textContent = "İzle"; $("lvlV").textContent = (rank || 1) + ".";
+  $("btnRestart").style.visibility = $("btnHint").style.visibility = "hidden";
+  $("ruleText").style.display = "block"; $("ruleText").textContent = `▶ ${d.name} oynuyor · ${d.moves.length} hamle · çıkmak için 🗺`;
+  music.setMode("calm"); render(G.s); hudUpdate();
+  await sleep(700);
+  for(const m of d.moves){
+    if(G !== me || me.replay.stop) return;
+    const cells = m.kind === "tap" ? [m.i] : [m.a, m.b];
+    cells.forEach(i => { const c = cellEl(i); c.classList.remove("hint"); void c.offsetWidth; c.classList.add("hint"); });
+    await sleep(520);
+    cells.forEach(i => cellEl(i).classList.remove("hint"));
+    if(G !== me || me.replay.stop) return;
+    await doMove(m, true);
+    await sleep(260);
+  }
+  if(G !== me || me.replay.stop) return;
+  const ok = G.s.score === d.score;
+  overlay("Tekrar bitti", "▶", `<b>${esc(d.name)}</b>: ${G.s.score.toLocaleString("tr-TR")} puan${ok ? "" : " ⚠️"}<br>Aynı tahta seni bekliyor!`, [
+    { label:"🗺 Harita", onClick: showMap },
+    { label:"Kendin dene →", primary:true, onClick: () => { hideOverlay(); startDaily(); } }]);
+}
 const hideOverlay = () => $("overlay").classList.remove("show");
 
 // Paylaşılabilir skor kartı (1080×1080 görsel)
@@ -1473,12 +1606,15 @@ async function shareResult(r){
 // ======================================================================
 // Ekranlar: harita, güçler, ayarlar, yardım
 // ======================================================================
-function showGame(){ hideOverlay(); $("mapScreen").style.display = "none"; $("gameScreen").style.display = "block"; }
+function showGame(){ hideOverlay(); $("mapScreen").style.display = "none"; $("gameScreen").style.display = "block";
+  $("btnRestart").style.visibility = $("btnHint").style.visibility = ""; }
 function showMap(){
+  if(G && G.replay) G.replay.stop = true;
   busy = false; clearSel(); clearHint(); hideOverlay();
   $("gameScreen").style.display = "none"; $("mapScreen").style.display = "flex";
   $("totalStars").textContent = totalStars(); $("piPoints").textContent = piPoints();
   const best = progress.daily[todayKey()]; $("btnDaily").textContent = best ? `📅 Günlük · ${best}` : "📅 Günlük";
+  const wt = weeklyBests(weekNow()).reduce((a, x) => a + x, 0); $("btnWeekly").textContent = wt ? `🏁 Hafta · ${wt}` : "🏁 Hafta";
   music.setMode("calm");
   renderMap();
 }
@@ -1537,7 +1673,7 @@ function settingsCard(){
       let armed = false; const rb = card.querySelector("#resetBtn");
       rb.onclick = () => {
         if(!armed){ armed = true; rb.textContent = "⚠️ Emin misin? Tüm yıldızlar ve güçler silinir — tekrar dokun"; rb.style.color = "var(--bad)"; return; }
-        progress = { unlocked:1, stars:{}, spent:0, upg:{}, seen:{}, daily:{}, pid:progress.pid, name:progress.name }; saveProgress();
+        progress = { unlocked:1, stars:{}, spent:0, upg:{}, seen:{}, daily:{}, weekly:{}, pid:progress.pid, name:progress.name }; saveProgress();
         modalQueue = []; nextCard(); showMap(); toast("İlerleme sıfırlandı");
       };
     } };
@@ -1553,10 +1689,11 @@ function helpCard(){
 $("btnMap").onclick = () => { if(!busy) showMap(); };
 $("btnHint").onclick = () => showHint(true);
 $("btnHelp").onclick = () => showCard(helpCard());
-$("btnRestart").onclick = () => { if(busy || !G) return; if(G.mode === "daily") startDaily(); else startLevel(G.level); };
+$("btnRestart").onclick = () => { if(busy || !G || G.mode === "replay") return; if(G.mode === "daily") startDaily(); else if(G.mode === "weekly") startWeekly(G.spec.board); else startLevel(G.level); };
 $("btnUpg").onclick = () => showCard(upgradesCard());
 $("btnSettings").onclick = () => showCard(settingsCard());
 $("btnDaily").onclick = () => startDaily();
+$("btnWeekly").onclick = () => weeklyCard();
 $("btnBoard").onclick = () => openBoard("genel");
 
 // ======================================================================
@@ -1634,9 +1771,11 @@ async function send(path, body){
 /** Biten oyunu bildir (kazanma/kaybetme/günlük). Gövde hemen kopyalanır: oyuncu hızlıca sonraki seviyeye geçebilir. */
 function reportRun(won){
   if(!ONLINE || !G || !G.moves || !G.moves.length) return;
-  const daily = G.mode === "daily";
-  const path = daily ? "/api/daily" : "/api/result";
+  if(G.mode === "replay") return;
+  const daily = G.mode === "daily", weekly = G.mode === "weekly";
+  const path = daily ? "/api/daily" : weekly ? "/api/weekly" : "/api/result";
   const body = daily ? { id: progress.pid, day: G.spec.dateKey, moves: G.moves.slice() }
+             : weekly ? { id: progress.pid, week: G.spec.weekKey, board: G.spec.board, moves: G.moves.slice() }
                      : { id: progress.pid, level: G.level, seed: G.seed, moves: G.moves.slice(), upg: G.upg.slice() };
   (async () => {
     if(settings.online == null){                       // hiç sorulmadıysa: ilk galibiyette sor
@@ -1646,7 +1785,8 @@ function reportRun(won){
     }
     if(settings.online !== true) return;
     const d = await send(path, body);
-    if(d && d.me) toast(daily ? `📅 Günlük sıralamada <b>${d.me.rank}.</b> sıradasın` : `🏆 Genel sıralamada <b>${d.me.rank}.</b> sıradasın`, 3200);
+    if(d && d.me && d.me.rank) toast(daily ? `📅 Günlük sıralamada <b>${d.me.rank}.</b> sıradasın` : weekly ? `🏁 Haftalık sıralamada <b>${d.me.rank}.</b> sıradasın` : `🏆 Genel sıralamada <b>${d.me.rank}.</b> sıradasın`, 3200);
+    if(d && d.newBadges && d.newBadges.length) announceBadges(d.newBadges, d.me && d.me.rank ? 3400 : 0);
   })();
 }
 
@@ -1676,11 +1816,28 @@ function askJoin(prefill){
   });
 }
 
+// --- Rozetler
+const BADGES = {
+  pi:        { e:"🎯", n:"π İsabeti",          d:"Bir oyunu 3·1·4 ile başlayan puanla bitir (3140, 31405 …)" },
+  patlama31: { e:"💥", n:"31'lik Patlama",     d:"Tek hamlede 31 ya da daha çok taş patlat" },
+  seri14:    { e:"🔥", n:"14 Gün Seri",        d:"Günün bulmacasını 14 gün üst üste oyna" },
+  kapi:      { e:"🚪", n:"Yokluk Kapısı",      d:"112. seviyeyi, son durağı geç" },
+  gunun1:    { e:"🥇", n:"Günün Birincisi",    d:"Bir günün bulmacasını 1. bitir" },
+  hafta1:    { e:"🏆", n:"Haftanın Şampiyonu", d:"Haftalık turnuvayı 1. bitir" }
+};
+const badgeIcons = str => { const ids = String(str || "").split(",").filter(b => BADGES[b]);
+  return ids.length ? `<span class="bdg" title="${ids.map(b => BADGES[b].n).join(", ")}">${ids.map(b => BADGES[b].e).join("")}</span>` : ""; };
+function announceBadges(list, delay){
+  list.filter(b => BADGES[b]).forEach((b, k) => setTimeout(() => {
+    toast(`${BADGES[b].e} Yeni rozet: <b>${BADGES[b].n}</b>`, 3200); arp([784, 988, 1175, 1568], 80, "triangle"); vibrate([30, 40, 30]);
+  }, (delay || 0) + k * 3400));
+}
+
 // --- 🏆 Sıralama ekranı
 function rowsHTML(list, valFn, meName){
   if(!list.length) return `<div class="lbnote">Henüz kimse yok. İlk sen ol! 🥇</div>`;
   const medal = r => r === 1 ? "🥇" : r === 2 ? "🥈" : r === 3 ? "🥉" : r;
-  return `<table class="lb">${list.map((x, k) => `<tr class="${meName && x.name === meName ? "me" : ""}"><td class="r">${medal(k + 1)}</td><td class="n">${esc(x.name)}</td><td class="v">${valFn(x)}</td></tr>`).join("")}</table>`;
+  return `<table class="lb">${list.map((x, k) => `<tr class="${meName && x.name === meName ? "me" : ""}"><td class="r">${medal(k + 1)}</td><td class="n">${esc(x.name)}${badgeIcons(x.badges)}</td><td class="v">${valFn(x)}</td></tr>`).join("")}</table>`;
 }
 async function loadBoard(tab, box){
   box.innerHTML = `<div class="lbnote">Yükleniyor…</div>`;
@@ -1699,7 +1856,22 @@ async function loadBoard(tab, box){
       let h = rowsHTML(d.top, val, d.me && d.me.name);
       if(d.me && !d.top.some(x => x.name === d.me.name)) h += `<table class="lb"><tr class="me"><td class="r">${d.me.rank}</td><td class="n">${esc(d.me.name)}</td><td class="v">${val(d.me)}</td></tr></table>`;
       h += `<div class="lbnote">📅 ${day.split("-").reverse().join(".")} · herkes aynı tahtayla</div>`;
+      if(d.top.length) h += `<div class="lbbtns"><button class="btn" id="watchBtn">▶ Birincinin oyununu izle</button></div>`;
       box.innerHTML = h;
+      const wb = box.querySelector("#watchBtn"); if(wb) wb.onclick = () => closeCard({ replay: day });
+    } else if(tab === "hafta"){
+      const wk = weekNow(), d = await api("GET", "/api/weekly?week=" + wk + (me ? "&id=" + encodeURIComponent(me) : ""));
+      const val = x => `<b>${(+x.total).toLocaleString("tr-TR")}</b><br><span style="font-size:11px">${x.boards}/${LG.WEEKLY_BOARDS} tahta</span>`;
+      let h = rowsHTML(d.top, val, d.me && d.me.name);
+      if(d.me && d.me.rank && !d.top.some(x => x.name === d.me.name)) h += `<table class="lb"><tr class="me"><td class="r">${d.me.rank}</td><td class="n">${esc(d.me.name)}</td><td class="v">${val({ total:d.me.total, boards:d.me.boards.filter(Boolean).length })}</td></tr></table>`;
+      h += `<div class="lbnote">🏁 ${LG.WEEKLY_BOARDS} tahtanın toplamı · sıfırlanmaya ${untilReset()} · birinci 🏆 rozet alır</div>
+        <div class="lbbtns"><button class="btn" id="goWeekly">🏁 Turnuvaya git</button></div>`;
+      box.innerHTML = h;
+      box.querySelector("#goWeekly").onclick = () => closeCard("weekly");
+    } else if(tab === "grup"){
+      await groupTab(box);
+    } else if(tab === "rozet"){
+      await badgeTab(box);
     } else {
       const d = await api("GET", "/api/stats");
       const hard = d.levels.filter(x => x.attempts >= 5).map(x => ({ ...x, rate: x.wins / x.attempts })).sort((a, b) => a.rate - b.rate).slice(0, 10);
@@ -1710,18 +1882,108 @@ async function loadBoard(tab, box){
     }
   }catch(e){ box.innerHTML = `<div class="lbnote">⚠️ Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.</div>`; }
 }
+let currentTab = "genel";
+const needJoinHTML = what => `<div class="lbnote" style="font-size:13px">${what} için önce sıralamaya katılman gerekiyor (yalnızca takma ad).</div>
+  <div class="lbbtns"><button class="btn" id="needJoin">🏆 Katıl</button></div>`;
+function wireNeedJoin(box){ const b = box.querySelector("#needJoin"); if(b) b.onclick = () => closeCard("joinThen"); }
+
+// --- 👥 Arkadaş grupları
+const inviteLink = code => location.origin + location.pathname + "?grup=" + code;
+async function shareInvite(code, name){
+  const url = inviteLink(code), text = `π Puzzle Party'de "${name}" grubuma katıl, kim daha yukarıda görelim! Kod: ${code}`;
+  try{ if(navigator.share){ await navigator.share({ title:"π Puzzle Party", text, url }); return; } }catch(e){ if(e && e.name === "AbortError") return; }
+  try{ await navigator.clipboard.writeText(text + " " + url); toast("🔗 Davet linki kopyalandı"); }
+  catch(e){ toast(`Kod: <b>${code}</b>`, 4000); }
+}
+async function groupTab(box){
+  if(settings.online !== true){ box.innerHTML = needJoinHTML("Arkadaş grupları"); wireNeedJoin(box); return; }
+  const mine = (await api("GET", "/api/groups?id=" + encodeURIComponent(progress.pid))).groups;
+  const form = (kind) => `<div class="gform"><input class="nick" id="gIn" maxlength="${kind === "new" ? 16 : 6}" placeholder="${kind === "new" ? "Grup adı (ör. Kemal Ailesi)" : "6 harfli kod"}" style="margin:0;${kind === "join" ? "text-transform:uppercase;letter-spacing:2px" : ""}"><button class="btn" id="gGo">${kind === "new" ? "Kur" : "Katıl"}</button></div><div class="err" id="gErr"></div>`;
+  const actions = `<div class="lbbtns"><button class="btn ghost" id="gNew">➕ Grup kur</button><button class="btn ghost" id="gJoin">🔗 Kodla katıl</button></div><div id="gForm"></div>`;
+  const wireActions = () => {
+    const show = kind => { const f = box.querySelector("#gForm"); f.innerHTML = form(kind); const inp = f.querySelector("#gIn"); inp.focus();
+      f.querySelector("#gGo").onclick = async () => {
+        const v = inp.value.trim(), err = f.querySelector("#gErr"); if(!v) return;
+        try{
+          const r = kind === "new" ? await api("POST", "/api/group", { id: progress.pid, name: v })
+                                   : await api("POST", "/api/group/join", { id: progress.pid, code: v.toUpperCase() });
+          settings.group = r.code; saveSettings();
+          toast(kind === "new" ? `👥 <b>${esc(r.name)}</b> kuruldu! Şimdi arkadaşlarını davet et` : `👥 <b>${esc(r.name)}</b> grubuna katıldın`, 3000);
+          await groupTab(box);
+        }catch(e){ err.textContent = e.status ? e.message : "Sunucuya ulaşılamadı"; }
+      }; };
+    box.querySelector("#gNew").onclick = () => show("new");
+    box.querySelector("#gJoin").onclick = () => show("join");
+  };
+  if(!mine.length){
+    box.innerHTML = `<div class="lbnote" style="font-size:13px">👥 Ailenle, arkadaşlarınla <b>kendi sıralamanızı</b> kurun. Grup kur, davet linkini paylaş; yalnızca grup üyeleri birbirini görür.</div>${actions}`;
+    wireActions(); return;
+  }
+  const code = mine.some(g => g.code === settings.group) ? settings.group : mine[0].code;
+  const metric = settings.groupMetric || "seviye";
+  const d = await api("GET", `/api/group?code=${code}&id=${encodeURIComponent(progress.pid)}&day=${todayKey()}`);
+  const key = { seviye: x => x.max_level * 1e9 + x.stars * 1e6 + x.total_score, bugun: x => x.daily || 0, hafta: x => x.weekly || 0 }[metric];
+  const val = { seviye: x => `Sv <b>${x.max_level}</b> · ${x.stars}★`, bugun: x => x.daily ? `<b>${x.daily.toLocaleString("tr-TR")}</b>` : "—",
+                hafta: x => x.weekly ? `<b>${(+x.weekly).toLocaleString("tr-TR")}</b>` : "—" }[metric];
+  const list = d.members.slice().sort((a, b) => key(b) - key(a));
+  const medal = r => r === 1 ? "🥇" : r === 2 ? "🥈" : r === 3 ? "🥉" : r;
+  box.innerHTML = `<div class="chips">${mine.map(g => `<button data-g="${g.code}" class="${g.code === code ? "on" : ""}">${esc(g.name)} · ${g.members}</button>`).join("")}</div>
+    <div class="seg">${[["seviye","Seviye"],["bugun","Bugün"],["hafta","Hafta"]].map(([k, l]) => `<button data-m="${k}" class="${k === metric ? "on" : ""}">${l}</button>`).join("")}</div>
+    <table class="lb">${list.map((x, k) => `<tr class="${x.me ? "me" : ""}"><td class="r">${medal(k + 1)}</td><td class="n">${esc(x.name)}${badgeIcons(x.badges)}</td><td class="v">${val(x)}</td></tr>`).join("")}</table>
+    <div class="lbnote">Kod: <b style="letter-spacing:2px;color:var(--accent)">${code}</b> · ${list.length}/50 üye</div>
+    <div class="lbbtns"><button class="btn" id="gShare">📤 Davet et</button><button class="btn ghost" id="gLeave">🚪 Ayrıl</button></div>${actions}`;
+  box.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { settings.group = b.dataset.g; saveSettings(); groupTab(box); });
+  box.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { settings.groupMetric = b.dataset.m; saveSettings(); groupTab(box); });
+  box.querySelector("#gShare").onclick = () => shareInvite(code, d.name);
+  let armed = false; const lv = box.querySelector("#gLeave");
+  lv.onclick = async () => {
+    if(!armed){ armed = true; lv.textContent = "Emin misin? Tekrar dokun"; return; }
+    try{ await api("POST", "/api/group/leave", { id: progress.pid, code }); toast(`👥 ${esc(d.name)} grubundan ayrıldın`); settings.group = null; saveSettings(); await groupTab(box); }
+    catch(e){ toast("⚠️ Sunucuya ulaşılamadı"); }
+  };
+  wireActions();
+}
+/** ?grup=KOD davet linkiyle açılınca */
+async function inviteFlow(code){
+  let g; try{ g = await api("GET", "/api/group?code=" + encodeURIComponent(code) + (settings.online === true ? "&id=" + encodeURIComponent(progress.pid) : "")); }
+  catch(e){ toast(e.status === 404 ? "⚠️ Davet edildiğin grup bulunamadı" : "⚠️ Sunucuya ulaşılamadı", 3000); return; }
+  if(g.member){ settings.group = g.code; saveSettings(); openBoard("grup"); return; }
+  const v = await showCard({ icon:"👥", title:"Gruba davet edildin", body:`<b>${esc(g.name)}</b> grubunda ${g.members.length} kişi var:<br><span style="color:var(--txt-dim)">${g.members.slice(0, 8).map(x => esc(x.name)).join(", ")}${g.members.length > 8 ? " …" : ""}</span><br><br>Katılırsan yalnızca grup üyeleri birbirinin seviyesini ve skorlarını görür.`,
+    buttons:[{ label:"Şimdi değil" }, { label:"👥 Katıl", primary:true, value:"yes" }] });
+  if(v !== "yes") return;
+  if(settings.online !== true && !(await askJoin())) return;
+  try{ const r = await api("POST", "/api/group/join", { id: progress.pid, code: g.code }); settings.group = r.code; saveSettings();
+       toast(`👥 <b>${esc(r.name)}</b> grubuna katıldın`); openBoard("grup"); }
+  catch(e){ toast("⚠️ " + (e.status ? e.message : "Sunucuya ulaşılamadı"), 3000); }
+}
+
+// --- 🎖 Rozetlerim
+async function badgeTab(box){
+  if(settings.online !== true){ box.innerHTML = needJoinHTML("Rozet kazanmak"); wireNeedJoin(box); return; }
+  const d = await api("GET", "/api/badges?id=" + encodeURIComponent(progress.pid));
+  const got = Object.fromEntries(d.badges.map(b => [b.badge, b.at]));
+  box.innerHTML = `<div class="bgrid">${Object.entries(BADGES).map(([id, b]) => `<div class="${got[id] ? "on" : "off"}"><i>${b.e}</i><b>${b.n}</b>${b.d}${got[id] ? `<br><span style="color:var(--accent)">✓ ${new Date(got[id]).toLocaleDateString("tr-TR")}</span>` : ""}</div>`).join("")}</div>
+    <div class="lbnote">🔥 Günlük serin: <b>${d.streak}</b> gün · ${d.badges.length}/${Object.keys(BADGES).length} rozet · rozetler sıralamada adının yanında görünür</div>`;
+}
+
 function openBoard(tab){
   const join = settings.online !== true;
   showCard({ icon:"🏆", title:"Sıralama",
-    body: `<div class="tabs"><button data-tab="genel">Genel</button><button data-tab="gunluk">Günlük</button><button data-tab="zor">Zor seviyeler</button></div><div id="lbBody"></div>`,
+    body: `<div class="tabs"><button data-tab="genel">Genel</button><button data-tab="gunluk">Günlük</button><button data-tab="hafta">Hafta</button><button data-tab="grup">Grup</button><button data-tab="rozet">Rozet</button><button data-tab="zor">Zor</button></div><div id="lbBody"></div>`,
     buttons: join ? [{ label:"Kapat" }, { label:"🏆 Katıl", primary:true, value:"join" }] : [{ label:"Kapat", primary:true }],
     onOpen(card){
       const box = card.querySelector("#lbBody"), tabs = card.querySelectorAll("[data-tab]");
-      const go = t => { tabs.forEach(b => b.classList.toggle("on", b.dataset.tab === t)); loadBoard(t, box); };
+      const go = t => { currentTab = t; tabs.forEach(b => b.classList.toggle("on", b.dataset.tab === t)); loadBoard(t, box);
+        const on = card.querySelector(`[data-tab="${t}"]`); if(on && on.scrollIntoView) on.scrollIntoView({ block:"nearest", inline:"center" }); };
       tabs.forEach(b => b.onclick = () => go(b.dataset.tab));
       go(tab || "genel");
     }
-  }).then(v => { if(v === "join") askJoin(); });
+  }).then(v => {
+    if(v === "join") askJoin();
+    else if(v === "weekly") weeklyCard();
+    else if(v && v.replay) watchReplay(v.replay, 1);
+    else if(v === "joinThen") askJoin().then(ok => { if(ok) openBoard(currentTab); });
+  });
 }
 
 // --- Ayarlar: çevrimiçi bölüm
@@ -1759,10 +2021,16 @@ function wireOnlineSettings(card){
   };
 }
 if(ONLINE){ $("btnBoard").style.display = ""; flushOutbox(); }
+(function inviteFromLink(){
+  const q = new URLSearchParams(location.search), code = (q.get("grup") || "").toUpperCase().trim();
+  if(!code) return;
+  try{ history.replaceState(null, "", location.pathname); }catch(e){}
+  if(ONLINE && /^[A-Z2-9]{6}$/.test(code)) setTimeout(() => inviteFlow(code), 700);
+})();
 
 // test kancası (otomatik tarayıcı testleri için)
 window.__pi = { get G(){ return G; }, get busy(){ return busy; }, get progress(){ return progress; }, get settings(){ return settings; },
-  startLevel, startDaily, showMap, doMove, openBoard, askJoin, outbox, E, LG, ONLINE };
+  startLevel, startDaily, startWeekly, weeklyCard, watchReplay, inviteFlow, showMap, doMove, openBoard, askJoin, outbox, E, LG, ONLINE, BADGES };
 
 showMap();
 })();
