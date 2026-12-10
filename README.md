@@ -98,6 +98,18 @@ Yeni karakterler yolculuk boyunca katılır: **Kararlı** 4., **Dâhi** 8., **Ha
 - **Günün Bulmacası:** her gün herkes **aynı tahtayla** oynar; düşen taşlar bile aynıdır. 25 hamlede en yüksek puanı yap.
 - **📤 Paylaş:** seviye ya da günlük sonucunu skor kartı görseli olarak WhatsApp, Telegram vb. uygulamalara gönder.
 
+## 🏆 Çevrimiçi Sıralama
+
+Haritadaki **🏆 Sıralama** düğmesiyle üç liste görülür:
+
+- **Genel:** en yüksek seviyeye ulaşanlar (eşitlikte yıldız, sonra toplam puan).
+- **Günlük:** bugünün bulmacasında en yüksek puanlar. Herkes aynı tahtayla oynar.
+- **Zor seviyeler:** oyuncuların en çok takıldığı seviyeler ve geçme oranları.
+
+**Hileye karşı:** oyun yalnızca tohum + hamle listesini gönderir. Sunucu aynı oyun motoruyla oyunu baştan **tekrar oynatır**; skor elle değiştirilse bile kabul edilmez.
+
+**Gizlilik:** ilk galibiyette katılmak isteyip istemediğin sorulur; katılmazsan hiçbir veri gönderilmez. Yalnızca seçtiğin **takma ad** ve oyun sonuçları saklanır (e-posta, konum vb. yok). Ayarlar'dan listeden gizlenebilir, takma ad değiştirilebilir veya **"Çevrimiçi verilerimi sil"** ile sunucudaki her şey silinebilir. İnternet yokken sonuçlar bekletilir, bağlantı gelince gönderilir.
+
 ## ⚖️ Zorluk Nasıl Ayarlandı?
 
 Zorluk tahmine değil, **simülasyona** dayanır. Oyun ve simülasyon aynı motoru (`src/engine.js`) kullanır.
@@ -139,7 +151,12 @@ tools/calibrate.js   Zorluk kalibrasyonu  -> tools/levels.json
 tools/validate.js    Bağımsız doğrulama   -> tools/validation.json
 tools/test-engine.js Motor birim testleri
 tools/ui_test.py     Uçtan uca tarayıcı testi (Playwright)
-tools/build.js       src/* -> index.html (tek dosya)
+tools/build.js       src/* -> index.html (tek dosya; API adresi config.json'dan)
+tools/test-server.js API testleri (yerel Worker'a karşı)
+tools/ui_online_test.py  Çevrimiçi uçtan uca test
+server/worker.js     Cloudflare Worker: sıralama API'si (aynı motorla tekrar oynatma)
+server/schema.sql    D1 veritabanı şeması (ilk istekte otomatik kurulur)
+wrangler.toml        Worker ayarları — main dalına her push'ta Cloudflare otomatik yayınlar
 ```
 
 ```bash
@@ -149,6 +166,9 @@ node tools/calibrate.js merge 2
 node tools/validate.js 400                                  # doğrulama
 node tools/build.js                                         # index.html üret
 python3 -m http.server 8765 & python3 tools/ui_test.py      # tarayıcı testi
+npx wrangler dev --local --port 8787                        # yerel API
+PI_API_URL=http://127.0.0.1:8787 node tools/build.js        # yerel API ile derle
+node tools/test-server.js && python3 tools/ui_online_test.py
 ```
 
 Kütüphane yok: HTML5 + CSS + saf JavaScript. Sesler ve müzik WebAudio ile anlık üretilir; ses dosyası yok.
