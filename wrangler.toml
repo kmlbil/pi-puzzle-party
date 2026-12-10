@@ -1,0 +1,19 @@
+# Pi Puzzle Party — çevrimiçi sıralama sunucusu (Cloudflare Worker)
+# Cloudflare "Workers Builds" bu repoyu çekip bu dosyaya göre yayınlar.
+name = "pi-puzzle-api"
+main = "server/worker.js"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pi-puzzle-db"
+database_id = "4b762fc1-854a-4681-885c-04a7d8f4a316"
+
+[observability]
+enabled = true
+
+# server/schema.sql metin olarak içe aktarılır; tablolar ilk istekte otomatik kurulur
+[[rules]]
+type = "Text"
+globs = ["**/*.sql"]
+fallthrough = true
