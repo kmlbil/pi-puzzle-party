@@ -92,6 +92,26 @@
   .cell.locked::after{content:"";position:absolute;inset:7%;border-radius:50%;z-index:2;pointer-events:none;
     background:repeating-linear-gradient(45deg,transparent 0 7px,rgba(215,210,235,.75) 7px 9px),
                repeating-linear-gradient(-45deg,transparent 0 7px,rgba(215,210,235,.75) 7px 9px);}
+  /* Matematik Kulesi: rakam rozeti sol üstte (kilit sağ altta, aksesuarlar üst orta/sağ üstte) */
+  .numbadge{position:absolute;left:1px;top:1px;z-index:3;min-width:17px;height:17px;padding:0 3px;border-radius:6px;
+    background:#16204a;border:1.5px solid #f5c542;color:#fff;font:800 12px/14px system-ui,-apple-system,sans-serif;text-align:center;
+    pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.65);}
+  .flydigit{position:fixed;z-index:60;pointer-events:none;min-width:22px;height:22px;padding:0 4px;border-radius:7px;
+    background:#16204a;border:2px solid #f5c542;color:#fff;font:800 14px/18px system-ui,-apple-system,sans-serif;text-align:center;
+    box-shadow:0 0 14px rgba(254,202,87,.9);}
+  .xmark{position:absolute;z-index:6;pointer-events:none;font:900 15px/1 system-ui,sans-serif;color:var(--bad);text-shadow:0 1px 3px #000;}
+  .seq{display:inline-flex;gap:4px;align-items:center;flex-wrap:nowrap;}
+  .seq .d{min-width:20px;height:22px;padding:0 3px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:14px;background:rgba(255,255,255,.07);color:var(--txt-dim);}
+  .seq .d.ok{background:rgba(29,209,161,.2);color:var(--ok);}
+  .seq .d.ok::after{content:"✓";font-size:9px;margin-left:1px;}
+  .seq .d.next{background:#16204a;border:1.5px solid var(--accent);color:#fff;animation:seqPulse 1s ease-in-out infinite;}
+  .seq .d.land{animation:seqLand .45s ease;}
+  @keyframes seqPulse{50%{transform:scale(1.14);box-shadow:0 0 10px rgba(254,202,87,.85);}}
+  @keyframes seqLand{0%{transform:scale(1.6);filter:brightness(2);}100%{transform:scale(1);filter:brightness(1);}}
+  .demo-tile{position:relative;display:inline-block;width:96px;height:96px;}
+  .demo-tile img{width:96px;height:96px;}
+  .demo-tile .numbadge{min-width:30px;height:30px;font-size:20px;line-height:26px;border-radius:9px;border-width:2px;left:2px;top:2px;}
   .lockbadge{position:absolute;right:1px;bottom:0;font-size:13px;z-index:3;pointer-events:none;filter:drop-shadow(0 1px 2px #000);}
   /* kaya */
   .stone-tile{position:relative;z-index:1;width:82%;height:82%;border-radius:42% 48% 45% 50%;
@@ -156,7 +176,37 @@
   .map-head b.acc{color:var(--accent);}
   .map-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px;}
   .map-tools .btn{padding:10px 2px;font-size:12px;white-space:nowrap;}
+  .map-tools .btn.tower{background:linear-gradient(145deg,#6c3fc4,#3d1f7a);border-color:var(--accent);color:var(--accent);font-weight:800;}
+  #towerScreen{flex-direction:column;}
+  .tower-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;padding:8px 10px;border-radius:14px;
+    background:linear-gradient(145deg,rgba(108,63,196,.45),rgba(61,31,122,.45));border:1px solid rgba(254,202,87,.55);}
+  .tower-head .btn{padding:8px 12px;}
+  .tower-head .t{font-weight:800;font-size:17px;color:var(--accent);}
+  .tower-head .s{font-size:12px;color:var(--txt-dim);margin-top:2px;}
+  #towerPath{display:flex;flex-direction:column-reverse;gap:8px;padding-bottom:16px;}
+  .floor{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:14px;background:var(--panel);border:1px solid var(--panel-brd);text-align:left;}
+  .floor .node{width:54px;height:54px;font-size:17px;margin:0;}
+  .floor .node .pib{position:absolute;top:-5px;right:-6px;font-size:11px;font-weight:900;padding:1px 5px;border-radius:7px;background:#16204a;border:1.5px solid #f5c542;color:#fff;}
+  .floor .info{flex:1;min-width:0;}
+  .floor .info b{display:block;font-size:14.5px;}
+  .floor .info span{display:block;font-size:12px;color:var(--txt-dim);margin-top:2px;}
+  .floor .fst{font-size:15px;letter-spacing:-1px;color:var(--accent);white-space:nowrap;}
+  .floor.open{border-color:rgba(254,202,87,.5);cursor:pointer;}
+  .floor.open:active{transform:scale(.98);}
+  .floor.soon{opacity:.45;}
+  .floor.final{background:linear-gradient(145deg,rgba(108,63,196,.25),rgba(20,11,40,.4));}
   /* sıralama */
+  .rules h4{margin:14px 0 4px;font-size:14px;color:var(--accent);}
+  .rules h4:first-child{margin-top:2px;}
+  .rules ul{margin:4px 0;padding-left:18px;font-size:13px;line-height:1.45;}
+  .rules ul li{margin:3px 0;}
+  .rules .rr{display:grid;grid-template-columns:86px 1fr;gap:8px;align-items:center;padding:6px 0;border-top:1px solid rgba(255,255,255,.07);font-size:13px;line-height:1.4;}
+  .rules .rl{display:flex;align-items:center;gap:2px;font-weight:800;font-size:12px;white-space:nowrap;}
+  .ri{display:inline-flex;width:21px;height:21px;border-radius:50%;align-items:center;justify-content:center;font:900 11.5px/1 system-ui,sans-serif;background:#4a8fd8;color:#fff;flex:none;}
+  .ri.sp{background:radial-gradient(circle,#ffe9a8,#f5a623);color:#5a3a00;box-shadow:0 0 7px rgba(255,214,110,.95);}
+  .ri.rb{background:conic-gradient(#ff6b6b,#feca57,#1dd1a1,#48dbfb,#a55eea,#ff6b6b);color:#fff;text-shadow:0 0 2px #000;}
+  .ri.em{background:none;font-size:17px;width:auto;}
+  .ri.nb{border-radius:6px;background:#16204a;border:1.5px solid #f5c542;}
   .tabs{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;scrollbar-width:none;}
   .tabs::-webkit-scrollbar{display:none;}
   .tabs button{flex:1 0 auto;padding:8px 4px;border-radius:10px;border:1px solid var(--panel-brd);background:var(--panel);color:var(--txt);font-weight:700;font-size:12.5px;font-family:inherit;cursor:pointer;}
@@ -262,12 +312,22 @@
     <div class="map-tools">
       <button class="btn ghost" id="btnDaily" data-t="📅 Günlük">📅 Günlük</button>
       <button class="btn ghost" id="btnWeekly" data-t="🏁 Hafta">🏁 Hafta</button>
+      <button class="btn ghost tower" id="btnTower" data-t="🧮 Kule">🧮 Kule</button>
       <button class="btn ghost" id="btnBoard" style="display:none" data-t="🏆 Sıralama">🏆 Sıralama</button>
       <button class="btn ghost" id="btnUpg" data-t="⬆️ Güçler">⬆️ Güçler</button>
       <button class="btn ghost" id="btnSettings" data-t="⚙️ Ayarlar">⚙️ Ayarlar</button>
     </div>
     <button class="btn" id="installBtn" data-t="📲 Uygulamayı Yükle">📲 Uygulamayı Yükle</button>
     <div id="mapPath"></div>
+  </div>
+
+  <!-- MATEMATİK KULESİ -->
+  <div id="towerScreen" style="display:none">
+    <div class="tower-head">
+      <button class="btn ghost" id="btnTowerBack" title="Harita" data-tt="Harita">🗺</button>
+      <div class="tt"><div class="t" data-t="🧮 Matematik Kulesi">🧮 Matematik Kulesi</div><div class="s" id="towerStars"></div></div>
+    </div>
+    <div id="towerPath"></div>
   </div>
 
   <!-- OYUN -->
@@ -310,6 +370,7 @@
 const E = window.PiEngine, LG = window.PiLevels;
 const SPRITES = __SPRITES_JSON__;
 const LEVEL_DATA = __LEVEL_DATA__;
+const TOWER_DATA = __TOWER_DATA__;      // kalibre kule katları (tools/tower.json)
 const API_URL = __API_URL__;            // boşsa çevrimiçi özellikler kapalı
 const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -374,7 +435,7 @@ const EN = Object.assign({ "Gizlilik": "Privacy" }, {
 "puan": "points",
 "Tahtaya dokun ve oyna · her tahtada en iyi skorun sayılır": "Tap a board to play · your best score on each board counts",
 "Hoş geldin!": "Welcome!",
-"<ol><li>Yan yana iki π'nin yerini değiştir, aynı renkten <b>3 veya daha fazlasını</b> diz.</li><li><b>4'lü</b> eşleşme o karakterin <b>altın parıltılı özel taşını</b> yaratır. Dokun, gücü patlasın.</li><li><b>5'li</b> eşleşme <b>🌈 gökkuşağı π</b> yaratır. Bir taşla takas et, o rengin hepsi gider.</li><li>Takılırsan 💡 ipucu var.</li></ol>": "<ol><li>Swap two neighbouring π's to line up <b>3 or more</b> of the same color.</li><li>A <b>4-match</b> creates that character's <b>golden special tile</b>. Tap it to unleash its power.</li><li>A <b>5-match</b> creates a <b>🌈 rainbow π</b>. Swap it with a tile to clear that whole color.</li><li>Stuck? Tap 💡 for a hint.</li></ol>",
+"<ol><li>Yan yana iki π'nin yerini değiştir, aynı renkten <b>3 veya daha fazlasını</b> diz.</li><li><b>4'lü</b> eşleşme o karakterin <b>altın parıltılı özel taşını</b> yaratır. Dokun, gücü patlasın.</li><li><b>5'li</b> eşleşme <b>🌈 gökkuşağı π</b> yaratır. Bir taşla takas et, o rengin hepsi gider.</li><li>Takılırsan 💡 ipucu var; hangi taşın neyle ne yaptığı ❓ düğmesinde.</li></ol>": "<ol><li>Swap two neighbouring π's to line up <b>3 or more</b> of the same color.</li><li>A <b>4-match</b> creates that character's <b>golden special tile</b>. Tap it to unleash its power.</li><li>A <b>5-match</b> creates a <b>🌈 rainbow π</b>. Swap it with a tile to clear that whole color.</li><li>Stuck? Tap 💡 for a hint; ❓ explains which tile does what with which.</li></ol>",
 "Toplama görevi": "Collect mission",
 "Bu seviyede puan değil, <b>{c} π</b> topluyorsun. Hedef sayıya hamlen bitmeden ulaş. Kalan her hamle yıldızına yazılır.": "This level isn't about points — collect <b>{c} π</b> tiles. Reach the target before you run out of moves; every move left counts toward your stars.",
 "Buz kır": "Break the ice",
@@ -554,7 +615,63 @@ const EN = Object.assign({ "Gizlilik": "Privacy" }, {
 "👁 Listede görünüyorsun": "👁 You're visible in lists",
 "⚠️ Sunucudaki tüm sonuçların silinsin mi? Tekrar dokun": "⚠️ Delete all your results on the server? Tap again",
 "🧹 Çevrimiçi verilerin silindi": "🧹 Your online data was deleted",
-"⚠️ Silinemedi: sunucuya ulaşılamadı": "⚠️ Couldn't delete: server unreachable"
+"⚠️ Silinemedi: sunucuya ulaşılamadı": "⚠️ Couldn't delete: server unreachable",
+"🧮 Kule": "🧮 Tower",
+"🧮 Matematik Kulesi": "🧮 Math Tower",
+"Kule": "Tower",
+"Kat {k}": "Floor {k}",
+"⭐ <b>{a}</b>/{b} kule yıldızı · güç puanına eklenmez": "⭐ <b>{a}</b>/{b} tower stars · not added to power points",
+"Kat {k} · π Dizisi": "Floor {k} · π Sequence",
+"π'nin ilk {n} basamağı": "First {n} digits of π",
+"Açmak için: Seviye {l} (BOSS)": "To unlock: Level {l} (BOSS)",
+"Açmak için: önce Kat {k}": "To unlock: Floor {k} first",
+"Kat {k} · Yakında": "Floor {k} · Coming soon",
+"Yeni bulmaca türleri yolda": "New puzzle types on the way",
+"Kat 16 · Final": "Floor 16 · Finale",
+"Yakında: π'nin 8 basamağı + Yokluk": "Coming soon: 8 digits of π + Nothingness",
+"π Dizisi": "π Sequence",
+"π'nin basamaklarını <b>sırayla</b> patlat: <b>3 · 1 · 4 · 1 · 5 …</b><br><br>Bazı taşların sol üst köşesinde bir <b>rakam</b> var. Taş patlayınca rakamı sayılır; diziyi yalnızca <b>sıradaki</b> rakam ilerletir. Yanlış rakamın cezası yok.<br><br>Kilitli taşın rakamı, kafesi kırılınca değil <b>taş patlayınca</b> sayılır. Diziyi hamlelerin bitmeden tamamla!<br><br><span class=\"tag\">⭐</span> Kule yıldızları güç puanına eklenmez; kulede kendi ilerlemen olarak kalır.": "Pop the digits of π <b>in order</b>: <b>3 · 1 · 4 · 1 · 5 …</b><br><br>Some tiles carry a <b>digit</b> in their top-left corner. When the tile pops, its digit counts; only the <b>next</b> digit advances the sequence. Wrong digits cost nothing.<br><br>A locked tile's digit counts when the <b>tile pops</b>, not when its cage breaks. Finish the sequence before you run out of moves!<br><br><span class=\"tag\">⭐</span> Tower stars are not added to power points; they stay as your own tower progress.",
+"Kat {k} tamam! 🧮": "Floor {k} cleared! 🧮",
+"π'nin ilk <b>{n}</b> basamağı tamam: <b>{d}</b><br>Kalan hamle: <b>{m}</b>": "First <b>{n}</b> digits of π done: <b>{d}</b><br>Moves left: <b>{m}</b>",
+"Kat {k} için ana haritada Seviye {l}'i (BOSS) geç.": "To open Floor {k}, beat Level {l} (BOSS) on the map.",
+"Şimdilik kulenin tepesi burası. Yeni katlar yolda!": "That's the top of the tower for now. New floors are on the way!",
+"Kat {k} →": "Floor {k} →",
+"Dizinin <b>{a}/{b}</b> basamağına ulaştın.": "You reached <b>{a}/{b}</b> digits of the sequence.",
+"Matematik Ustası": "Math Master",
+"Nasıl oynanır?": "How to play",
+"📖 Nasıl oynanır?": "📖 How to play",
+"📖 Kurallar": "📖 Rules",
+"⚡ Bu tahtadaki güçler": "⚡ Powers on this board",
+"⚡ Güçler": "⚡ Powers",
+"🎮 Hamle": "🎮 Moves",
+"Yan yana (yatay ya da dikey) iki taşın yerini değiştir. Takas yalnızca aynı renkten <b>en az 3'lü düz bir sıra</b> oluşturuyorsa geçerlidir; geçersiz takas geri döner, hamle gitmez.": "Swap two neighbouring tiles (horizontally or vertically). A swap only counts if it makes a <b>straight line of at least 3</b> of the same color; an invalid swap bounces back and costs no move.",
+"<b>Özel taş</b> ya da <b>🌈</b> içeren takas her zaman geçerlidir. Özel taşa <b>dokunmak</b> da bir hamledir.": "A swap involving a <b>special tile</b> or a <b>🌈</b> is always valid. <b>Tapping</b> a special tile is also a move.",
+"Patlayan taşların yerine üsttekiler düşer, yenileri gelir. Düşüşle oluşan yeni sıralar <b>zincir</b> yapar; her halka puanı katlar (×2, ×3 …).": "Tiles above fall into the gaps and new ones drop in. New lines formed by falling tiles make a <b>chain</b>; every link multiplies the points (×2, ×3 …).",
+"Hiç hamle kalmazsa tahta kendiliğinden karıştırılır.": "If no move is possible, the board reshuffles by itself.",
+"✨ Ne oluşur?": "✨ What do matches make?",
+"<b>3'lü</b> düz sıra → patlar.": "Straight line of <b>3</b> → pops.",
+"<b>4'lü</b> düz sıra → o karakterin <b>özel taşı</b> (altın parıltılı).": "Straight line of <b>4</b> → that character's <b>special tile</b> (golden glow).",
+"<b>5'li</b> düz sıra → <b>🌈 gökkuşağı π</b>.": "Straight line of <b>5</b> → <b>🌈 rainbow π</b>.",
+"Yalnızca <b>düz</b> sıralar sayılır; L ya da T şekli özel taş yapmaz.": "Only <b>straight</b> lines count; L or T shapes don't make special tiles.",
+"🔀 Hangi taş neyle?": "🔀 Which tile does what with which?",
+"<b>Özel taş + normal taş</b> (ya da özel taşa dokun) → karakterin gücü, özel taşın durduğu yerden patlar. Alanı gücün seviyesine bağlı (⬆️ Güçler).": "<b>Special + normal tile</b> (or tap the special) → the character's power blasts from where the special tile stands. Its area depends on the power level (⬆️ Powers).",
+"<b>İki özel taş</b> → <b>kombo</b>: ikisi birden ve her biri <b>2 kademe</b> güçlü patlar.": "<b>Two special tiles</b> → <b>combo</b>: both fire at once, each <b>2 levels</b> stronger.",
+"<b>🌈 + normal taş</b> → o rengin tahtadaki <b>tamamı</b> silinir.": "<b>🌈 + normal tile</b> → <b>every</b> tile of that color is cleared.",
+"<b>🌈 + özel taş</b> → o renkteki bütün normal taşlar, o karakterin gücüyle <b>tek tek patlar</b>.": "<b>🌈 + special tile</b> → every normal tile of that color <b>fires</b> that character's power, one by one.",
+"<b>🌈 + 🌈</b> → <b>bütün tahta</b> temizlenir.": "<b>🌈 + 🌈</b> → the <b>whole board</b> is cleared.",
+"<b>🌈'ye dokun</b> → tahtada <b>en çok bulunan</b> renk silinir.": "<b>Tap a 🌈</b> → the <b>most common</b> color on the board is cleared.",
+"Bir patlamaya <b>yakalanan</b> özel taş ya da 🌈 → <b>zincirleme</b> kendi gücünü patlatır (yakalanan 🌈 en kalabalık rengi siler).": "A special tile or 🌈 <b>caught</b> in a blast → fires its own power in a <b>chain</b> (a caught 🌈 clears the most common color).",
+"🧱 Engeller": "🧱 Obstacles",
+"<b>Kilitli taş:</b> takas edilemez ama rengi eşleşmeye katılır. İlk vuruş (eşleşme ya da güç) <b>kafesi kırar</b>, taş yerinde kalır; ikinci vuruş patlatır.": "<b>Locked tile:</b> can't be swapped, but its color still joins matches. The first hit (match or power) <b>breaks the cage</b> and the tile stays; the second hit pops it.",
+"<b>Kaya:</b> eşleşmez, takas edilmez. <b>Hemen yanındaki</b> (sağ, sol, üst, alt) bir eşleşme ya da üstüne gelen bir güç 1 vurur. Çatlak kaya (●●) 2 vuruş ister.": "<b>Rock:</b> doesn't match and can't be swapped. A match <b>right next to it</b> (left, right, up, down) or a power that covers it hits it once. A cracked rock (●●) needs 2 hits.",
+"<b>Buz:</b> zemindedir. O karede taş patlayınca, kafes ya da kaya kırılınca 1 kat azalır; çift buz 2 vuruş ister.": "<b>Ice:</b> lies under the tiles. It loses a layer when a tile pops there or a cage or rock breaks there; double ice needs 2 hits.",
+"<b>Kaya yağmuru</b> (BOSS): her birkaç hamlede rastgele bir taş kayaya dönüşür.": "<b>Rock rain</b> (BOSS): every few moves a random tile turns into a rock.",
+"⭐ Hedef ve yıldız": "⭐ Goals and stars",
+"<b>🎯 Puan</b> seviyelerinde hamleler bitene kadar hedef puanı geç; yıldızı puanın belirler.": "In <b>🎯 score</b> levels, beat the target before your moves run out; your score decides the stars.",
+"<b>Toplama</b>, <b>🧊 buz</b> ve <b>π dizisi</b> hedeflerini hamlen bitmeden tamamla; <b>kalan her hamle</b> yıldızına yazılır.": "Finish <b>collect</b>, <b>🧊 ice</b> and <b>π sequence</b> goals before your moves run out; <b>every move left</b> counts toward your stars.",
+"Puan: eşleşmede taş başına 10, güçte 15, komboda 20; zincirin her halkası çarpanı artırır. Uykulu ve Hayalet'in gücü <b>ek hamle</b> verir.": "Points: 10 per tile in a match, 15 in a power, 20 in a combo; each chain link raises the multiplier. Sleepy's and Ghost's powers give <b>extra moves</b>.",
+"Sol üst köşede rakam taşıyan taşlar var: π'nin basamaklarını <b>sırayla</b> patlat. Kilitli taşın rakamı taş patlayınca sayılır; 4'lü/5'li ile özel taşa dönüşen taşın rakamı da sayılır. Yanlış rakamın cezası yok.": "Some tiles carry a digit in their top-left corner: pop the digits of π <b>in order</b>. A locked tile's digit counts when the tile pops; a tile that turns into a special tile in a 4/5-match counts too. Wrong digits cost nothing.",
+"Matematik Kulesi'nin açık katlarının hepsini 3 yıldızla geç": "Clear every open floor of the Math Tower with 3 stars"
 });
 function T(str, v){
   let r = LANG === "en" && EN[str] != null ? EN[str] : str;
@@ -609,8 +726,8 @@ const store = {
   get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 };
-let progress = Object.assign({ unlocked:1, stars:{}, spent:0, upg:{}, seen:{}, daily:{}, weekly:{} }, store.get(PKEY, {}));
-["stars","upg","seen","daily"].forEach(k => { if(!progress[k] || typeof progress[k] !== "object") progress[k] = {}; });
+let progress = Object.assign({ unlocked:1, stars:{}, spent:0, upg:{}, seen:{}, daily:{}, weekly:{}, tower:{} }, store.get(PKEY, {}));
+["stars","upg","seen","daily","tower"].forEach(k => { if(!progress[k] || typeof progress[k] !== "object") progress[k] = {}; });
 let settings = Object.assign({ sfx:true, music:true, vibe:true, online:null, hidden:false, group:null, groupMetric:"seviye" }, store.get(SKEY, {}));
 const saveProgress = () => store.set(PKEY, progress);
 const saveSettings = () => store.set(SKEY, settings);
@@ -729,6 +846,7 @@ function cellHTML(x, iceL){
     if(x.t === E.STONE) inner += `<div class="stone-tile${x.hp > 1 ? " cracked" : ""}">${x.hp > 1 ? "●●" : ""}</div>`;
     else if(x.sp === E.SP_RAINBOW) inner += `<div class="rainbow-tile"><span>π</span></div>`;
     else inner += `<img class="sprite" src="${SPRITES[x.t]}" alt="" draggable="false">`;
+    if(x.n !== undefined) inner += `<span class="numbadge">${x.n}</span>`;
     if(x.lock) inner += `<span class="lockbadge">🔒</span>`;
   }
   return inner;
@@ -843,7 +961,8 @@ function hudUpdate(){
   const s = G.s, goal = G.spec.goal;
   $("scoreV").textContent = G.shownScore;
   $("movesV").textContent = s.moves;
-  $("movesBox").classList.toggle("low", s.moves <= 5 && G.mode === "level");
+  $("movesBox").classList.toggle("low", s.moves <= 5 && (G.mode === "level" || G.mode === "tower"));
+  if(G.mode === "tower"){ seqStrip(); return; }
   if(G.mode === "daily" || G.mode === "weekly"){
     const best = G.mode === "daily" ? (progress.daily[G.spec.dateKey] || 0) : weeklyBests(G.spec.weekKey)[G.spec.board];
     $("goalIcon").textContent = G.mode === "daily" ? "📅" : "🏁"; $("goalText").innerHTML = T("En iyi: <b>{n}</b>", { n: Math.max(best, G.shownScore) });
@@ -883,6 +1002,7 @@ async function playFrames(frames){
     [...fr.removed, ...fr.unlocked, ...fr.stonesBroken].forEach(p => cellEl(p).classList.add("pop"));
     if(fr.score) { G.shownScore += fr.score; floatText("+" + fr.score + (fr.chain > 1 ? "  ×" + fr.chain : ""), fr.cells[0]); }
     if(fr.bonus) floatText("+" + fr.bonus + " hamle", fr.fx ? fr.fx.i : null, true);
+    if(fr.digits && fr.digits.length) digitFx(fr);
     hudUpdate();
     await sleep(fr.kind === "match" ? 200 : 260);
     render(fr, fr.created);
@@ -958,7 +1078,7 @@ function weeklyCard(){
 async function introCards(spec){
   const cards = [], seen = progress.seen, mark = k => { seen[k] = 1; };
   if(!seen.welcome){ mark("welcome"); cards.push({ icon:sprite(1), title:T("Hoş geldin!"), body:
-    T("<ol><li>Yan yana iki π'nin yerini değiştir, aynı renkten <b>3 veya daha fazlasını</b> diz.</li><li><b>4'lü</b> eşleşme o karakterin <b>altın parıltılı özel taşını</b> yaratır. Dokun, gücü patlasın.</li><li><b>5'li</b> eşleşme <b>🌈 gökkuşağı π</b> yaratır. Bir taşla takas et, o rengin hepsi gider.</li><li>Takılırsan 💡 ipucu var.</li></ol>") }); }
+    T("<ol><li>Yan yana iki π'nin yerini değiştir, aynı renkten <b>3 veya daha fazlasını</b> diz.</li><li><b>4'lü</b> eşleşme o karakterin <b>altın parıltılı özel taşını</b> yaratır. Dokun, gücü patlasın.</li><li><b>5'li</b> eşleşme <b>🌈 gökkuşağı π</b> yaratır. Bir taşla takas et, o rengin hepsi gider.</li><li>Takılırsan 💡 ipucu var; hangi taşın neyle ne yaptığı ❓ düğmesinde.</li></ol>") }); }
   if(spec.goal.type === "collect" && !seen.collect){ mark("collect"); cards.push({ icon:sprite(spec.goal.t), title:T("Toplama görevi"), body:T("Bu seviyede puan değil, <b>{c} π</b> topluyorsun. Hedef sayıya hamlen bitmeden ulaş. Kalan her hamle yıldızına yazılır.", { c: CHARS[spec.goal.t].name }) }); }
   if(spec.goal.type === "ice" && !seen.ice){ mark("ice"); cards.push({ icon:"🧊", title:T("Buz kır"), body:T("Bazı karelerin zemini buzlu. O karede bir taş patlayınca buz kırılır; <b>çift katlı</b> buz iki vuruş ister. Tüm buzu kır!") }); }
   if(spec.locks && !seen.lock){ mark("lock"); cards.push({ icon:"🔒", title:T("Kilitli taşlar"), body:T("Kafesli taşlar <b>takas edilemez</b>. Onları bir eşleşmeye dahil et ya da bir güçle vur, kafes kırılır.") }); }
@@ -986,6 +1106,7 @@ function bestHint(){
   let best = null, bv = -1;
   for(const m of moves){ const pv = E.previewMove(s, m); let v = pv.n * (pv.kind === "match" ? 10 : 15) + pv.c4 * 90 + pv.c5 * 220;
     if(G.spec.goal.type === "collect") v += pv.target * 45; if(G.spec.goal.type === "ice") v += pv.ice * 40;
+    if(G.spec.goal.type === "sequence") v += (pv.seq || 0) * 2000;
     if(v > bv){ bv = v; best = m; } }
   return best;
 }
@@ -1010,6 +1131,7 @@ async function doMove(move, auto){
   busy = true;
   $("movesV").textContent = G.s.moves - G.s.bonusTotal + (G.prevBonus || 0);
   await playFrames(res.frames);
+  if(G.flights && G.flights.length){ await Promise.all(G.flights); G.flights = []; }
   G.prevBonus = G.s.bonusTotal;
   G.shownScore = G.s.score;
   hudUpdate();
@@ -1017,6 +1139,7 @@ async function doMove(move, auto){
   if(G.mode === "replay") return;
   if(G.mode === "daily"){ if(G.s.moves <= 0) finishDaily(); else armHint(); return; }
   if(G.mode === "weekly"){ if(G.s.moves <= 0) finishWeekly(); else armHint(); return; }
+  if(G.mode === "tower"){ if(E.isWon(G.s)) return winTower(); if(E.isLost(G.s)) return loseTower(); armHint(); return; }
   if(E.isWon(G.s)) return winLevel();
   if(E.isLost(G.s)) return loseLevel();
   armHint();
@@ -1107,6 +1230,127 @@ function finishWeekly(){
   overlay(record ? T("Tahta rekoru! 🏅") : T("Tahta {n} bitti", { n: b + 1 }), "🏁", T("Skor: <b>{s}</b> · bu tahtada en iyin: <b>{b}</b><br>Haftalık toplam: <b>{t}</b>", { s: score, b: arr[b], t: fmt(total) }), btns);
 }
 
+// ======================================================================
+// 🧮 Matematik Kulesi — ayrı mod: π Dizisi (kat 1–5). Yıldızlar progress.tower'da, güç puanına eklenmez.
+// ======================================================================
+const towerStars = () => Object.values(progress.tower || {}).reduce((a, b) => a + b, 0);
+const bossBeaten = k => (progress.stars[LG.towerUnlockLevel(k)] || 0) > 0;
+const floorOpen = k => k >= 1 && k <= LG.TOWER_OPEN && bossBeaten(k) && (k === 1 || (progress.tower[k - 1] || 0) > 0);
+function floorLock(k){
+  if(!bossBeaten(k)) return T("Açmak için: Seviye {l} (BOSS)", { l: LG.towerUnlockLevel(k) });
+  return T("Açmak için: önce Kat {k}", { k: k - 1 });
+}
+function showTower(){
+  if(G && G.replay) G.replay.stop = true;
+  busy = false; clearSel(); clearHint(); hideOverlay();
+  $("gameScreen").style.display = "none"; $("mapScreen").style.display = "none"; $("towerScreen").style.display = "flex";
+  music.setMode("calm");
+  renderTower();
+}
+function renderTower(){
+  $("towerStars").innerHTML = T("⭐ <b>{a}</b>/{b} kule yıldızı · güç puanına eklenmez", { a: towerStars(), b: LG.TOWER_OPEN * 3 });
+  const tp = $("towerPath"); tp.innerHTML = "";
+  let current = null;
+  for(let k = 1; k <= LG.TOWER_FLOORS; k++){
+    const row = document.createElement("div"), pi = k <= LG.TOWER_OPEN, final = k === LG.TOWER_FLOORS;
+    const open = pi && floorOpen(k), st = progress.tower[k] || 0;
+    row.className = "floor" + (open ? " open" : "") + (!pi ? " soon" : "") + (final ? " final" : "");
+    row.dataset.floor = k;
+    const node = `<div class="node${open ? (st ? " done" : " current") : " locked"}">${open ? k + `<span class="pib">π</span>` : "🔒"}</div>`;
+    let info;
+    if(pi) info = `<b>${T("Kat {k} · π Dizisi", { k })}</b><span>${open ? T("π'nin ilk {n} basamağı", { n: LG.towerDigits(k) }) : floorLock(k)}</span>`;
+    else if(final) info = `<b>${T("Kat 16 · Final")}</b><span>${T("Yakında: π'nin 8 basamağı + Yokluk")}</span>`;
+    else info = `<b>${T("Kat {k} · Yakında", { k })}</b><span>${T("Yeni bulmaca türleri yolda")}</span>`;
+    row.innerHTML = node + `<div class="info">${info}</div>` + (open && st ? `<div class="fst">${"★".repeat(st)}${"☆".repeat(3 - st)}</div>` : "");
+    if(open){ row.onclick = () => startTower(k); if(!st && !current) current = row; }
+    else if(pi) row.onclick = () => toast("🔒 " + floorLock(k));
+    tp.appendChild(row);
+  }
+  const focus = current || tp.querySelector(".floor.open:last-of-type") || tp.firstChild;
+  requestAnimationFrame(() => focus && focus.scrollIntoView({ block:"center" }));
+}
+async function startTower(k){
+  if(!floorOpen(k)) return;
+  const spec = LG.towerSpec(k, TOWER_DATA[k - 1]), seed = newSeed(), upg = upgArray();
+  G = { mode:"tower", level:0, floor:k, spec, seed, upg, moves:[], s: E.createState(spec, { rand: E.mulberry32(seed), upgrades: upg }),
+        shownScore:0, seqShown:0, seqNext:0, seqDrawn:-1, flights:[] };
+  showGame();
+  $("lvlLabel").textContent = T("Kule"); $("lvlV").textContent = T("Kat {k}", { k });
+  $("ruleText").style.display = "none";
+  music.setMode("calm");
+  render(G.s); hudUpdate();
+  if(!progress.seen.tower){ progress.seen.tower = 1; saveProgress();
+    await showCard({ icon:`<div class="demo-tile">${sprite(1)}<span class="numbadge">3</span></div>`, title:T("🧮 Matematik Kulesi"),
+      body:T("π'nin basamaklarını <b>sırayla</b> patlat: <b>3 · 1 · 4 · 1 · 5 …</b><br><br>Bazı taşların sol üst köşesinde bir <b>rakam</b> var. Taş patlayınca rakamı sayılır; diziyi yalnızca <b>sıradaki</b> rakam ilerletir. Yanlış rakamın cezası yok.<br><br>Kilitli taşın rakamı, kafesi kırılınca değil <b>taş patlayınca</b> sayılır. Diziyi hamlelerin bitmeden tamamla!<br><br><span class=\"tag\">⭐</span> Kule yıldızları güç puanına eklenmez; kulede kendi ilerlemen olarak kalır.") }); }
+  armHint();
+}
+/** Dizi şeridi: tamamlananlar yeşil ✓, sıradaki nabız gibi parlar, kalanlar _ */
+function seqStrip(){
+  const seq = G.spec.goal.seq, k = G.seqShown;
+  $("goalIcon").textContent = "π";
+  if(G.seqDrawn !== k){
+    G.seqDrawn = k;
+    $("goalText").innerHTML = `<span class="seq" id="seqStrip">${seq.map((d, j) => j < k ? `<b class="d ok">${d}</b>` : j === k ? `<b class="d next">${d}</b>` : `<b class="d">_</b>`).join("")}</span>`;
+  }
+  $("goalBar").style.width = Math.round(k / seq.length * 100) + "%";
+}
+const SEQ_NOTES = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568];
+/** Bir karede patlayan rakamlar: doğru → rozetten şeride uçan rakam + "Eureka!" + yükselen ses; yanlış → kısa ✕ */
+function digitFx(fr){
+  let first = null;
+  fr.digits.forEach((d, j) => {
+    if(d.ok){ if(first == null) first = d.i; G.flights.push(flyDigit(d.i, d.n, G.seqNext++, j * 110)); }
+    else missMark(d.i);
+  });
+  if(first != null){ floatText(T("Eureka!"), first, true); vibrate([20, 30, 40]); }
+}
+function flyDigit(i, n, slot, delay){
+  return new Promise(res => setTimeout(() => {
+    const strip = $("seqStrip"), slots = strip ? strip.children : [], to = slots[slot];
+    const from = cellEl(i).getBoundingClientRect();
+    const f = document.createElement("div"); f.className = "flydigit"; f.textContent = n;
+    f.style.left = (from.left + 2) + "px"; f.style.top = (from.top + 2) + "px"; document.body.appendChild(f);
+    if(settings.sfx){ const b = SEQ_NOTES[Math.min(slot, SEQ_NOTES.length - 3)]; arp([b, b * 1.25, b * 1.5], 60, "triangle"); }
+    const land = () => { f.remove(); G.seqShown = Math.max(G.seqShown, slot + 1); if(G.mode === "tower") hudUpdate();
+      const el = $("seqStrip") && $("seqStrip").children[slot]; if(el){ el.classList.remove("land"); void el.offsetWidth; el.classList.add("land"); } res(); };
+    if(!to){ land(); return; }
+    const t = to.getBoundingClientRect(), dx = t.left + t.width / 2 - (from.left + 13), dy = t.top + t.height / 2 - (from.top + 13);
+    const a = f.animate([{ transform:"translate(0,0) scale(1)" }, { transform:`translate(${dx * .5}px,${dy * .5 - 40}px) scale(1.5)`, offset:.45 },
+      { transform:`translate(${dx}px,${dy}px) scale(1)` }], { duration:560, easing:"cubic-bezier(.4,0,.2,1)" });
+    a.onfinish = land; setTimeout(() => { if(f.isConnected) land(); }, 900);   // arka sekmede animasyon dursa da şerit ilerlesin
+  }, delay));
+}
+function missMark(i){
+  const c = cellCenter(i), m = document.createElement("div"); m.className = "xmark"; m.textContent = "✕";
+  m.style.left = (c.x - c.w / 2 + 4) + "px"; m.style.top = (c.y - c.w / 2 + 2) + "px";
+  m.animate([{ opacity:1, transform:"scale(1.4)" }, { opacity:1, transform:"scale(1)", offset:.3 }, { opacity:0, transform:"translateY(-8px)" }], { duration:650, easing:"ease-out" });
+  wrapEl.appendChild(m); setTimeout(() => m.remove(), 680);
+}
+function winTower(){
+  clearHint();
+  const k = G.floor, stars = E.starsFor(G.s), prev = progress.tower[k] || 0, seq = G.spec.goal.seq;
+  progress.tower[k] = Math.max(prev, stars); saveProgress();
+  arp([523, 659, 784, 1047, 1319], 80, "triangle"); vibrate([40, 60, 40, 60, 120]);
+  for(let j = 0; j < 6; j++) setTimeout(() => burst(j % 2 ? "🧮" : "✨", Math.floor(Math.random() * 49), 6), j * 120);
+  const next = k < LG.TOWER_OPEN && floorOpen(k + 1);
+  let msg = T("π'nin ilk <b>{n}</b> basamağı tamam: <b>{d}</b><br>Kalan hamle: <b>{m}</b>", { n: seq.length, d: seq.join(" · "), m: G.s.moves });
+  if(k < LG.TOWER_OPEN && !bossBeaten(k + 1)) msg += "<br>" + T("Kat {k} için ana haritada Seviye {l}'i (BOSS) geç.", { k: k + 1, l: LG.towerUnlockLevel(k + 1) });
+  if(k === LG.TOWER_OPEN) msg += "<br>" + T("Şimdilik kulenin tepesi burası. Yeni katlar yolda!");
+  const btns = [{ label:T("🧮 Kule"), onClick: showTower }, { label:T("↺ Tekrar"), onClick: () => { hideOverlay(); startTower(k); } }];
+  if(next) btns.push({ label:T("Kat {k} →", { k: k + 1 }), primary:true, onClick: () => { hideOverlay(); startTower(k + 1); } });
+  reportRun(true);
+  overlay(T("Kat {k} tamam! 🧮", { k }), "★".repeat(stars) + "☆".repeat(3 - stars), msg, btns);
+}
+function loseTower(){
+  clearHint();
+  arp([392, 330, 262], 110, "sawtooth"); vibrate(200);
+  const p = E.progress(G.s);
+  reportRun(false);
+  overlay(T("Hamle bitti 😴"), "☆☆☆", T("Dizinin <b>{a}/{b}</b> basamağına ulaştın.", { a: p.have, b: p.need }), [
+    { label:T("🧮 Kule"), onClick: showTower },
+    { label:T("Tekrar dene ↺"), primary:true, onClick: () => { hideOverlay(); startTower(G.floor); } }]);
+}
+
 /** Günlük sıralamada N. oyuncunun oyununu tahtada adım adım oynat (motor aynı tohumla aynı sonucu üretir). */
 async function watchReplay(day, rank){
   let d;
@@ -1170,12 +1414,12 @@ async function shareResult(r){
 // ======================================================================
 // Ekranlar: harita, güçler, ayarlar, yardım
 // ======================================================================
-function showGame(){ hideOverlay(); $("mapScreen").style.display = "none"; $("gameScreen").style.display = "block";
+function showGame(){ hideOverlay(); $("mapScreen").style.display = "none"; $("towerScreen").style.display = "none"; $("gameScreen").style.display = "block";
   $("btnRestart").style.visibility = $("btnHint").style.visibility = ""; }
 function showMap(){
   if(G && G.replay) G.replay.stop = true;
   busy = false; clearSel(); clearHint(); hideOverlay();
-  $("gameScreen").style.display = "none"; $("mapScreen").style.display = "flex";
+  $("gameScreen").style.display = "none"; $("towerScreen").style.display = "none"; $("mapScreen").style.display = "flex";
   $("totalStars").textContent = totalStars(); $("piPoints").textContent = piPoints();
   const best = progress.daily[todayKey()]; $("btnDaily").textContent = T("📅 Günlük") + (best ? " · " + best : "");
   const wt = weeklyBests(weekNow()).reduce((a, x) => a + x, 0); $("btnWeekly").textContent = T("🏁 Hafta") + (wt ? " · " + wt : "");
@@ -1224,7 +1468,8 @@ function settingsCard(){
   return { icon:"⚙️", title:T("Ayarlar"), body: row("sfx", T("🔊 Ses efektleri")) + row("music", T("🎵 Müzik")) + row("vibe", T("📳 Titreşim")) +
     `<div class="setrow"><span>🌐 Dil / Language</span><span class="seg" style="margin:0"><button data-lang="tr" class="${LANG === "tr" ? "on" : ""}">Türkçe</button><button data-lang="en" class="${LANG === "en" ? "on" : ""}">English</button></span></div>` +
     (ONLINE ? onlineSettingsHTML() : "") +
-    `<div style="margin-top:16px"><button class="btn ghost" id="resetBtn" style="width:100%">${T("🗑 İlerlemeyi sıfırla")}</button></div>
+    `<div style="margin-top:14px"><button class="btn ghost" id="rulesBtn" style="width:100%">${T("📖 Nasıl oynanır?")}</button></div>
+     <div style="margin-top:8px"><button class="btn ghost" id="resetBtn" style="width:100%">${T("🗑 İlerlemeyi sıfırla")}</button></div>
      <div style="font-size:11px;color:var(--txt-dim);margin-top:10px;text-align:center">Pi Puzzle Party · © 2026 Kemal · ${T("tüm hakları saklıdır")} · <a href="privacy.html${LANG === "en" ? "#en" : "#tr"}" target="_blank" rel="noopener" style="color:var(--accent2)">${T("Gizlilik")}</a></div>`,
     buttons:[{ label:T("Kapat"), primary:true }],
     onOpen(card){
@@ -1236,6 +1481,7 @@ function settingsCard(){
       });
       card.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => { if(b.dataset.lang === LANG) return; settings.lang = b.dataset.lang; saveSettings(); location.reload(); });
       if(ONLINE) wireOnlineSettings(card);
+      card.querySelector("#rulesBtn").onclick = () => { closeCard(); showCard(helpCard("kural")); };
       let armed = false; const rb = card.querySelector("#resetBtn");
       rb.onclick = () => {
         if(!armed){ armed = true; rb.textContent = T("⚠️ Emin misin? Tüm yıldızlar ve güçler silinir — tekrar dokun"); rb.style.color = "var(--bad)"; return; }
@@ -1244,18 +1490,64 @@ function settingsCard(){
       };
     } };
 }
-function helpCard(){
+// 📖 Oyun kuralları: motorun (src/engine.js) gerçek davranışının oyuncu dilinde özeti — kural değişirse burası da güncellenir
+function rulesHTML(){
+  const n = '<span class="ri">π</span>', sp = '<span class="ri sp">π</span>', rb = '<span class="ri rb">π</span>', em = e => `<span class="ri em">${e}</span>`;
+  const row = (l, r) => `<div class="rr"><div class="rl">${l}</div><div>${r}</div></div>`;
+  return `<div class="rules">
+    <h4>${T("🎮 Hamle")}</h4><ul>
+      <li>${T("Yan yana (yatay ya da dikey) iki taşın yerini değiştir. Takas yalnızca aynı renkten <b>en az 3'lü düz bir sıra</b> oluşturuyorsa geçerlidir; geçersiz takas geri döner, hamle gitmez.")}</li>
+      <li>${T("<b>Özel taş</b> ya da <b>🌈</b> içeren takas her zaman geçerlidir. Özel taşa <b>dokunmak</b> da bir hamledir.")}</li>
+      <li>${T("Patlayan taşların yerine üsttekiler düşer, yenileri gelir. Düşüşle oluşan yeni sıralar <b>zincir</b> yapar; her halka puanı katlar (×2, ×3 …).")}</li>
+      <li>${T("Hiç hamle kalmazsa tahta kendiliğinden karıştırılır.")}</li></ul>
+    <h4>${T("✨ Ne oluşur?")}</h4>
+    ${row(n + n + n, T("<b>3'lü</b> düz sıra → patlar."))}
+    ${row(n + n + n + n, T("<b>4'lü</b> düz sıra → o karakterin <b>özel taşı</b> (altın parıltılı)."))}
+    ${row(n + "×5", T("<b>5'li</b> düz sıra → <b>🌈 gökkuşağı π</b>."))}
+    <div class="lbnote" style="text-align:left;margin:4px 0 0">${T("Yalnızca <b>düz</b> sıralar sayılır; L ya da T şekli özel taş yapmaz.")}</div>
+    <h4>${T("🔀 Hangi taş neyle?")}</h4>
+    ${row(sp + "+" + n, T("<b>Özel taş + normal taş</b> (ya da özel taşa dokun) → karakterin gücü, özel taşın durduğu yerden patlar. Alanı gücün seviyesine bağlı (⬆️ Güçler)."))}
+    ${row(sp + "+" + sp, T("<b>İki özel taş</b> → <b>kombo</b>: ikisi birden ve her biri <b>2 kademe</b> güçlü patlar."))}
+    ${row(rb + "+" + n, T("<b>🌈 + normal taş</b> → o rengin tahtadaki <b>tamamı</b> silinir."))}
+    ${row(rb + "+" + sp, T("<b>🌈 + özel taş</b> → o renkteki bütün normal taşlar, o karakterin gücüyle <b>tek tek patlar</b>."))}
+    ${row(rb + "+" + rb, T("<b>🌈 + 🌈</b> → <b>bütün tahta</b> temizlenir."))}
+    ${row(rb + em("👆"), T("<b>🌈'ye dokun</b> → tahtada <b>en çok bulunan</b> renk silinir."))}
+    ${row(em("💥") + sp, T("Bir patlamaya <b>yakalanan</b> özel taş ya da 🌈 → <b>zincirleme</b> kendi gücünü patlatır (yakalanan 🌈 en kalabalık rengi siler)."))}
+    <h4>${T("🧱 Engeller")}</h4>
+    ${row(em("🔒"), T("<b>Kilitli taş:</b> takas edilemez ama rengi eşleşmeye katılır. İlk vuruş (eşleşme ya da güç) <b>kafesi kırar</b>, taş yerinde kalır; ikinci vuruş patlatır."))}
+    ${row(em("🪨"), T("<b>Kaya:</b> eşleşmez, takas edilmez. <b>Hemen yanındaki</b> (sağ, sol, üst, alt) bir eşleşme ya da üstüne gelen bir güç 1 vurur. Çatlak kaya (●●) 2 vuruş ister."))}
+    ${row(em("🧊"), T("<b>Buz:</b> zemindedir. O karede taş patlayınca, kafes ya da kaya kırılınca 1 kat azalır; çift buz 2 vuruş ister."))}
+    ${row(em("👑"), T("<b>Kaya yağmuru</b> (BOSS): her birkaç hamlede rastgele bir taş kayaya dönüşür."))}
+    <h4>${T("⭐ Hedef ve yıldız")}</h4><ul>
+      <li>${T("<b>🎯 Puan</b> seviyelerinde hamleler bitene kadar hedef puanı geç; yıldızı puanın belirler.")}</li>
+      <li>${T("<b>Toplama</b>, <b>🧊 buz</b> ve <b>π dizisi</b> hedeflerini hamlen bitmeden tamamla; <b>kalan her hamle</b> yıldızına yazılır.")}</li>
+      <li>${T("Puan: eşleşmede taş başına 10, güçte 15, komboda 20; zincirin her halkası çarpanı artırır. Uykulu ve Hayalet'in gücü <b>ek hamle</b> verir.")}</li></ul>
+    <h4>${T("🧮 Kule")}</h4>
+    ${row('<span class="ri nb">3</span>', T("Sol üst köşede rakam taşıyan taşlar var: π'nin basamaklarını <b>sırayla</b> patlat. Kilitli taşın rakamı taş patlayınca sayılır; 4'lü/5'li ile özel taşa dönüşen taşın rakamı da sayılır. Yanlış rakamın cezası yok."))}
+  </div>`;
+}
+function helpCard(tab){
   const chars = (G && G.spec.palette) || LG.unlockedChars(currentWorld());
   const rows = chars.map(t => `<div class="upg" style="grid-template-columns:44px 1fr"><img src="${SPRITES[t]}" alt="" style="width:44px;height:44px"><div>
     <div class="nm">${CHARS[t].name} <span class="lv">${"◆".repeat(upgLevel(t))}</span></div><div class="pw">${CHARS[t].power}: ${CHARS[t].lv[upgLevel(t) - 1]}</div></div></div>`).join("");
-  return { icon:"❓", title:T("Bu tahtadaki güçler"), body: rows +
-    `<div class="mbody" style="margin-top:10px;font-size:13px">${T("🌈 <b>5'li</b> → gökkuşağı π · ⚡ <b>iki özel taşı takas et</b> → kombo (+2 kademe) · patlamaya yakalanan özel taşlar <b>zincirleme</b> patlar.")}</div>` };
+  const powers = rows + `<div class="mbody" style="margin-top:10px;font-size:13px">${T("🌈 <b>5'li</b> → gökkuşağı π · ⚡ <b>iki özel taşı takas et</b> → kombo (+2 kademe) · patlamaya yakalanan özel taşlar <b>zincirleme</b> patlar.")}</div>`;
+  const start = tab || "kural";
+  return { icon:"❓", title:T("Nasıl oynanır?"),
+    body: `<div class="tabs" id="helpTabs"><button data-h="kural">${T("📖 Kurallar")}</button><button data-h="guc">${G ? T("⚡ Bu tahtadaki güçler") : T("⚡ Güçler")}</button></div><div id="helpBody"></div>`,
+    onOpen(card){
+      const show = h => { card.querySelectorAll("[data-h]").forEach(b => b.classList.toggle("on", b.dataset.h === h));
+        card.querySelector("#helpBody").innerHTML = h === "kural" ? rulesHTML() : powers; card.scrollTop = 0; };
+      card.querySelectorAll("[data-h]").forEach(b => b.onclick = () => show(b.dataset.h));
+      show(start);
+    } };
 }
 
-$("btnMap").onclick = () => { if(!busy) showMap(); };
+$("btnMap").onclick = () => { if(busy) return; if(G && G.mode === "tower") showTower(); else showMap(); };
+$("btnTower").onclick = () => showTower();
+$("btnTowerBack").onclick = () => showMap();
 $("btnHint").onclick = () => showHint(true);
 $("btnHelp").onclick = () => showCard(helpCard());
-$("btnRestart").onclick = () => { if(busy || !G || G.mode === "replay") return; if(G.mode === "daily") startDaily(); else if(G.mode === "weekly") startWeekly(G.spec.board); else startLevel(G.level); };
+$("btnRestart").onclick = () => { if(busy || !G || G.mode === "replay") return; if(G.mode === "daily") startDaily(); else if(G.mode === "weekly") startWeekly(G.spec.board); else if(G.mode === "tower") startTower(G.floor); else startLevel(G.level); };
 $("btnUpg").onclick = () => showCard(upgradesCard());
 $("btnSettings").onclick = () => showCard(settingsCard());
 $("btnDaily").onclick = () => startDaily();
@@ -1338,6 +1630,12 @@ async function send(path, body){
 function reportRun(won){
   if(!ONLINE || !G || !G.moves || !G.moves.length) return;
   if(G.mode === "replay") return;
+  if(G.mode === "tower"){                                       // kule: yalnızca sıralamaya katılmış oyuncu; katılım sorulmaz
+    if(settings.online !== true) return;
+    const body = { id: progress.pid, floor: G.floor, seed: G.seed, moves: G.moves.slice(), upg: G.upg.slice() };
+    (async () => { const d = await send("/api/tower", body); if(d && d.newBadges && d.newBadges.length) announceBadges(d.newBadges, 1200); })();
+    return;
+  }
   const daily = G.mode === "daily", weekly = G.mode === "weekly";
   const path = daily ? "/api/daily" : weekly ? "/api/weekly" : "/api/result";
   const body = daily ? { id: progress.pid, day: G.spec.dateKey, moves: G.moves.slice() }
@@ -1390,7 +1688,8 @@ const BADGES = {
   seri14:    { e:"🔥", n:T("14 Gün Seri"), d:T("Günün bulmacasını 14 gün üst üste oyna") },
   kapi:      { e:"🚪", n:T("Yokluk Kapısı"), d:T("112. seviyeyi, son durağı geç") },
   gunun1:    { e:"🥇", n:T("Günün Birincisi"), d:T("Bir günün bulmacasını 1. bitir") },
-  hafta1:    { e:"🏆", n:T("Haftanın Şampiyonu"), d:T("Haftalık turnuvayı 1. bitir") }
+  hafta1:    { e:"🏆", n:T("Haftanın Şampiyonu"), d:T("Haftalık turnuvayı 1. bitir") },
+  kule:      { e:"🧮", n:T("Matematik Ustası"), d:T("Matematik Kulesi'nin açık katlarının hepsini 3 yıldızla geç") }
 };
 const badgeIcons = str => { const ids = String(str || "").split(",").filter(b => BADGES[b]);
   return ids.length ? `<span class="bdg" title="${ids.map(b => BADGES[b].n).join(", ")}">${ids.map(b => BADGES[b].e).join("")}</span>` : ""; };
@@ -1450,7 +1749,8 @@ async function transferIn(){
   catch(e){ toast("⚠️ " + (e.status ? e.message : T("Sunucuya ulaşılamadı")), 3000); }
 }
 function applyTransfer(d){
-  progress = Object.assign({ unlocked:1, stars:{}, spent:0, upg:{}, seen:{}, daily:{}, weekly:{} }, d.progress || {}, { pid: d.pid });
+  progress = Object.assign({ unlocked:1, stars:{}, spent:0, upg:{}, seen:{}, daily:{}, weekly:{}, tower:{} }, d.progress || {}, { pid: d.pid });
+  if(!progress.tower || typeof progress.tower !== "object") progress.tower = {};
   saveProgress();
   const st = d.settings || {};
   for(const k of ["online", "hidden", "group", "groupMetric"]) if(k in st) settings[k] = st[k];
@@ -1659,7 +1959,7 @@ if(ONLINE){ $("btnBoard").style.display = ""; flushOutbox(); }
 
 // test kancası (otomatik tarayıcı testleri için)
 window.__pi = { get G(){ return G; }, get busy(){ return busy; }, get progress(){ return progress; }, get settings(){ return settings; },
-  transferOut, transferIn, startLevel, startDaily, startWeekly, weeklyCard, watchReplay, inviteFlow, showMap, doMove, openBoard, askJoin, outbox, E, LG, ONLINE, BADGES };
+  transferOut, transferIn, startLevel, startDaily, startTower, showTower, render, startWeekly, weeklyCard, watchReplay, inviteFlow, showMap, doMove, openBoard, askJoin, outbox, E, LG, ONLINE, BADGES };
 
 showMap();
 })();

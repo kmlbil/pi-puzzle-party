@@ -217,5 +217,19 @@ console.log("10) Bot tahmini (previewMove.seq) ve kat başına geçilebilirlik (
   console.log("   " + rates.join(" · "));
 }
 
+console.log("11) Kalibre kat verisi (tools/tower.json)");
+{
+  const TW = require("./tower.json");
+  ok(TW.length === LG.TOWER_OPEN, "5 kat kalibre edildi");
+  TW.forEach((r, j) => {
+    const k = j + 1, sp = LG.towerSpec(k, r);
+    ok(r.floor === k && r.digits === k + 2 && sp.goal.seq.length === k + 2, "kat " + k + ": " + r.digits + " basamak");
+    ok(sp.moves === r.moves && sp.stars.m2 === r.m2 && sp.stars.m3 === r.m3, "kat " + k + ": spec kalibre değerleri kullanıyor (" + r.moves + " hamle)");
+    ok(r.moves >= 6 && r.moves <= 40 && r.m2 >= 1 && r.m3 > r.m2 && r.m3 < r.moves, "kat " + k + ": hamle ve yıldız eşikleri tutarlı");
+    ok(Math.abs(r.check.greedy - r.target) < 0.08, "kat " + k + ": doğrulama hedefe yakın (hedef %" + Math.round(100 * r.target) + ", ölçülen %" + (100 * r.check.greedy).toFixed(1) + ")");
+  });
+  ok(TW.every((r, j) => j === 0 || r.check.greedy <= TW[j - 1].check.greedy + 0.01), "katlar yukarı çıktıkça zorlaşıyor");
+}
+
 console.log("\nSonuç: " + pass + " geçti, " + fail + " kaldı");
 process.exit(fail ? 1 : 0);

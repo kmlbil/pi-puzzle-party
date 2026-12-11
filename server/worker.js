@@ -21,6 +21,8 @@
 //   GET    /api/group?code=&id=&day=                         grup sıralaması
 //   GET    /api/badges?id=                                   rozetlerim
 //   GET    /api/name/suggest                                 boşta olan π temalı takma ad önerileri
+//   POST   /api/tower            {id, floor, seed, moves, upg}  Matematik Kulesi katı (tekrar oynatılır; ana sıralamaya girmez)
+//   GET    /api/tower/stats                                  kat başına deneme/galibiyet
 //   POST   /api/transfer         {id, progress, settings}    aktarım kodu üret (24 saat, tek kullanım)
 //   GET    /api/transfer/peek?code=                          koddaki ilerlemenin özeti (silmeden)
 //   POST   /api/transfer/claim   {code}                      kodu kullan → kimlik + ilerleme
@@ -33,6 +35,7 @@
 import E from "../src/engine.js";
 import LG from "../src/levelgen.js";
 import LEVELS from "../tools/levels.json";
+import TOWER from "../tools/tower.json";
 import SCHEMA from "./schema.sql";
 import { nameAllowed, nameKey } from "./namefilter.js";
 
@@ -68,7 +71,7 @@ const EN_MSG = {
   "bu hafta kapandı": "this week has closed", "bulunamadı": "not found", "böyle bir grup yok": "no such group",
   "geçersiz grup kodu": "invalid group code", "geçersiz gün": "invalid day", "geçersiz güç seviyeleri": "invalid power levels",
   "geçersiz hafta": "invalid week", "geçersiz hamle listesi": "invalid move list", "geçersiz istek": "invalid request",
-  "geçersiz kimlik": "invalid id", "geçersiz seviye": "invalid level", "geçersiz tahta": "invalid board", "geçersiz tohum": "invalid seed",
+  "geçersiz kimlik": "invalid id", "geçersiz kat": "invalid floor", "geçersiz seviye": "invalid level", "geçersiz tahta": "invalid board", "geçersiz tohum": "invalid seed",
   "grup adı 2–16 karakter olmalı": "group name must be 2–16 characters", "grup dolu (en fazla 50 kişi)": "group is full (max 50 members)",
   "ilerleme verisi yok": "no progress data", "ilerleme verisi çok büyük": "progress data too large", "istek çok büyük": "request too large",
   "kayıt yok": "no recording", "kod üretilemedi, tekrar dene": "couldn't create a code, try again", "oyun bitmemiş": "game not finished",
@@ -168,7 +171,8 @@ async function myRank(db, id) {
 // ---------- rozetler ----------
 // pi: puanı 3-1-4 ile başlar (ör. 3140, 31405) · patlama31: tek hamlede ≥31 taş · seri14: 14 gün üst üste günlük
 // kapi: 112. seviye (Yokluk Kapısı) geçildi · gunun1: bir günün birincisi · hafta1: bir haftanın şampiyonu
-const BADGE_IDS = ["pi", "patlama31", "seri14", "kapi", "gunun1", "hafta1"];
+// kule: Matematik Kulesi'nin açık katlarının hepsi 3 yıldız (Matematik Ustası)
+const BADGE_IDS = ["pi", "patlama31", "seri14", "kapi", "gunun1", "hafta1", "kule"];
 function gameBadges(score, maxBlast) {
   const out = [];
   if (score >= 3140 && String(score).startsWith("314")) out.push("pi");
@@ -240,6 +244,7 @@ async function deletePlayer(req, env, url) {
   await env.DB.batch([
     env.DB.prepare("DELETE FROM players WHERE id = ?").bind(id),
     env.DB.prepare("DELETE FROM level_results WHERE player_id = ?").bind(id),
+    env.DB.prepare("DELETE FROM tower_results WHERE player_id = ?").bind(id),
     env.DB.prepare("DELETE FROM daily_scores WHERE player_id = ?").bind(id),
     env.DB.prepare("DELETE FROM daily_replays WHERE player_id = ?").bind(id),
     env.DB.prepare("DELETE FROM weekly_scores WHERE player_id = ?").bind(id),
@@ -287,6 +292,47 @@ async function postResult(req, env) {
   await env.DB.batch(stmts);
   const newBadges = won ? await award(env.DB, b.id, [...gameBadges(s.score, r.maxBlast), ...(level === LG.LEVEL_COUNT ? ["kapi"] : [])]) : [];
   return json(req, { ok: true, verified: true, won, stars, score: s.score, me: await myRank(env.DB, b.id), newBadges });
+}
+
+// --- 🧮 Matematik Kulesi
+// Oyun sunucuda aynı motor + aynı kat ayarıyla (tools/tower.json) tekrar oynatılır. Açılma koşulu (BOSS 7k, önceki kat)
+// istemcide; çevrimdışı kazanılan BOSS'lar sunucuda kayıtlı olmayabileceği için burada şart koşulmaz.
+async function postTower(req, env) {
+  const b = await req.json().catch(() => null);
+  if (!b || !validId(b.id)) return bad(req, "geçersiz kimlik");
+  const floor = b.floor;
+  if (!Number.isInteger(floor) || floor < 1 || floor > LG.TOWER_OPEN) return bad(req, "geçersiz kat");
+  if (!Number.isInteger(b.seed) || b.seed < 0 || b.seed > 0xFFFFFFFF) return bad(req, "geçersiz tohum");
+  const moves = cleanMoves(b.moves); if (!moves) return bad(req, "geçersiz hamle listesi");
+  const upg = cleanUpg(b.upg, LG.towerUnlockLevel(floor) + 1); if (!upg) return bad(req, "geçersiz güç seviyeleri");
+
+  const r = replay(LG.towerSpec(floor, TOWER[floor - 1]), b.seed, moves, upg, true);
+  if (!r.ok) return bad(req, "doğrulanamadı: " + r.reason, 422);
+  const s = r.s, won = E.isWon(s);
+  if (!won && s.moves > 0) return bad(req, "oyun bitmemiş", 422);
+  const stars = won ? E.starsFor(s) : 0, now = Date.now();
+
+  await ensurePlayer(env.DB, b.id);
+  const stmts = [
+    activityStmt(env.DB, b.id),
+    env.DB.prepare(`INSERT INTO tower_stats (floor, attempts, wins) VALUES (?1, 1, ?2)
+      ON CONFLICT(floor) DO UPDATE SET attempts = attempts + 1, wins = wins + ?2`).bind(floor, won ? 1 : 0)
+  ];
+  if (won) stmts.push(env.DB.prepare(`INSERT INTO tower_results (player_id, floor, stars, best_left, updated) VALUES (?1, ?2, ?3, ?4, ?5)
+      ON CONFLICT(player_id, floor) DO UPDATE SET stars = MAX(stars, ?3), best_left = MAX(best_left, ?4), updated = ?5`)
+      .bind(b.id, floor, stars, s.moves, now));
+  await env.DB.batch(stmts);
+  let newBadges = [];
+  if (won) {
+    const full = (await env.DB.prepare("SELECT COUNT(*) AS n FROM tower_results WHERE player_id = ? AND floor <= ? AND stars = 3")
+      .bind(b.id, LG.TOWER_OPEN).first()).n;
+    newBadges = await award(env.DB, b.id, [...gameBadges(s.score, r.maxBlast).filter(x => x === "patlama31"), ...(full >= LG.TOWER_OPEN ? ["kule"] : [])]);
+  }
+  return json(req, { ok: true, verified: true, won, stars, left: s.moves, floor, newBadges });
+}
+async function getTowerStats(req, env) {
+  const rows = (await env.DB.prepare("SELECT floor, attempts, wins FROM tower_stats ORDER BY floor").all()).results;
+  return json(req, { ok: true, floors: rows });
 }
 
 async function postDaily(req, env) {
@@ -668,9 +714,11 @@ export default {
       if (p === "/api/daily" && m === "GET") return await getDaily(req, env, url);
       if (p === "/api/leaderboard" && m === "GET") return await getLeaderboard(req, env, url);
       if (p === "/api/stats" && m === "GET") return await getStats(req, env);
+      if (p === "/api/tower/stats" && m === "GET") return await getTowerStats(req, env);
       if (m === "POST" && !p.startsWith("/api/admin/")) await finalizeContests(env.DB).catch(() => {});
       if (p === "/api/daily/replay" && m === "GET") return await getDailyReplay(req, env, url);
       if (p === "/api/weekly" && m === "POST") return await postWeekly(req, env);
+      if (p === "/api/tower" && m === "POST") return await postTower(req, env);
       if (p === "/api/weekly" && m === "GET") return await getWeekly(req, env, url);
       if (p === "/api/group" && m === "POST") return await postGroup(req, env);
       if (p === "/api/group/join" && m === "POST") return await joinGroup(req, env);

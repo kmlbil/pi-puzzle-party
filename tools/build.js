@@ -38,6 +38,8 @@ inject("/*__ENGINE__*/", read("src/engine.js"));
 inject("/*__LEVELGEN__*/", read("src/levelgen.js"));
 inject("__SPRITES_JSON__", read("src/sprites.json").trim());
 inject("__LEVEL_DATA__", JSON.stringify(slim));
+const tower = JSON.parse(read("tools/tower.json")).map(r => ({ moves: r.moves, m2: r.m2, m3: r.m3 }));
+inject("__TOWER_DATA__", JSON.stringify(tower));
 // Çevrimiçi sıralama sunucusu: PI_API_URL ortam değişkeni (test) > config.json
 const cfg = fs.existsSync(path.join(root, "config.json")) ? JSON.parse(read("config.json")) : {};
 const apiUrl = (process.env.PI_API_URL != null ? process.env.PI_API_URL : (cfg.apiUrl || "")).replace(/\/+$/, "");

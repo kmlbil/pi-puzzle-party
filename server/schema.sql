@@ -95,6 +95,23 @@ CREATE TABLE IF NOT EXISTS activity (
 );
 CREATE INDEX IF NOT EXISTS idx_activity_player ON activity (player_id, day);
 
+-- Matematik Kulesi: oyuncunun her kattaki en iyi sonucu (ana sıralamaya girmez)
+CREATE TABLE IF NOT EXISTS tower_results (
+  player_id  TEXT NOT NULL,
+  floor      INTEGER NOT NULL,
+  stars      INTEGER NOT NULL,
+  best_left  INTEGER NOT NULL,              -- en çok kalan hamle
+  updated    INTEGER NOT NULL,
+  PRIMARY KEY (player_id, floor)
+);
+
+-- Anonim kat istatistiği (deneme / galibiyet): gerçek oyuncuya göre zorluk ayarı için
+CREATE TABLE IF NOT EXISTS tower_stats (
+  floor    INTEGER PRIMARY KEY,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  wins     INTEGER NOT NULL DEFAULT 0
+);
+
 -- Kapanmış günlük/haftalık yarışlar (birinciye rozet bir kez verilir)
 CREATE TABLE IF NOT EXISTS finalized (
   key TEXT PRIMARY KEY,                      -- d:2026-12-10 / w:2026-W50

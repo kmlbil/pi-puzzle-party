@@ -135,7 +135,7 @@ with sync_playwright() as p:
 
     print("5) Rozetler")
     pg.click("#btnBoard"); pg.wait_for_timeout(200); pg.click("[data-tab='rozet']")
-    check(wait(pg, "document.querySelectorAll('#lbBody .bgrid > div').length === 6", 8), "6 rozet listelendi")
+    check(wait(pg, "document.querySelectorAll('#lbBody .bgrid > div').length === 7", 8), "7 rozet listelendi (🧮 dahil)")
     earned = [x["badge"] for x in get(f"/api/badges?id={pid}")["badges"]]
     check(pg.locator("#lbBody .bgrid > div.on").count() == len(earned), f"kazanılan rozetler renkli, diğerleri gri (oyunda kazanılan: {earned or 'yok'})")
     close_cards(pg)

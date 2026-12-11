@@ -57,7 +57,7 @@ with sync_playwright() as p:
     B.reload(); B.wait_for_timeout(400)
     check(B.evaluate("window.__pi.progress.unlocked") == 17 and B.evaluate("window.__pi.progress.upg[0]") == 2, "yeniden açınca kalıcı (güçler dahil)")
     B.click("#btnBoard"); B.wait_for_timeout(200); B.click("[data-tab='rozet']")
-    check(wait(B, "document.querySelectorAll('#lbBody .bgrid > div').length === 6"), "yeni telefonda çevrimiçi özellikler çalışıyor")
+    check(wait(B, "document.querySelectorAll('#lbBody .bgrid > div').length === 7"), "yeni telefonda çevrimiçi özellikler çalışıyor")
     B.locator("#mcard .mbtns .btn").last.click()
     print("4) Kod tek kullanımlık")
     C = b.new_context(locale="tr-TR", ).new_page(); C.goto(URL); C.wait_for_timeout(300)

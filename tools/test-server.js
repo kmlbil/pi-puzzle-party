@@ -2,6 +2,7 @@
 "use strict";
 const E = require("../src/engine.js"), LG = require("../src/levelgen.js"), S = require("./sim.js");
 const LEVELS = require("./levels.json");
+const TOWER = require("./tower.json");
 const API = process.argv[2] || "http://127.0.0.1:8787";
 let pass = 0, fail = 0;
 const ok = (c, n) => { if (c) pass++; else fail++; console.log((c ? "  ✓ " : "  ✗ ") + n); };
@@ -23,6 +24,17 @@ function play(level, seed, upg, wantWin) {
     if (E.isWon(s) === wantWin) return { seed: sd, moves, score: s.score, stars: wantWin ? E.starsFor(s) : 0 };
   }
   throw new Error("istenen sonuç üretilemedi");
+}
+// Botla bir kule katı oyna: want = "win" | "win3" (3 yıldız) | "lose"
+function playTower(floor, seed, upg, want) {
+  const spec = LG.towerSpec(floor, TOWER[floor - 1]);
+  for (let tries = 0; tries < 2000; tries++) {
+    const sd = (seed + tries * 7919) >>> 0, s = E.createState(spec, { rand: E.mulberry32(sd), upgrades: upg }), r2 = E.mulberry32(sd ^ 0x5eed), moves = [];
+    while (s.moves > 0 && !E.isWon(s)) { const m = S.chooseMove(s, want === "lose" ? "random" : "greedy", r2); if (!m) break; E.applyMove(s, m, false); moves.push(m); }
+    const won = E.isWon(s), st = won ? E.starsFor(s) : 0;
+    if (want === "lose" ? !won : want === "win3" ? st === 3 : won) return { seed: sd, moves, stars: st, left: s.moves };
+  }
+  throw new Error("istenen kule sonucu üretilemedi: kat " + floor + " " + want);
 }
 function playDaily(day) {
   const spec = LG.dailySpec(day), s = E.createState(spec, { rand: E.mulberry32(spec.seed) }), r2 = E.mulberry32(5), moves = [];
@@ -325,6 +337,55 @@ const FX1 = uid(), FX2 = uid();
   ok((await call("GET", "/api/admin/overview")).status === 401, "özet anahtarsız kapalı");
   await call("DELETE", "/api/player?id=" + B1);
   ok((await call("GET", "/api/badges?id=" + B1)).data.badges.length === 0, "verimi sil: rozetler de silindi");
+
+  console.log("21) Matematik Kulesi: tekrar oynatarak doğrulama, ana sıralamaya girmez, Matematik Ustası rozeti");
+  const K = uid(); await call("POST", "/api/player", { id: K, name: "Kuleci" });
+  const UPG_K = new Array(10).fill(1);
+  const t1 = playTower(1, 101, UPG_K, "win");
+  r = await call("POST", "/api/tower", { id: K, floor: 1, seed: t1.seed, moves: t1.moves, upg: UPG_K });
+  ok(r.status === 200 && r.data.verified && r.data.won && r.data.stars === t1.stars && r.data.left === t1.left, `kat 1 kazanması doğrulandı (${r.data.stars}★, ${r.data.left} hamle kaldı)`);
+  r = await call("POST", "/api/tower", { id: K, floor: 1, seed: t1.seed + 1, moves: t1.moves, upg: UPG_K });
+  ok(r.status === 422 || (r.data.ok && !r.data.won), "başka tohumla aynı hamleler kazandırmadı");
+  ok((await call("POST", "/api/tower", { id: K, floor: 1, seed: t1.seed, moves: t1.moves.slice(0, 1), upg: UPG_K })).status === 422 || t1.moves.length === 1, "yarım oyun → 422");
+  ok((await call("POST", "/api/tower", { id: K, floor: 1, seed: t1.seed, moves: t1.moves.concat(t1.moves.slice(0, 1)), upg: UPG_K })).status === 422, "kazandıktan sonra hamle → 422");
+  ok((await call("POST", "/api/tower", { id: K, floor: 2, seed: t1.seed, moves: t1.moves, upg: UPG_K })).status !== 200 ||
+     !(await call("POST", "/api/tower", { id: K, floor: 2, seed: t1.seed, moves: t1.moves, upg: UPG_K })).data.won, "kat 1 oyunu kat 2'ye sayılmaz");
+  ok((await call("POST", "/api/tower", { id: K, floor: 6, seed: 1, moves: t1.moves, upg: UPG_K })).status === 400, "kapalı kat 6 → 400");
+  ok((await call("POST", "/api/tower", { id: K, floor: 0, seed: 1, moves: t1.moves, upg: UPG_K })).status === 400, "kat 0 → 400");
+  ok((await call("POST", "/api/tower", { id: K, floor: 1, seed: 1, moves: t1.moves, upg: [3, 3, 3, 3, 3, 3, 3, 3, 3, 3] })).status === 400, "kat 1'de hak edilmemiş güçler → 400");
+  const r6 = await call("POST", "/api/tower", { id: K, floor: 6, seed: 1, moves: t1.moves, upg: UPG_K }, null, { "Accept-Language": "en" });
+  ok(r6.data && r6.data.error === "invalid floor", "İngilizce hata: invalid floor");
+  const tl = playTower(3, 303, UPG_K, "lose");
+  r = await call("POST", "/api/tower", { id: K, floor: 3, seed: tl.seed, moves: tl.moves, upg: UPG_K });
+  ok(r.data.ok && r.data.won === false && r.data.stars === 0, "kaybedilen kat doğrulandı (won=false)");
+  const ts = (await call("GET", "/api/tower/stats")).data.floors;
+  ok(ts.find(x => x.floor === 1).wins >= 1 && ts.find(x => x.floor === 3).attempts >= 1 && ts.find(x => x.floor === 3).wins === 0, "kat istatistiği: deneme / galibiyet");
+  r = await call("GET", "/api/leaderboard?id=" + K);
+  ok(!r.data.me || (r.data.me.max_level === 0 && r.data.me.stars === 0), "kule sonucu ana sıralamaya girmedi");
+  // Matematik Ustası: 1–5 hepsi 3 yıldız (son kat gönderilene kadar rozet yok)
+  const UPG_M = [2, 2, 2, 2, 1, 1, 1, 1, 1, 1];          // maliyet 20 ≤ kat 1 sınırı 3·7 = 21
+  let got = [];
+  for (let f = 1; f <= LG.TOWER_OPEN; f++) {
+    const g = playTower(f, 500 + f * 13, UPG_M, "win3");
+    r = await call("POST", "/api/tower", { id: K, floor: f, seed: g.seed, moves: g.moves, upg: UPG_M });
+    if (r.status !== 200) console.log("    beklenmeyen yanıt:", r.status, JSON.stringify(r.data));
+    if (f < LG.TOWER_OPEN) ok(r.data.stars === 3 && !r.data.newBadges.includes("kule"), `kat ${f}: 3★, rozet henüz yok`);
+    got = (r.data && r.data.newBadges) || [];
+  }
+  ok(got.includes("kule"), "🧮 beş katın hepsi 3★ → Matematik Ustası");
+  const again = playTower(1, 909, UPG_M, "win3");
+  r = await call("POST", "/api/tower", { id: K, floor: 1, seed: again.seed, moves: again.moves, upg: UPG_M });
+  ok(!r.data.newBadges.includes("kule"), "rozet ikinci kez verilmez");
+  r = await call("GET", "/api/badges?id=" + K);
+  ok(r.data.all.includes("kule") && r.data.badges.some(x => x.badge === "kule"), "rozet listesinde 'kule'");
+  // Daha düşük yıldızlı yeni galibiyet en iyi sonucu düşürmez
+  const low = playTower(1, 1234, UPG_K, "win");
+  if (low.stars < 3) await call("POST", "/api/tower", { id: K, floor: 1, seed: low.seed, moves: low.moves, upg: UPG_K });
+  const row = JSON.parse(sql(`SELECT stars FROM tower_results WHERE player_id = '${K}' AND floor = 1`).toString().match(/\[[\s\S]*\]/)[0])[0].results[0];
+  ok(row.stars === 3, "en iyi kat sonucu korunur (3★)");
+  await call("DELETE", "/api/player?id=" + K);
+  const left = JSON.parse(sql(`SELECT COUNT(*) AS n FROM tower_results WHERE player_id = '${K}'`).toString().match(/\[[\s\S]*\]/)[0])[0].results[0].n;
+  ok(left === 0, "verimi sil: kule sonuçları da silindi");
 
   console.log(`\nSonuç: ${pass} geçti, ${fail} kaldı`);
   process.exit(fail ? 1 : 0);
