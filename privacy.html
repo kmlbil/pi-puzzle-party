@@ -59,8 +59,17 @@
     <ul>
       <li><b>Ayarlar → Listede görün</b> kapatılınca genel sıralamalarda görünmezsin.</li>
       <li><b>Ayarlar → Takma ad → Değiştir</b> ile adını değiştirebilirsin.</li>
-      <li><b>Ayarlar → Çevrimiçi verilerimi sil</b> sunucudaki tüm verini (sonuçlar, rozetler, grup üyelikleri, takma ad) <b>hemen ve kalıcı olarak</b> siler.</li>
+      <li><b>Ayarlar → Çevrimiçi verilerimi sil</b> sunucudaki tüm verini (sonuçlar, rozetler, grup üyelikleri, takma ad) <b>hemen ve kalıcı olarak</b> siler. Ayrıntılar aşağıda.</li>
     </ul>
+
+    <h3 id="silme-tr">Verilerini silme</h3>
+    <ol>
+      <li>Pi Puzzle Party'yi aç → <b>⚙️ Ayarlar</b> → <b>Çevrimiçi verilerimi sil</b> düğmesine dokun ve onayla.</li>
+      <li>Sunucudaki şu veriler <b>hemen ve kalıcı olarak</b> silinir: takma ad, oyuncu kimliği, seviye ve Matematik Kulesi sonuçları, günlük ve haftalık skorlar ile hamle listeleri, rozetler, grup üyelikleri, oynadığın günlerin kaydı ve varsa aktarım kodu.</li>
+      <li>Cihazındaki ilerleme (seviyeler, yıldızlar, ayarlar) cihazında kalır; oyunu kaldırmak ya da tarayıcı verilerini temizlemek onları da siler.</li>
+    </ol>
+    <p><b>Oyuna artık erişemiyorsan</b> (oyunu kaldırdıysan ya da telefonunu kaybettiysen): <a href="https://github.com/kmlbil/pi-puzzle-party/issues">github.com/kmlbil/pi-puzzle-party/issues</a> adresinden takma adını yazarak silme talebi gönder; verilerin en geç <b>30 gün</b> içinde silinir.</p>
+    <p><b>Silinmeyenler:</b> kimseye bağlı olmayan anonim sayaçlar (seviye ve kule katı başına toplam deneme ve galibiyet sayısı). Kötüye kullanım nedeniyle yönetici tarafından engellenmiş bir kimliğin yalnızca engel kaydı, tekrarı önlemek için tutulur. Silinen veriler, altyapı sağlayıcısının (Cloudflare) kendiliğinden yenilenen yedeklerinden de en geç 30 gün içinde çıkar.</p>
 
     <h3>Çocuklar</h3>
     <p>Oyun genel kitleye yöneliktir ve bilerek çocuklardan kişisel veri toplamaz. Takma ad herkese açık göründüğü için çocukların gerçek adlarını kullanmamalarını öneririz.</p>
@@ -99,8 +108,17 @@
     <ul>
       <li>Turn off <b>Settings → Show me in lists</b> to be hidden from public rankings.</li>
       <li>Change your name in <b>Settings → Nickname → Change</b>.</li>
-      <li><b>Settings → Delete my online data</b> removes all your data on the server (results, badges, group memberships, nickname) <b>immediately and permanently</b>.</li>
+      <li><b>Settings → Delete my online data</b> removes all your data on the server (results, badges, group memberships, nickname) <b>immediately and permanently</b>. Details below.</li>
     </ul>
+
+    <h3 id="silme-en">Deleting your data</h3>
+    <ol>
+      <li>Open Pi Puzzle Party → <b>⚙️ Settings</b> → tap <b>Delete my online data</b> and confirm.</li>
+      <li>The following server data is deleted <b>immediately and permanently</b>: nickname, player ID, level and Math Tower results, daily and weekly scores with their move lists, badges, group memberships, the record of the days you played, and any transfer code.</li>
+      <li>Progress on your device (levels, stars, settings) stays on your device; uninstalling the game or clearing browser data removes it too.</li>
+    </ol>
+    <p><b>If you can no longer open the game</b> (you uninstalled it or lost your phone): send a deletion request with your nickname at <a href="https://github.com/kmlbil/pi-puzzle-party/issues">github.com/kmlbil/pi-puzzle-party/issues</a>; your data will be deleted within <b>30 days</b> at the latest.</p>
+    <p><b>Not deleted:</b> anonymous counters not linked to anyone (total attempts and wins per level and per tower floor). If an administrator blocked an ID for abuse, only that block record is kept to prevent repeat abuse. Deleted data also leaves the hosting provider's (Cloudflare) automatically rotating backups within 30 days at the latest.</p>
 
     <h3>Children</h3>
     <p>The game is intended for a general audience and does not knowingly collect personal data from children. Because nicknames are public, we recommend children don't use their real names.</p>
@@ -110,10 +128,12 @@
   </section>
 </main>
 <script>
-  const pick = () => { const en = location.hash === "#en" || (!location.hash && !/^tr\b/i.test(navigator.language || ""));
+  // #tr / #en dili seçer; #silme (Play veri silme bağlantısı) cihaz diline göre ilgili "Verilerini silme" bölümüne gider
+  const pick = () => { const h = location.hash, en = h === "#en" || ((!h || h === "#silme") && !/^tr\b/i.test(navigator.language || ""));
     document.getElementById("tr").style.display = en ? "none" : ""; document.getElementById("en").style.display = en ? "" : "none";
     document.getElementById("lt").classList.toggle("on", !en); document.getElementById("le").classList.toggle("on", en);
-    document.documentElement.lang = en ? "en" : "tr"; };
+    document.documentElement.lang = en ? "en" : "tr";
+    if(h === "#silme") requestAnimationFrame(() => document.getElementById(en ? "silme-en" : "silme-tr").scrollIntoView()); };
   addEventListener("hashchange", pick); pick();
 </script>
 </body>
