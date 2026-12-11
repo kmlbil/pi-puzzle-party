@@ -322,7 +322,7 @@ const LANG = (() => { try{ const st = JSON.parse(localStorage.getItem("pipuzzle_
   if(st.lang === "tr" || st.lang === "en") return st.lang; }catch(e){}
   return /^tr\b/i.test(navigator.language || "") ? "tr" : "en"; })();
 const LOC = LANG === "tr" ? "tr-TR" : "en-US";
-const EN = {
+const EN = Object.assign({ "Gizlilik": "Privacy" }, {
 "eşleştir-3": "match-3",
 "yıldız": "stars",
 "güç puanı": "power points",
@@ -555,7 +555,7 @@ const EN = {
 "⚠️ Sunucudaki tüm sonuçların silinsin mi? Tekrar dokun": "⚠️ Delete all your results on the server? Tap again",
 "🧹 Çevrimiçi verilerin silindi": "🧹 Your online data was deleted",
 "⚠️ Silinemedi: sunucuya ulaşılamadı": "⚠️ Couldn't delete: server unreachable"
-};
+});
 function T(str, v){
   let r = LANG === "en" && EN[str] != null ? EN[str] : str;
   if(v) r = r.replace(/\{(\w+)\}/g, (m, k) => v[k] != null ? v[k] : m);
@@ -1225,7 +1225,7 @@ function settingsCard(){
     `<div class="setrow"><span>🌐 Dil / Language</span><span class="seg" style="margin:0"><button data-lang="tr" class="${LANG === "tr" ? "on" : ""}">Türkçe</button><button data-lang="en" class="${LANG === "en" ? "on" : ""}">English</button></span></div>` +
     (ONLINE ? onlineSettingsHTML() : "") +
     `<div style="margin-top:16px"><button class="btn ghost" id="resetBtn" style="width:100%">${T("🗑 İlerlemeyi sıfırla")}</button></div>
-     <div style="font-size:11px;color:var(--txt-dim);margin-top:10px;text-align:center">Pi Puzzle Party · © 2026 Kemal · ${T("tüm hakları saklıdır")}</div>`,
+     <div style="font-size:11px;color:var(--txt-dim);margin-top:10px;text-align:center">Pi Puzzle Party · © 2026 Kemal · ${T("tüm hakları saklıdır")} · <a href="privacy.html${LANG === "en" ? "#en" : "#tr"}" target="_blank" rel="noopener" style="color:var(--accent2)">${T("Gizlilik")}</a></div>`,
     buttons:[{ label:T("Kapat"), primary:true }],
     onOpen(card){
       card.querySelectorAll("[data-set]:not([data-online])").forEach(sw => sw.onclick = () => {

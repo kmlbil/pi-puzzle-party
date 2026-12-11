@@ -214,6 +214,10 @@ node tools/real-vs-bot.js                                   # gerçek oyuncu ↔
 
 Kütüphane yok: HTML5 + CSS + saf JavaScript. Sesler ve müzik WebAudio ile anlık üretilir; ses dosyası yok.
 
+## 🔒 Gizlilik
+
+Ayrıntılı gizlilik politikası (Türkçe / English): [privacy.html](https://kmlbil.github.io/pi-puzzle-party/privacy.html). Google Play hazırlık paketi: [store/](store/README.md).
+
 ## 📄 Lisans
 
 © 2026 Kemal (kmlbil) — **tüm hakları saklıdır.**
