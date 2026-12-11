@@ -161,7 +161,30 @@
     };
   }
 
+  // ---------- Matematik Kulesi (ayrı mod; ana seviyeleri etkilemez) ----------
+  // Kat k (1–5): π'nin ilk k+2 basamağı. Tahta, engel ve palet ilgili durağın BOSS seviyesinden (7k) gelir;
+  // BOSS kuralı (kaya yağmuru) kulede yok. Hamle ve yıldız eşikleri 3. aşamada kalibre edilecek (cal).
+  const PI_DIGITS = [3, 1, 4, 1, 5, 9, 2, 6];
+  const TOWER_FLOORS = 16, TOWER_OPEN = 5;
+  const towerDigits = k => k + 2;                                   // 3, 4, 5, 6, 7 basamak
+  const towerUnlockLevel = k => k * WORLD_SIZE;                     // kat k ← durak k'nın BOSS'u
+  function towerSpec(k, cal) {
+    cal = cal || {};
+    if (k < 1 || k > TOWER_OPEN) return null;
+    const l = towerUnlockLevel(k), palette = paletteFor(l), ob = obstaclesFor(l), L = towerDigits(k);
+    return {
+      level: 0, tower: true, floor: k, world: worldOf(l), pos: 0, boss: false,
+      palette, colors: palette.length, locks: ob.locks, stones: ob.stones, stoneHp: ob.stoneHp,
+      rule: null, ice: null, iceTotal: 0,
+      numbers: { rate: 0.25, boost: 0.35 },
+      moves: cal.moves || 10 + 3 * L,                               // geçici (kalibrasyon öncesi)
+      goal: { type: "sequence", seq: PI_DIGITS.slice(0, L) },
+      stars: { m2: cal.m2 || 3, m3: cal.m3 || 6 }
+    };
+  }
+
   const api = { WORLD_SIZE, WORLD_COUNT, LEVEL_COUNT, WORLD_NAMES, CHAR_INTRO,
+    PI_DIGITS, TOWER_FLOORS, TOWER_OPEN, towerDigits, towerUnlockLevel, towerSpec,
     worldOf, posOf, isBoss, colorsForLevel, paletteFor, unlockedChars, newestChar, introWorldChar, MAX_ON_BOARD, scoreMoves, goalTypeFor, obstaclesFor, ruleFor,
     iceLayout, specFor, dailySpec, dailySeed, defaultCollectAmount, defaultIceCount,
     WEEKLY_BOARDS, WEEKLY_MOVES, weekKey, weekStart, weeklySpec };

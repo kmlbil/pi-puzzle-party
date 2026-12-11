@@ -15,6 +15,7 @@ function moveValue(s, pv) {
   let v = pv.n * mul + pv.c4 * 90 + pv.c5 * 220 + pv.bonus * 120 + pv.stones * 12 + pv.low * 1.5;
   if (goal === "collect") v += pv.target * 45;
   if (goal === "ice") v += pv.ice * 40;
+  if (goal === "sequence") v += pv.seq * 2000;              // kule: sıradaki rakamı patlatan hamle önce
   return v;
 }
 

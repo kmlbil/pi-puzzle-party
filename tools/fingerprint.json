@@ -1,0 +1,2137 @@
+{
+ "levels": {
+  "1": {
+   "a": {
+    "hash": "4ac5e0dba44d8d3a",
+    "score": 2735,
+    "used": 26,
+    "won": true,
+    "stars": 1,
+    "n": 26
+   },
+   "b": {
+    "hash": "90b84dd07c9aecd4",
+    "score": 2195,
+    "used": 27,
+    "won": true,
+    "stars": 1,
+    "n": 27
+   }
+  },
+  "2": {
+   "a": {
+    "hash": "079dc34b3ae9567e",
+    "score": 2615,
+    "used": 26,
+    "won": true,
+    "stars": 1,
+    "n": 26
+   },
+   "b": {
+    "hash": "db22eb1a16ad763a",
+    "score": 2375,
+    "used": 26,
+    "won": true,
+    "stars": 1,
+    "n": 26
+   }
+  },
+  "3": {
+   "a": {
+    "hash": "09f60d14b60e475f",
+    "score": 1075,
+    "used": 21,
+    "won": true,
+    "stars": 1,
+    "n": 21
+   },
+   "b": {
+    "hash": "253f757fb63a69ce",
+    "score": 2080,
+    "used": 21,
+    "won": true,
+    "stars": 1,
+    "n": 21
+   }
+  },
+  "4": {
+   "a": {
+    "hash": "e0f5a6db49383e42",
+    "score": 3055,
+    "used": 27,
+    "won": true,
+    "stars": 1,
+    "n": 27
+   },
+   "b": {
+    "hash": "f87386c2302c003f",
+    "score": 2195,
+    "used": 25,
+    "won": true,
+    "stars": 1,
+    "n": 25
+   }
+  },
+  "5": {
+   "a": {
+    "hash": "6b80cd0f48a75b94",
+    "score": 1615,
+    "used": 15,
+    "won": true,
+    "stars": 1,
+    "n": 15
+   },
+   "b": {
+    "hash": "180f2ef226525879",
+    "score": 1020,
+    "used": 15,
+    "won": true,
+    "stars": 1,
+    "n": 15
+   }
+  },
+  "6": {
+   "a": {
+    "hash": "5166c670b1dd753e",
+    "score": 3690,
+    "used": 27,
+    "won": true,
+    "stars": 2,
+    "n": 27
+   },
+   "b": {
+    "hash": "fc7beaf4e10e406c",
+    "score": 2085,
+    "used": 25,
+    "won": false,
+    "stars": 1,
+    "n": 25
+   }
+  },
+  "7": {
+   "a": {
+    "hash": "6c530cd1072e9d7f",
+    "score": 2495,
+    "used": 26,
+    "won": false,
+    "stars": 1,
+    "n": 26
+   },
+   "b": {
+    "hash": "90eaea40c7e0e132",
+    "score": 1735,
+    "used": 27,
+    "won": false,
+    "stars": 1,
+    "n": 27
+   }
+  },
+  "8": {
+   "a": {
+    "hash": "51159e917d50dd08",
+    "score": 2875,
+    "used": 25,
+    "won": true,
+    "stars": 1,
+    "n": 25
+   },
+   "b": {
+    "hash": "1122d56a003fbd65",
+    "score": 1310,
+    "used": 24,
+    "won": false,
+    "stars": 1,
+    "n": 24
+   }
+  },
+  "9": {
+   "a": {
+    "hash": "d217554e6434ad64",
+    "score": 1790,
+    "used": 17,
+    "won": true,
+    "stars": 1,
+    "n": 17
+   },
+   "b": {
+    "hash": "51a36d29ef8771e4",
+    "score": 1100,
+    "used": 17,
+    "won": false,
+    "stars": 1,
+    "n": 17
+   }
+  },
+  "10": {
+   "a": {
+    "hash": "22e04e286b303e35",
+    "score": 2435,
+    "used": 22,
+    "won": true,
+    "stars": 1,
+    "n": 22
+   },
+   "b": {
+    "hash": "5e7fc2cbc6c7f60c",
+    "score": 1475,
+    "used": 20,
+    "won": false,
+    "stars": 1,
+    "n": 20
+   }
+  },
+  "11": {
+   "a": {
+    "hash": "3c05a304460ac8da",
+    "score": 3515,
+    "used": 25,
+    "won": true,
+    "stars": 3,
+    "n": 25
+   },
+   "b": {
+    "hash": "344b79047e4b4895",
+    "score": 1725,
+    "used": 23,
+    "won": false,
+    "stars": 1,
+    "n": 23
+   }
+  },
+  "12": {
+   "a": {
+    "hash": "0eefdb97dc8b8f4d",
+    "score": 1745,
+    "used": 16,
+    "won": true,
+    "stars": 1,
+    "n": 16
+   },
+   "b": {
+    "hash": "476b37ee8f88b9f2",
+    "score": 1120,
+    "used": 15,
+    "won": true,
+    "stars": 1,
+    "n": 15
+   }
+  },
+  "13": {
+   "a": {
+    "hash": "4fe6a04085d3d0a0",
+    "score": 1990,
+    "used": 21,
+    "won": false,
+    "stars": 1,
+    "n": 21
+   },
+   "b": {
+    "hash": "89c4c482dc23dc1f",
+    "score": 1085,
+    "used": 20,
+    "won": false,
+    "stars": 1,
+    "n": 20
+   }
+  },
+  "14": {
+   "a": {
+    "hash": "3be0e53efe3a735a",
+    "score": 3320,
+    "used": 26,
+    "won": true,
+    "stars": 2,
+    "n": 26
+   },
+   "b": {
+    "hash": "c194f733d0b85975",
+    "score": 1790,
+    "used": 24,
+    "won": false,
+    "stars": 1,
+    "n": 24
+   }
+  },
+  "15": {
+   "a": {
+    "hash": "e9bca19dfde8652c",
+    "score": 2705,
+    "used": 22,
+    "won": true,
+    "stars": 2,
+    "n": 22
+   },
+   "b": {
+    "hash": "8add5ffadf5e202d",
+    "score": 1890,
+    "used": 23,
+    "won": true,
+    "stars": 1,
+    "n": 23
+   }
+  },
+  "16": {
+   "a": {
+    "hash": "e9307859a1152de5",
+    "score": 1715,
+    "used": 20,
+    "won": true,
+    "stars": 1,
+    "n": 20
+   },
+   "b": {
+    "hash": "e95ac9690c973de0",
+    "score": 1260,
+    "used": 19,
+    "won": true,
+    "stars": 1,
+    "n": 19
+   }
+  },
+  "17": {
+   "a": {
+    "hash": "13675ad0b5d5175a",
+    "score": 2650,
+    "used": 23,
+    "won": true,
+    "stars": 1,
+    "n": 23
+   },
+   "b": {
+    "hash": "cdfbab319d21fae2",
+    "score": 2035,
+    "used": 23,
+    "won": false,
+    "stars": 1,
+    "n": 23
+   }
+  },
+  "18": {
+   "a": {
+    "hash": "b1df8d88bf220cdd",
+    "score": 3045,
+    "used": 23,
+    "won": true,
+    "stars": 2,
+    "n": 23
+   },
+   "b": {
+    "hash": "32215e361d96fb45",
+    "score": 1140,
+    "used": 21,
+    "won": false,
+    "stars": 1,
+    "n": 21
+   }
+  },
+  "19": {
+   "a": {
+    "hash": "1127d3d791fd41d7",
+    "score": 1175,
+    "used": 16,
+    "won": true,
+    "stars": 1,
+    "n": 16
+   },
+   "b": {
+    "hash": "586b07bb0e6c6b87",
+    "score": 850,
+    "used": 16,
+    "won": true,
+    "stars": 1,
+    "n": 16
+   }
+  },
+  "20": {
+   "a": {
+    "hash": "7c4a50d53c099877",
+    "score": 1995,
+    "used": 20,
+    "won": true,
+    "stars": 1,
+    "n": 20
+   },
+   "b": {
+    "hash": "b7140907801ce818",
+    "score": 1080,
+    "used": 19,
+    "won": false,
+    "stars": 1,
+    "n": 19
+   }
+  },
+  "21": {
+   "a": {
+    "hash": "d978ac9530cae684",
+    "score": 4030,
+    "used": 22,
+    "won": true,
+    "stars": 3,
+    "n": 22
+   },
+   "b": {
+    "hash": "f510ed8f2f827b5f",
+    "score": 1770,
+    "used": 22,
+    "won": false,
+    "stars": 1,
+    "n": 22
+   }
+  },
+  "22": {
+   "a": {
+    "hash": "59f11d5a57fff89f",
+    "score": 1600,
+    "used": 19,
+    "won": true,
+    "stars": 2,
+    "n": 19
+   },
+   "b": {
+    "hash": "7a4eb7f59b37181a",
+    "score": 1090,
+    "used": 19,
+    "won": true,
+    "stars": 1,
+    "n": 19
+   }
+  },
+  "23": {
+   "a": {
+    "hash": "acb9f2dac08e4939",
+    "score": 1750,
+    "used": 29,
+    "won": true,
+    "stars": 1,
+    "n": 29
+   },
+   "b": {
+    "hash": "b5e631d2f2f7eb64",
+    "score": 1435,
+    "used": 28,
+    "won": true,
+    "stars": 1,
+    "n": 28
+   }
+  },
+  "24": {
+   "a": {
+    "hash": "b481f034263924c9",
+    "score": 2360,
+    "used": 26,
+    "won": true,
+    "stars": 1,
+    "n": 26
+   },
+   "b": {
+    "hash": "b78e670dcb444c43",
+    "score": 1355,
+    "used": 26,
+    "won": false,
+    "stars": 1,
+    "n": 26
+   }
+  },
+  "25": {
+   "a": {
+    "hash": "6df0084c1bd2e14a",
+    "score": 1865,
+    "used": 19,
+    "won": true,
+    "stars": 3,
+    "n": 19
+   },
+   "b": {
+    "hash": "b9e04e02e81494fd",
+    "score": 1395,
+    "used": 19,
+    "won": true,
+    "stars": 1,
+    "n": 19
+   }
+  },
+  "26": {
+   "a": {
+    "hash": "4764d903da898878",
+    "score": 2340,
+    "used": 28,
+    "won": true,
+    "stars": 1,
+    "n": 28
+   },
+   "b": {
+    "hash": "be72b97a82f85667",
+    "score": 1715,
+    "used": 26,
+    "won": true,
+    "stars": 1,
+    "n": 26
+   }
+  },
+  "27": {
+   "a": {
+    "hash": "9ed999ab13e3a220",
+    "score": 1480,
+    "used": 25,
+    "won": true,
+    "stars": 1,
+    "n": 25
+   },
+   "b": {
+    "hash": "433d55f14c058402",
+    "score": 1600,
+    "used": 26,
+    "won": false,
+    "stars": 1,
+    "n": 26
+   }
+  },
+  "28": {
+   "a": {
+    "hash": "83ab4c00280ac99b",
+    "score": 1725,
+    "used": 19,
+    "won": true,
+    "stars": 2,
+    "n": 19
+   },
+   "b": {
+    "hash": "05f079312bf1ca05",
+    "score": 1395,
+    "used": 19,
+    "won": true,
+    "stars": 1,
+    "n": 19
+   }
+  },
+  "29": {
+   "a": {
+    "hash": "0b9c81fd216dd63a",
+    "score": 1585,
+    "used": 17,
+    "won": true,
+    "stars": 1,
+    "n": 17
+   },
+   "b": {
+    "hash": "a83237bea24bd4b0",
+    "score": 635,
+    "used": 17,
+    "won": false,
+    "stars": 1,
+    "n": 17
+   }
+  },
+  "30": {
+   "a": {
+    "hash": "580f87c5bcb16482",
+    "score": 1795,
+    "used": 26,
+    "won": true,
+    "stars": 1,
+    "n": 26
+   },
+   "b": {
+    "hash": "f6e3be4ef6ba742f",
+    "score": 1565,
+    "used": 26,
+    "won": false,
+    "stars": 1,
+    "n": 26
+   }
+  },
+  "31": {
+   "a": {
+    "hash": "1ab238161bd31a5c",
+    "score": 2710,
+    "used": 29,
+    "won": false,
+    "stars": 1,
+    "n": 29
+   },
+   "b": {
+    "hash": "03ba247284f43fc6",
+    "score": 1560,
+    "used": 29,
+    "won": false,
+    "stars": 1,
+    "n": 29
+   }
+  },
+  "32": {
+   "a": {
+    "hash": "4dc1ddc96baf8331",
+    "score": 945,
+    "used": 17,
+    "won": false,
+    "stars": 1,
+    "n": 17
+   },
+   "b": {
+    "hash": "c00bd2880e2f4061",
+    "score": 840,
+    "used": 17,
+    "won": false,
+    "stars": 1,
+    "n": 17
+   }
+  },
+  "33": {
+   "a": {
+    "hash": "3e3b3174dada1e6a",
+    "score": 2140,
+    "used": 24,
+    "won": true,
+    "stars": 1,
+    "n": 24
+   },
+   "b": {
+    "hash": "dbea9f5b9879cebb",
+    "score": 1765,
+    "used": 24,
+    "won": true,
+    "stars": 1,
+    "n": 24
+   }
+  },
+  "34": {
+   "a": {
+    "hash": "12430e5e9cb3c359",
+    "score": 2080,
+    "used": 23,
+    "won": true,
+    "stars": 1,
+    "n": 23
+   },
+   "b": {
+    "hash": "ec75332b54436cd1",
+    "score": 890,
+    "used": 23,
+    "won": false,
+    "stars": 1,
+    "n": 23
+   }
+  },
+  "35": {
+   "a": {
+    "hash": "470beb934f0afc46",
+    "score": 1425,
+    "used": 19,
+    "won": false,
+    "stars": 1,
+    "n": 19
+   },
+   "b": {
+    "hash": "1cc5a891bdc13111",
+    "score": 1020,
+    "used": 19,
+    "won": false,
+    "stars": 1,
+    "n": 19
+   }
+  },
+  "36": {
+   "a": {
+    "hash": "812b8db11773fe93",
+    "score": 1750,
+    "used": 21,
+    "won": true,
+    "stars": 2,
+    "n": 21
+   },
+   "b": {
+    "hash": "de79cae46557e62b",
+    "score": 915,
+    "used": 17,
+    "won": false,
+    "stars": 1,
+    "n": 17
+   }
+  },
+  "37": {
+   "a": {
+    "hash": "248f2e5177f08b9d",
+    "score": 2170,
+    "used": 28,
+    "won": true,
+    "stars": 1,
+    "n": 28
+   },
+   "b": {
+    "hash": "85ad79a59f9d68a1",
+    "score": 1560,
+    "used": 26,
+    "won": false,
+    "stars": 1,
+    "n": 26
+   }
+  },
+  "38": {
+   "a": {
+    "hash": "791f3714e5f30e47",
+    "score": 3520,
+    "used": 30,
+    "won": true,
+    "stars": 1,
+    "n": 30
+   },
+   "b": {
+    "hash": "da017b51966d2ebc",
+    "score": 1250,
+    "used": 28,
+    "won": false,
+    "stars": 1,
+    "n": 28
+   }
+  },
+  "39": {
+   "a": {
+    "hash": "85d82636daa22c72",
+    "score": 1515,
+    "used": 17,
+    "won": true,
+    "stars": 1,
+    "n": 17
+   },
+   "b": {
+    "hash": "b76c430dc35d8835",
+    "score": 1065,
+    "used": 18,
+    "won": false,
+    "stars": 1,
+    "n": 18
+   }
+  },
+  "40": {
+   "a": {
+    "hash": "18b3375f95f0045b",
+    "score": 1475,
+    "used": 25,
+    "won": false,
+    "stars": 1,
+    "n": 25
+   },
+   "b": {
+    "hash": "2ffd1d0a95cce363",
+    "score": 1370,
+    "used": 25,
+    "won": false,
+    "stars": 1,
+    "n": 25
+   }
+  },
+  "41": {
+   "a": {
+    "hash": "acfc1b39d01d3bdc",
+    "score": 2435,
+    "used": 26,
+    "won": true,
+    "stars": 1,
+    "n": 26
+   },
+   "b": {
+    "hash": "24c94a345021cb1b",
+    "score": 1160,
+    "used": 26,
+    "won": false,
+    "stars": 1,
+    "n": 26
+   }
+  },
+  "42": {
+   "a": {
+    "hash": "68aee1d30162a34d",
+    "score": 1030,
+    "used": 19,
+    "won": false,
+    "stars": 1,
+    "n": 19
+   },
+   "b": {
+    "hash": "3c373e81283b49ad",
+    "score": 1020,
+    "used": 19,
+    "won": false,
+    "stars": 1,
+    "n": 19
+   }
+  },
+  "43": {
+   "a": {
+    "hash": "0df590f4a06a5604",
+    "score": 1485,
+    "used": 17,
+    "won": true,
+    "stars": 1,
+    "n": 17
+   },
+   "b": {
+    "hash": "7d88881a0b8a6525",
+    "score": 660,
+    "used": 17,
+    "won": false,
+    "stars": 1,
+    "n": 17
+   }
+  },
+  "44": {
+   "a": {
+    "hash": "aa826900d6fd7791",
+    "score": 2315,
+    "used": 29,
+    "won": true,
+    "stars": 1,
+    "n": 29
+   },
+   "b": {
+    "hash": "f8fa9ba1048ba0c8",
+    "score": 2360,
+    "used": 27,
+    "won": false,
+    "stars": 1,
+    "n": 27
+   }
+  },
+  "45": {
+   "a": {
+    "hash": "c8cbd36dd5151e37",
+    "score": 2460,
+    "used": 25,
+    "won": true,
+    "stars": 1,
+    "n": 25
+   },
+   "b": {
+    "hash": "76ade8485e36848a",
+    "score": 1240,
+    "used": 23,
+    "won": true,
+    "stars": 1,
+    "n": 23
+   }
+  },
+  "46": {
+   "a": {
+    "hash": "937495080f95ef77",
+    "score": 1655,
+    "used": 17,
+    "won": true,
+    "stars": 2,
+    "n": 17
+   },
+   "b": {
+    "hash": "6997b1084e24ab15",
+    "score": 975,
+    "used": 17,
+    "won": false,
+    "stars": 1,
+    "n": 17
+   }
+  },
+  "47": {
+   "a": {
+    "hash": "8ae3cebeafc0be03",
+    "score": 1920,
+    "used": 26,
+    "won": false,
+    "stars": 1,
+    "n": 26
+   },
+   "b": {
+    "hash": "13f7217134077972",
+    "score": 1780,
+    "used": 26,
+    "won": true,
+    "stars": 1,
+    "n": 26
+   }
+  },
+  "48": {
+   "a": {
+    "hash": "8c1ad2289e61f8d7",
+    "score": 2905,
+    "used": 30,
+    "won": true,
+    "stars": 1,
+    "n": 30
+   },
+   "b": {
+    "hash": "8b8b33aebed040ea",
+    "score": 1655,
+    "used": 30,
+    "won": false,
+    "stars": 1,
+    "n": 30
+   }
+  },
+  "49": {
+   "a": {
+    "hash": "847c0241b2228eba",
+    "score": 1970,
+    "used": 23,
+    "won": true,
+    "stars": 1,
+    "n": 23
+   },
+   "b": {
+    "hash": "bb4dc182a2f504f1",
+    "score": 990,
+    "used": 19,
+    "won": false,
+    "stars": 1,
+    "n": 19
+   }
+  },
+  "50": {
+   "a": {
+    "hash": "7f4fee1fa824e784",
+    "score": 1505,
+    "used": 19,
+    "won": true,
+    "stars": 1,
+    "n": 19
+   },
+   "b": {
+    "hash": "cf8b9e458587186f",
+    "score": 870,
+    "used": 17,
+    "won": false,
+    "stars": 1,
+    "n": 17
+   }
+  },
+  "51": {
+   "a": {
+    "hash": "838e973f23c2e23f",
+    "score": 2395,
+    "used": 29,
+    "won": true,
+    "stars": 1,
+    "n": 29
+   },
+   "b": {
+    "hash": "22754b59deca9e5f",
+    "score": 1425,
+    "used": 27,
+    "won": false,
+    "stars": 1,
+    "n": 27
+   }
+  },
+  "52": {
+   "a": {
+    "hash": "51a14d93ae0ab398",
+    "score": 3440,
+    "used": 38,
+    "won": true,
+    "stars": 1,
+    "n": 38
+   },
+   "b": {
+    "hash": "55b0027bca0e7b82",
+    "score": 1590,
+    "used": 30,
+    "won": false,
+    "stars": 1,
+    "n": 30
+   }
+  },
+  "53": {
+   "a": {
+    "hash": "9fd4f9613eb8af31",
+    "score": 1455,
+    "used": 17,
+    "won": true,
+    "stars": 1,
+    "n": 17
+   },
+   "b": {
+    "hash": "f024b90c60a27bc3",
+    "score": 1125,
+    "used": 17,
+    "won": false,
+    "stars": 1,
+    "n": 17
+   }
+  },
+  "54": {
+   "a": {
+    "hash": "f2cf898bcaa52596",
+    "score": 2600,
+    "used": 31,
+    "won": true,
+    "stars": 1,
+    "n": 31
+   },
+   "b": {
+    "hash": "e445d6a651fee8be",
+    "score": 2505,
+    "used": 27,
+    "won": false,
+    "stars": 1,
+    "n": 27
+   }
+  },
+  "55": {
+   "a": {
+    "hash": "0214bfa9c0e5fc59",
+    "score": 2250,
+    "used": 23,
+    "won": true,
+    "stars": 1,
+    "n": 23
+   },
+   "b": {
+    "hash": "3ebe9f192504f7a7",
+    "score": 1325,
+    "used": 24,
+    "won": false,
+    "stars": 1,
+    "n": 24
+   }
+  },
+  "56": {
+   "a": {
+    "hash": "9d870593f4781df3",
+    "score": 1570,
+    "used": 19,
+    "won": false,
+    "stars": 1,
+    "n": 19
+   },
+   "b": {
+    "hash": "83f827b71e0dad10",
+    "score": 1180,
+    "used": 19,
+    "won": false,
+    "stars": 1,
+    "n": 19
+   }
+  },
+  "57": {
+   "a": {
+    "hash": "d2e52593a7801dd9",
+    "score": 1665,
+    "used": 17,
+    "won": true,
+    "stars": 1,
+    "n": 17
+   },
+   "b": {
+    "hash": "03d98834397f2c5f",
+    "score": 1160,
+    "used": 17,
+    "won": false,
+    "stars": 1,
+    "n": 17
+   }
+  },
+  "58": {
+   "a": {
+    "hash": "ab154f1d63f0344a",
+    "score": 3220,
+    "used": 29,
+    "won": true,
+    "stars": 1,
+    "n": 29
+   },
+   "b": {
+    "hash": "df3959801a0ac88c",
+    "score": 1945,
+    "used": 29,
+    "won": false,
+    "stars": 1,
+    "n": 29
+   }
+  },
+  "59": {
+   "a": {
+    "hash": "db3a0cbb8fd21f9a",
+    "score": 3250,
+    "used": 27,
+    "won": true,
+    "stars": 1,
+    "n": 27
+   },
+   "b": {
+    "hash": "e8be4d6065d27634",
+    "score": 1260,
+    "used": 25,
+    "won": false,
+    "stars": 1,
+    "n": 25
+   }
+  },
+  "60": {
+   "a": {
+    "hash": "82b24253d2769571",
+    "score": 1390,
+    "used": 17,
+    "won": true,
+    "stars": 1,
+    "n": 17
+   },
+   "b": {
+    "hash": "f3e21780faa50ab9",
+    "score": 670,
+    "used": 17,
+    "won": false,
+    "stars": 1,
+    "n": 17
+   }
+  },
+  "61": {
+   "a": {
+    "hash": "70036f20f1b55615",
+    "score": 5055,
+    "used": 31,
+    "won": true,
+    "stars": 1,
+    "n": 31
+   },
+   "b": {
+    "hash": "2c9d4d474009bbf5",
+    "score": 1635,
+    "used": 27,
+    "won": true,
+    "stars": 1,
+    "n": 27
+   }
+  },
+  "62": {
+   "a": {
+    "hash": "80e2041383aa0c84",
+    "score": 1895,
+    "used": 27,
+    "won": false,
+    "stars": 1,
+    "n": 27
+   },
+   "b": {
+    "hash": "d0f002b909ff1d9e",
+    "score": 1675,
+    "used": 27,
+    "won": false,
+    "stars": 1,
+    "n": 27
+   }
+  },
+  "63": {
+   "a": {
+    "hash": "c51aa69d35875af7",
+    "score": 2605,
+    "used": 19,
+    "won": true,
+    "stars": 3,
+    "n": 19
+   },
+   "b": {
+    "hash": "8c01ee2c42de2e99",
+    "score": 1820,
+    "used": 19,
+    "won": true,
+    "stars": 1,
+    "n": 19
+   }
+  },
+  "64": {
+   "a": {
+    "hash": "dbadcf86d7d0733d",
+    "score": 1730,
+    "used": 17,
+    "won": true,
+    "stars": 2,
+    "n": 17
+   },
+   "b": {
+    "hash": "228fc88317e571ee",
+    "score": 1020,
+    "used": 17,
+    "won": false,
+    "stars": 1,
+    "n": 17
+   }
+  },
+  "65": {
+   "a": {
+    "hash": "5581e28a478343c7",
+    "score": 1565,
+    "used": 26,
+    "won": true,
+    "stars": 1,
+    "n": 26
+   },
+   "b": {
+    "hash": "ecdd95db57877df9",
+    "score": 1185,
+    "used": 25,
+    "won": false,
+    "stars": 1,
+    "n": 25
+   }
+  },
+  "66": {
+   "a": {
+    "hash": "1bb254040bd6d3e5",
+    "score": 2125,
+    "used": 29,
+    "won": false,
+    "stars": 1,
+    "n": 29
+   },
+   "b": {
+    "hash": "7a6649f4bce26a67",
+    "score": 1620,
+    "used": 29,
+    "won": false,
+    "stars": 1,
+    "n": 29
+   }
+  },
+  "67": {
+   "a": {
+    "hash": "619d7717222a7df9",
+    "score": 1275,
+    "used": 19,
+    "won": true,
+    "stars": 1,
+    "n": 19
+   },
+   "b": {
+    "hash": "bc2d9f91e7906626",
+    "score": 860,
+    "used": 17,
+    "won": false,
+    "stars": 1,
+    "n": 17
+   }
+  },
+  "68": {
+   "a": {
+    "hash": "d801128508383ec1",
+    "score": 2540,
+    "used": 31,
+    "won": false,
+    "stars": 1,
+    "n": 31
+   },
+   "b": {
+    "hash": "d1f41d207643b4e3",
+    "score": 1295,
+    "used": 29,
+    "won": false,
+    "stars": 1,
+    "n": 29
+   }
+  },
+  "69": {
+   "a": {
+    "hash": "4352b482e892b6b0",
+    "score": 3110,
+    "used": 26,
+    "won": true,
+    "stars": 1,
+    "n": 26
+   },
+   "b": {
+    "hash": "4f82ba28e9a997f1",
+    "score": 1235,
+    "used": 24,
+    "won": false,
+    "stars": 1,
+    "n": 24
+   }
+  },
+  "70": {
+   "a": {
+    "hash": "834ba925354517d0",
+    "score": 820,
+    "used": 19,
+    "won": false,
+    "stars": 1,
+    "n": 19
+   },
+   "b": {
+    "hash": "7fe95f80ffb871ec",
+    "score": 805,
+    "used": 19,
+    "won": false,
+    "stars": 1,
+    "n": 19
+   }
+  },
+  "71": {
+   "a": {
+    "hash": "a20c07e61aeb8176",
+    "score": 985,
+    "used": 19,
+    "won": false,
+    "stars": 1,
+    "n": 19
+   },
+   "b": {
+    "hash": "6249f85d8e3cb5b8",
+    "score": 590,
+    "used": 17,
+    "won": false,
+    "stars": 1,
+    "n": 17
+   }
+  },
+  "72": {
+   "a": {
+    "hash": "f5d54e2f3633f2ac",
+    "score": 4850,
+    "used": 32,
+    "won": true,
+    "stars": 1,
+    "n": 32
+   },
+   "b": {
+    "hash": "8f0181f34ab8c751",
+    "score": 1980,
+    "used": 28,
+    "won": false,
+    "stars": 1,
+    "n": 28
+   }
+  },
+  "73": {
+   "a": {
+    "hash": "3b173bdafed4b0f3",
+    "score": 2965,
+    "used": 27,
+    "won": false,
+    "stars": 1,
+    "n": 27
+   },
+   "b": {
+    "hash": "852735a8c242fb97",
+    "score": 1840,
+    "used": 27,
+    "won": false,
+    "stars": 1,
+    "n": 27
+   }
+  },
+  "74": {
+   "a": {
+    "hash": "c3ce0e51b15b195a",
+    "score": 3320,
+    "used": 17,
+    "won": true,
+    "stars": 3,
+    "n": 17
+   },
+   "b": {
+    "hash": "d80d7a8b275f32e6",
+    "score": 1210,
+    "used": 17,
+    "won": false,
+    "stars": 1,
+    "n": 17
+   }
+  },
+  "75": {
+   "a": {
+    "hash": "e671acf44fdd18d9",
+    "score": 3965,
+    "used": 26,
+    "won": true,
+    "stars": 1,
+    "n": 26
+   },
+   "b": {
+    "hash": "06a1045923a53dc9",
+    "score": 1565,
+    "used": 26,
+    "won": false,
+    "stars": 1,
+    "n": 26
+   }
+  },
+  "76": {
+   "a": {
+    "hash": "31c89a023e6584f8",
+    "score": 4510,
+    "used": 32,
+    "won": true,
+    "stars": 1,
+    "n": 32
+   },
+   "b": {
+    "hash": "85980f566fee1a13",
+    "score": 1800,
+    "used": 32,
+    "won": false,
+    "stars": 1,
+    "n": 32
+   }
+  },
+  "77": {
+   "a": {
+    "hash": "29cebb44e7c54dd0",
+    "score": 1325,
+    "used": 21,
+    "won": false,
+    "stars": 1,
+    "n": 21
+   },
+   "b": {
+    "hash": "0057bab2799c028a",
+    "score": 1020,
+    "used": 19,
+    "won": false,
+    "stars": 1,
+    "n": 19
+   }
+  },
+  "78": {
+   "a": {
+    "hash": "18770e6fd1e4ddec",
+    "score": 960,
+    "used": 17,
+    "won": false,
+    "stars": 1,
+    "n": 17
+   },
+   "b": {
+    "hash": "7471fbae423357e0",
+    "score": 850,
+    "used": 17,
+    "won": false,
+    "stars": 1,
+    "n": 17
+   }
+  },
+  "79": {
+   "a": {
+    "hash": "47d7f9896b8085e8",
+    "score": 1410,
+    "used": 26,
+    "won": false,
+    "stars": 1,
+    "n": 26
+   },
+   "b": {
+    "hash": "f9f3e65a15d063db",
+    "score": 1575,
+    "used": 29,
+    "won": false,
+    "stars": 1,
+    "n": 29
+   }
+  },
+  "80": {
+   "a": {
+    "hash": "d9c012cea110c976",
+    "score": 3130,
+    "used": 29,
+    "won": true,
+    "stars": 1,
+    "n": 29
+   },
+   "b": {
+    "hash": "162d48789c5233b2",
+    "score": 2190,
+    "used": 30,
+    "won": false,
+    "stars": 1,
+    "n": 30
+   }
+  },
+  "81": {
+   "a": {
+    "hash": "bb2b42112a6bf3ed",
+    "score": 890,
+    "used": 17,
+    "won": false,
+    "stars": 1,
+    "n": 17
+   },
+   "b": {
+    "hash": "602e5c07d534bed0",
+    "score": 1140,
+    "used": 17,
+    "won": false,
+    "stars": 1,
+    "n": 17
+   }
+  },
+  "82": {
+   "a": {
+    "hash": "551764727015f604",
+    "score": 4245,
+    "used": 28,
+    "won": true,
+    "stars": 1,
+    "n": 28
+   },
+   "b": {
+    "hash": "af23e262ae6776a5",
+    "score": 1600,
+    "used": 25,
+    "won": false,
+    "stars": 1,
+    "n": 25
+   }
+  },
+  "83": {
+   "a": {
+    "hash": "e4b316580c6edf9a",
+    "score": 2400,
+    "used": 26,
+    "won": true,
+    "stars": 1,
+    "n": 26
+   },
+   "b": {
+    "hash": "961d13a7eeeff266",
+    "score": 1260,
+    "used": 26,
+    "won": false,
+    "stars": 1,
+    "n": 26
+   }
+  },
+  "84": {
+   "a": {
+    "hash": "4bdd77d9624a109d",
+    "score": 2860,
+    "used": 19,
+    "won": true,
+    "stars": 2,
+    "n": 19
+   },
+   "b": {
+    "hash": "f002d2cf9a86de54",
+    "score": 1435,
+    "used": 19,
+    "won": false,
+    "stars": 1,
+    "n": 19
+   }
+  },
+  "85": {
+   "a": {
+    "hash": "60b981b600be1dd0",
+    "score": 915,
+    "used": 17,
+    "won": false,
+    "stars": 1,
+    "n": 17
+   },
+   "b": {
+    "hash": "0cf5f55dd3d93a0b",
+    "score": 1730,
+    "used": 17,
+    "won": true,
+    "stars": 1,
+    "n": 17
+   }
+  },
+  "86": {
+   "a": {
+    "hash": "58f900fb869b5441",
+    "score": 2985,
+    "used": 27,
+    "won": true,
+    "stars": 1,
+    "n": 27
+   },
+   "b": {
+    "hash": "f6ff6b224e10da40",
+    "score": 1310,
+    "used": 27,
+    "won": false,
+    "stars": 1,
+    "n": 27
+   }
+  },
+  "87": {
+   "a": {
+    "hash": "83d9ceaa848495df",
+    "score": 4185,
+    "used": 32,
+    "won": true,
+    "stars": 1,
+    "n": 32
+   },
+   "b": {
+    "hash": "0dda50b60635b0f5",
+    "score": 1520,
+    "used": 30,
+    "won": false,
+    "stars": 1,
+    "n": 30
+   }
+  },
+  "88": {
+   "a": {
+    "hash": "1ea9cf410e2aff39",
+    "score": 1375,
+    "used": 17,
+    "won": false,
+    "stars": 1,
+    "n": 17
+   },
+   "b": {
+    "hash": "41eeeec7f6fff93c",
+    "score": 790,
+    "used": 17,
+    "won": false,
+    "stars": 1,
+    "n": 17
+   }
+  },
+  "89": {
+   "a": {
+    "hash": "8dd6d038b93c3a2f",
+    "score": 970,
+    "used": 25,
+    "won": false,
+    "stars": 1,
+    "n": 25
+   },
+   "b": {
+    "hash": "0bb46fedbd96a21a",
+    "score": 1625,
+    "used": 25,
+    "won": false,
+    "stars": 1,
+    "n": 25
+   }
+  },
+  "90": {
+   "a": {
+    "hash": "a2e8e0bfbcab4e60",
+    "score": 1725,
+    "used": 27,
+    "won": false,
+    "stars": 1,
+    "n": 27
+   },
+   "b": {
+    "hash": "3942709faf70c5f5",
+    "score": 1290,
+    "used": 27,
+    "won": false,
+    "stars": 1,
+    "n": 27
+   }
+  },
+  "91": {
+   "a": {
+    "hash": "5242a0a004c28eb2",
+    "score": 1550,
+    "used": 21,
+    "won": false,
+    "stars": 1,
+    "n": 21
+   },
+   "b": {
+    "hash": "670393fc4dc4017b",
+    "score": 790,
+    "used": 19,
+    "won": false,
+    "stars": 1,
+    "n": 19
+   }
+  },
+  "92": {
+   "a": {
+    "hash": "366f4c8bec67e234",
+    "score": 990,
+    "used": 17,
+    "won": false,
+    "stars": 1,
+    "n": 17
+   },
+   "b": {
+    "hash": "86bbada6fffb1ed4",
+    "score": 1090,
+    "used": 17,
+    "won": false,
+    "stars": 1,
+    "n": 17
+   }
+  },
+  "93": {
+   "a": {
+    "hash": "3d2513feb0f52a7f",
+    "score": 1915,
+    "used": 29,
+    "won": false,
+    "stars": 1,
+    "n": 29
+   },
+   "b": {
+    "hash": "c19e82ef45714aba",
+    "score": 1485,
+    "used": 28,
+    "won": false,
+    "stars": 1,
+    "n": 28
+   }
+  },
+  "94": {
+   "a": {
+    "hash": "9778bbd18ca87df2",
+    "score": 2510,
+    "used": 28,
+    "won": true,
+    "stars": 1,
+    "n": 28
+   },
+   "b": {
+    "hash": "e534b5b137166c4f",
+    "score": 1380,
+    "used": 28,
+    "won": false,
+    "stars": 1,
+    "n": 28
+   }
+  },
+  "95": {
+   "a": {
+    "hash": "de8a422d043efb49",
+    "score": 1510,
+    "used": 17,
+    "won": false,
+    "stars": 1,
+    "n": 17
+   },
+   "b": {
+    "hash": "12a2a5283a79fdd5",
+    "score": 750,
+    "used": 17,
+    "won": false,
+    "stars": 1,
+    "n": 17
+   }
+  },
+  "96": {
+   "a": {
+    "hash": "a90c58fea73329fc",
+    "score": 5115,
+    "used": 30,
+    "won": true,
+    "stars": 1,
+    "n": 30
+   },
+   "b": {
+    "hash": "784a54e87eca0b84",
+    "score": 1770,
+    "used": 24,
+    "won": false,
+    "stars": 1,
+    "n": 24
+   }
+  },
+  "97": {
+   "a": {
+    "hash": "67c1586616a51e39",
+    "score": 3210,
+    "used": 34,
+    "won": false,
+    "stars": 1,
+    "n": 34
+   },
+   "b": {
+    "hash": "96a4f5fd197c2fb6",
+    "score": 1500,
+    "used": 30,
+    "won": false,
+    "stars": 1,
+    "n": 30
+   }
+  },
+  "98": {
+   "a": {
+    "hash": "70baced44284f52e",
+    "score": 2135,
+    "used": 22,
+    "won": false,
+    "stars": 1,
+    "n": 22
+   },
+   "b": {
+    "hash": "7de80ccc1aad5d8f",
+    "score": 1520,
+    "used": 19,
+    "won": false,
+    "stars": 1,
+    "n": 19
+   }
+  },
+  "99": {
+   "a": {
+    "hash": "c2efffae0037d979",
+    "score": 1365,
+    "used": 19,
+    "won": false,
+    "stars": 1,
+    "n": 19
+   },
+   "b": {
+    "hash": "3759f0df0bf7ae47",
+    "score": 1375,
+    "used": 17,
+    "won": false,
+    "stars": 1,
+    "n": 17
+   }
+  },
+  "100": {
+   "a": {
+    "hash": "9a3855833f710686",
+    "score": 3450,
+    "used": 27,
+    "won": false,
+    "stars": 1,
+    "n": 27
+   },
+   "b": {
+    "hash": "a858fda622d894b8",
+    "score": 2395,
+    "used": 25,
+    "won": false,
+    "stars": 1,
+    "n": 25
+   }
+  },
+  "101": {
+   "a": {
+    "hash": "953c5f1c7d8576cc",
+    "score": 2405,
+    "used": 28,
+    "won": false,
+    "stars": 1,
+    "n": 28
+   },
+   "b": {
+    "hash": "5cf60163416613ac",
+    "score": 1340,
+    "used": 28,
+    "won": false,
+    "stars": 1,
+    "n": 28
+   }
+  },
+  "102": {
+   "a": {
+    "hash": "5d22e300c3009772",
+    "score": 3740,
+    "used": 22,
+    "won": true,
+    "stars": 3,
+    "n": 22
+   },
+   "b": {
+    "hash": "e1cb47c3f80e416e",
+    "score": 865,
+    "used": 18,
+    "won": false,
+    "stars": 1,
+    "n": 18
+   }
+  },
+  "103": {
+   "a": {
+    "hash": "dbed95372a2eed9b",
+    "score": 2185,
+    "used": 26,
+    "won": false,
+    "stars": 1,
+    "n": 26
+   },
+   "b": {
+    "hash": "489a79b6e7dbddbd",
+    "score": 1335,
+    "used": 24,
+    "won": false,
+    "stars": 1,
+    "n": 24
+   }
+  },
+  "104": {
+   "a": {
+    "hash": "5a005d6493628150",
+    "score": 1920,
+    "used": 29,
+    "won": false,
+    "stars": 1,
+    "n": 29
+   },
+   "b": {
+    "hash": "9620712a38737a3a",
+    "score": 1130,
+    "used": 29,
+    "won": false,
+    "stars": 1,
+    "n": 29
+   }
+  },
+  "105": {
+   "a": {
+    "hash": "97182af44bba7f70",
+    "score": 2895,
+    "used": 21,
+    "won": true,
+    "stars": 2,
+    "n": 21
+   },
+   "b": {
+    "hash": "b3153a5b32b8ecc9",
+    "score": 1100,
+    "used": 20,
+    "won": false,
+    "stars": 1,
+    "n": 20
+   }
+  },
+  "106": {
+   "a": {
+    "hash": "2914e296c3311af8",
+    "score": 830,
+    "used": 17,
+    "won": false,
+    "stars": 1,
+    "n": 17
+   },
+   "b": {
+    "hash": "af4c56e5e2b83e90",
+    "score": 1565,
+    "used": 18,
+    "won": false,
+    "stars": 1,
+    "n": 18
+   }
+  },
+  "107": {
+   "a": {
+    "hash": "fbce5e16e55bf545",
+    "score": 3145,
+    "used": 26,
+    "won": false,
+    "stars": 1,
+    "n": 26
+   },
+   "b": {
+    "hash": "bab5ed19edc9ff7c",
+    "score": 1635,
+    "used": 20,
+    "won": false,
+    "stars": 1,
+    "n": 20
+   }
+  },
+  "108": {
+   "a": {
+    "hash": "2322b9c9fac8897d",
+    "score": 2355,
+    "used": 24,
+    "won": true,
+    "stars": 1,
+    "n": 24
+   },
+   "b": {
+    "hash": "7127d2c50df05cfd",
+    "score": 1715,
+    "used": 26,
+    "won": false,
+    "stars": 1,
+    "n": 26
+   }
+  },
+  "109": {
+   "a": {
+    "hash": "78437fb8a08ae53e",
+    "score": 1565,
+    "used": 17,
+    "won": false,
+    "stars": 1,
+    "n": 17
+   },
+   "b": {
+    "hash": "47cd788fbd8992df",
+    "score": 785,
+    "used": 17,
+    "won": false,
+    "stars": 1,
+    "n": 17
+   }
+  },
+  "110": {
+   "a": {
+    "hash": "fa48dba5b0330d4c",
+    "score": 1040,
+    "used": 18,
+    "won": false,
+    "stars": 1,
+    "n": 18
+   },
+   "b": {
+    "hash": "2b17f3161a669081",
+    "score": 995,
+    "used": 20,
+    "won": false,
+    "stars": 1,
+    "n": 20
+   }
+  },
+  "111": {
+   "a": {
+    "hash": "94003566a560cc74",
+    "score": 750,
+    "used": 16,
+    "won": false,
+    "stars": 1,
+    "n": 16
+   },
+   "b": {
+    "hash": "998376771b636887",
+    "score": 1180,
+    "used": 16,
+    "won": false,
+    "stars": 1,
+    "n": 16
+   }
+  },
+  "112": {
+   "a": {
+    "hash": "3057b620e1b786cd",
+    "score": 3180,
+    "used": 22,
+    "won": false,
+    "stars": 1,
+    "n": 22
+   },
+   "b": {
+    "hash": "77efb321187c36f7",
+    "score": 1410,
+    "used": 19,
+    "won": false,
+    "stars": 1,
+    "n": 19
+   }
+  }
+ },
+ "daily": {
+  "2026-01-01": {
+   "hash": "1a599f3b2c32ea80",
+   "score": 2355,
+   "used": 25,
+   "won": false,
+   "stars": 1,
+   "n": 25
+  },
+  "2026-03-14": {
+   "hash": "585e7fcff6494eee",
+   "score": 2560,
+   "used": 25,
+   "won": false,
+   "stars": 1,
+   "n": 25
+  },
+  "2026-06-28": {
+   "hash": "42285e1434b9868a",
+   "score": 4795,
+   "used": 33,
+   "won": false,
+   "stars": 1,
+   "n": 33
+  },
+  "2026-09-09": {
+   "hash": "b1f94ffe1b4a2713",
+   "score": 4635,
+   "used": 29,
+   "won": false,
+   "stars": 1,
+   "n": 29
+  },
+  "2026-12-11": {
+   "hash": "1ba91ad5bb5c9b68",
+   "score": 3040,
+   "used": 27,
+   "won": false,
+   "stars": 1,
+   "n": 27
+  },
+  "2027-02-02": {
+   "hash": "44b920669601da88",
+   "score": 2120,
+   "used": 29,
+   "won": false,
+   "stars": 1,
+   "n": 29
+  },
+  "2027-07-22": {
+   "hash": "2ea733c7b35dec6a",
+   "score": 3170,
+   "used": 25,
+   "won": false,
+   "stars": 1,
+   "n": 25
+  }
+ },
+ "weekly": {
+  "0": {
+   "hash": "08879c311e5779a2",
+   "score": 3290,
+   "used": 22,
+   "won": false,
+   "stars": 1,
+   "n": 22
+  },
+  "1": {
+   "hash": "cdb87839c8320152",
+   "score": 1705,
+   "used": 20,
+   "won": false,
+   "stars": 1,
+   "n": 20
+  },
+  "2": {
+   "hash": "386d408436437334",
+   "score": 1755,
+   "used": 20,
+   "won": false,
+   "stars": 1,
+   "n": 20
+  },
+  "3": {
+   "hash": "bf5473610be933ad",
+   "score": 1440,
+   "used": 20,
+   "won": false,
+   "stars": 1,
+   "n": 20
+  },
+  "4": {
+   "hash": "2e2f01a16d204a58",
+   "score": 2375,
+   "used": 22,
+   "won": false,
+   "stars": 1,
+   "n": 22
+  },
+  "5": {
+   "hash": "861e21b0551197f2",
+   "score": 2175,
+   "used": 22,
+   "won": false,
+   "stars": 1,
+   "n": 22
+  },
+  "6": {
+   "hash": "60573758e941db0a",
+   "score": 1695,
+   "used": 22,
+   "won": false,
+   "stars": 1,
+   "n": 22
+  }
+ },
+ "total": "99041ce83b982f0cdca0c026576f9cebc432a9b42fc7fafbc09f4122ef64394d"
+}

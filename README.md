@@ -185,6 +185,8 @@ tools/sim.js         Simülasyon botları
 tools/calibrate.js   Zorluk kalibrasyonu  -> tools/levels.json
 tools/validate.js    Bağımsız doğrulama   -> tools/validation.json
 tools/test-engine.js Motor birim testleri
+tools/test-tower.js  Matematik Kulesi motor testleri (sayı taşları, π Dizisi)
+tools/fingerprint.js Değişmezlik kanıtı: 112 seviye + günlük + haftalık sabit tohumlu parmak izi -> tools/fingerprint.json
 tools/ui_test.py     Uçtan uca tarayıcı testi (Playwright)
 tools/build.js       src/* -> index.html (tek dosya; API adresi config.json'dan)
 tools/test-server.js API testleri (yerel Worker'a karşı)
@@ -198,15 +200,16 @@ wrangler.toml        Worker ayarları — main dalına her push'ta Cloudflare ot
 ```
 
 ```bash
-node tools/test-engine.js                                   # motor testleri
+node tools/test-engine.js && node tools/test-tower.js      # motor + kule testleri
+node tools/fingerprint.js                                   # ana içerik birebir aynı mı? (--save yalnızca bilinçli oynanış değişikliğinde)
 node tools/calibrate.js 0 2 & node tools/calibrate.js 1 2   # kalibrasyon (2 çekirdek)
 node tools/calibrate.js merge 2
 node tools/validate.js 400                                  # doğrulama
 node tools/build.js                                         # index.html üret
-python3 -m http.server 8765 & python3 tools/ui_test.py      # tarayıcı testi
+PI_API_URL= node tools/build.js && python3 -m http.server 8765 & python3 tools/ui_test.py   # tarayıcı testi (çevrimdışı derleme)
 npx wrangler dev --local --port 8787                        # yerel API
 PI_API_URL=http://127.0.0.1:8787 node tools/build.js        # yerel API ile derle
-node tools/test-namefilter.mjs && node tools/test-server.js
+node tools/test-namefilter.mjs && WRANGLER=<wrangler yolu> node tools/test-server.js   # çevrimiçi takımlar temiz D1 ile (.wrangler/state sil)
 python3 tools/ui_online_test.py && python3 tools/ui_social_test.py && python3 tools/ui_transfer_test.py
 python3 tools/ui_admin_test.py && python3 tools/ui_en_test.py
 node tools/real-vs-bot.js                                   # gerçek oyuncu ↔ hedef raporu (canlı veri)

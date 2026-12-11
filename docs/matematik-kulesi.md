@@ -1,6 +1,6 @@
 # 🧮 Matematik Kulesi — tasarım (v1, onaylı)
 
-Durum: **onaylandı, 1. aşama başlıyor** · 11.12.2026
+Durum: **1. aşama tamamlandı (motor)** · 11.12.2026 — sırada 2. aşama (arayüz)
 
 ## 0. Kararlar
 
@@ -64,6 +64,13 @@ Durum: **onaylandı, 1. aşama başlıyor** · 11.12.2026
 2. **Arayüz:** Kule ekranı, rozet, dizi şeridi, efektler, tanıtım kartı, Türkçe/İngilizce. Kat 1–5 oynanabilir.
 3. **Zorluk ayarı ve sunucu:** 5 katın kalibrasyonu, sunucu doğrulaması, Matematik Ustası rozeti. Bütün testler, yayın.
 4. *(Beğenilirse)* Asal Avı ve Hedef Toplam, kat 6–16.
+
+## 8.1 1. aşama sonucu (motor)
+
+- **Parmak izi** (`tools/fingerprint.js`, referans `99041ce83b982f0c`): 112 seviye × 2 oyun (iyi bot kayıtsız, zayıf bot kare görüntülü) + 7 günlük + 7 haftalık tahta; her hamlede hamle, kareler, tahta, buz, puan, hamle, toplanan. Değişiklikten önce ve sonra **birebir aynı**. Hassasiyet sınandı: tek bir fazla `rand()` çağrısı yakalanıyor.
+- **Motor:** `spec.numbers = {rate, boost}` sayı taşlarını açar; hedef `{type:"sequence", seq}`. Rakam hücrede `n`; kareye `digits: [{i, n, ok}]` (yalnızca kulede). `previewMove().seq` botun π sezgisi için. `levelgen.towerSpec(k)` kat 1–5 (palet ve engeller durak k'nın BOSS'undan, kaya yağmuru yok).
+- **Testler:** `tools/test-tower.js` 83/83; mevcut takımların tamamı yeşil (motor 41, ad filtresi 80, sunucu 111, arayüz 46+31+31+14+14+6). Testlerin ısırdığı bozma denemeleriyle doğrulandı (ters sıra, garanti yok, kilitte sayma).
+- **Not (3. aşamaya):** geçici hamle sayısı `10 + 3L` çok cömert; iyi bot kat 1–5'i %99–100 geçiyor, ortalama 15–17 hamle artırarak. Kalibrasyon hedef geçme oranına göre hamleyi daraltacak.
 
 ## 9. Ertelenen fikirler (tasarım notları)
 

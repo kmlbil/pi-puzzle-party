@@ -330,6 +330,15 @@
  *   gökkuşağı π     {t:-1,   sp:2}            5'li eşleşme; takaslandığı rengin tamamını siler
  *   kaya            {t:-2,   sp:0, hp:1..2}   eşleşmez, takas edilmez; yanındaki eşleşme ya da güç kırar
  * Zemin: state.ice[pos] = 0..2 buz katmanı (taşlardan bağımsız; o karede vuruş olunca 1 azalır)
+ *
+ * Sayı taşları (Matematik Kulesi) — YALNIZCA spec.numbers tanımlıysa:
+ *   rakamlı taş     {t:0..9, sp:0, n:0..9}     yalnızca normal (kilitli olabilir) taşlarda; kaya/özel/gökkuşağı taşımaz
+ *   Rakam, taş gerçekten patladığında (tahtadan silindiğinde) sayılır; kilit açılması yetmez.
+ *   4'lü/5'li eşleşmede özel taşa dönüşen rakamlı taşın rakamı patlamış sayılır (özel taş rakamsız doğar).
+ *   π Dizisi hedefi {type:'sequence', seq:[…]}: imleç s.seqPos; patlayan rakam seq[seqPos] ise ilerler.
+ *   İşleme sırası: kareler oluş sırasıyla, aynı karede konum (satır-sütun) sırasıyla — sunucuda birebir tekrarlanır.
+ * Değişmezlik: spec.numbers yoksa motor tek bir fazla rand() çağrısı yapmaz, hücre ve karelere yeni alan eklemez
+ * (kanıt: tools/fingerprint.js).
  */
 (function (root) {
   "use strict";
@@ -375,15 +384,43 @@
       ice: spec.ice && spec.ice.length === N ? spec.ice.slice() : new Array(N).fill(0),
       rand: opts.rand,
       upg: (opts.upgrades || []).slice(),
-      rainbowsMade: 0, combosMade: 0
+      rainbowsMade: 0, combosMade: 0,
+      num: spec.numbers ? { rate: spec.numbers.rate, boost: spec.numbers.boost || 0 } : null,
+      seqPos: 0, digitsPopped: 0
     };
     s.colors = s.palette.length;
     for (let t = 0; t < 10; t++) if (!s.upg[t]) s.upg[t] = 1;
     buildBoard(s);
+    if (s.num) for (let i = 0; i < N; i++) rollDigit(s, s.grid[i]);   // başlangıç tahtası: konum sırasıyla
     return s;
   }
 
   const rt = s => s.palette[Math.floor(s.rand() * s.palette.length)];
+
+  // ---------- Sayı taşları (yalnızca kule: s.num !== null) ----------
+  /** Sıradaki istenen rakam; dizi hedefi yoksa ya da tamamlandıysa -1 */
+  function wantedDigit(s) {
+    const g = s.spec.goal;
+    return g && g.type === "sequence" && s.seqPos < g.seq.length ? g.seq[s.seqPos] : -1;
+  }
+  function boardHasDigit(s, d) { for (const x of s.grid) if (x && x.n === d) return true; return false; }
+  /**
+   * Normal taşa olasılıkla rakam verir (yerinde değiştirir). Takılma önleme:
+   *   tahtada sıradaki rakam yoksa → rakamlı taş garanti o rakamdır
+   *   varsa → boost olasılıkla sıradaki rakam, aksi halde 0–9 düzgün
+   * Tüm çekilişler s.rand'dan: sunucuda tekrarlanabilir.
+   */
+  function rollDigit(s, x) {
+    if (!x || x.sp !== SP_NONE || x.t < 0) return x;
+    if (s.rand() >= s.num.rate) return x;
+    const want = wantedDigit(s);
+    if (want >= 0 && !boardHasDigit(s, want)) x.n = want;
+    else if (want >= 0 && s.rand() < s.num.boost) x.n = want;
+    else x.n = Math.floor(s.rand() * 10);
+    return x;
+  }
+  /** Yeni düşen taş. Ana seviyelerde eskisiyle birebir: tek rt() çağrısı, {t, sp} */
+  function newTile(s) { const x = { t: rt(s), sp: SP_NONE }; return s.num ? rollDigit(s, x) : x; }
 
   function buildBoard(s) {
     const g = s.grid, sp = s.spec;
@@ -614,7 +651,7 @@
    * opts: {kind, chain, fx, exclude:Set(aktive eden özel taşlar), adjacentStoneDamage, created:[{i,t,sp}]}
    */
   function blast(s, ctx, cells, opts) {
-    const g = s.grid, removed = [], unlocked = [], stonesHit = [], stonesBroken = [], iceHit = [], queued = [];
+    const g = s.grid, removed = [], unlocked = [], stonesHit = [], stonesBroken = [], iceHit = [], queued = [], popped = [];
     const iceable = new Set();
     const stoneTargets = new Set();
     for (const p of cells) { if (isStone(g[p])) stoneTargets.add(p); }
@@ -636,6 +673,7 @@
       if (x.lock) { x.lock = false; unlocked.push(p); iceable.add(p); continue; }
       if (x.sp > SP_NONE && !(opts.exclude && opts.exclude.has(p))) queued.push({ i: p, t: x.t, sp: x.sp });
       if (x.t >= 0) s.collected[x.t]++;
+      if (x.n !== undefined) popped.push(p, x.n);
       g[p] = null; removed.push(p); iceable.add(p);
     }
     for (const p of iceable) if (s.ice[p] > 0) { s.ice[p]--; iceHit.push(p); }
@@ -647,9 +685,19 @@
     for (const q of queued) ctx.chainQueue.push(q);
     const fr = { kind: opts.kind, chain: opts.chain || 1, fx: opts.fx || null, cells: [...cells],
       removed, unlocked, stonesHit, stonesBroken, iceHit, created, score: delta, bonus: opts.bonus || 0 };
+    if (s.num) fr.digits = countDigits(s, popped);
     if (ctx.record) Object.assign(fr, snapshot(s));
     ctx.frames.push(fr);
     return fr;
+  }
+
+  /** Bir karede patlayan rakamlar (popped: [konum, rakam, …]) konum sırasıyla diziye işlenir → [{i, n, ok}] */
+  function countDigits(s, popped) {
+    const list = [];
+    for (let k = 0; k < popped.length; k += 2) list.push({ i: popped[k], n: popped[k + 1], ok: false });
+    list.sort((a, b) => a.i - b.i);
+    for (const d of list) { if (d.n === wantedDigit(s)) { d.ok = true; s.seqPos++; } s.digitsPopped++; }
+    return list;
   }
 
   function addBonus(s, n) { if (n > 0) { s.moves += n; s.bonusTotal += n; } }
@@ -679,7 +727,7 @@
         const x = g[idx(r, c)];
         if (x) { g[idx(write, c)] = x; if (write !== r) g[idx(r, c)] = null; write--; }
       }
-      for (let r = write; r >= 0; r--) g[idx(r, c)] = { t: rt(s), sp: SP_NONE };
+      for (let r = write; r >= 0; r--) g[idx(r, c)] = newTile(s);
     }
     const fr = { kind: "fall" };
     if (ctx.record) Object.assign(fr, snapshot(s));
@@ -727,7 +775,7 @@
       const tiles = shuffled(s, movable.map(k => g[k]));
       movable.forEach((k, n) => { g[k] = tiles[n]; });
       if (findRuns(g).length === 0 && hasAnyMove(s)) break;
-      if (attempt > 150) movable.forEach(k => { if (g[k].sp === SP_NONE) g[k] = { t: rt(s), sp: SP_NONE }; });
+      if (attempt > 150) movable.forEach(k => { if (g[k].sp === SP_NONE) g[k] = newTile(s); });
     }
     if (!hasAnyMove(s)) {           // son çare: bir kayayı özel taşa çevir (oyun kilitlenmesin)
       const k = g.findIndex(x => isStone(x) || (x && x.lock));
@@ -782,9 +830,10 @@
   /** Bot için hamlenin ilk dalga tahmini (durumu değiştirmez, rastgelelik kullanmaz). */
   function previewMove(s, move) {
     const g = s.grid, goal = s.spec.goal || { type: "score" };
-    let cells, kind, c4 = 0, c5 = 0, bonus = 0;
+    let cells, kind, c4 = 0, c5 = 0, bonus = 0, seq = 0;
     if (move.kind === "tap") {
       const p = activationPlan(s, move, true); cells = p.cells; kind = p.kind; bonus = p.bonus;
+      if (s.num) seq = seqGain(s, cells);
     } else {
       swapIn(g, move.a, move.b);
       if (isSpecial(g[move.a]) || isSpecial(g[move.b])) {
@@ -793,6 +842,7 @@
         const runs = findRuns(g); cells = new Set(); kind = "match";
         for (const run of runs) { run.cells.forEach(k => cells.add(k)); if (run.len >= 5) c5++; else if (run.len >= 4) c4++; }
       }
+      if (s.num) seq = seqGain(s, cells);
       swapIn(g, move.a, move.b);
     }
     let n = 0, ice = 0, target = 0, stones = 0, low = 0, specialsHit = 0;
@@ -804,7 +854,19 @@
       if (goal.type === "collect" && x.t === goal.t && !x.lock) target++;
       low = Math.max(low, rowOf(p));
     }
-    return { kind, n, ice, target, stones, c4, c5, bonus, low, specialsHit };
+    return { kind, n, ice, target, stones, c4, c5, bonus, low, specialsHit, seq };
+  }
+
+  /** İlk dalganın diziyi kaç adım ilerleteceği (durumu değiştirmez; kilitli taşlar patlamaz) */
+  function seqGain(s, cells) {
+    const g = s.grid, goal = s.spec.goal;
+    if (!goal || goal.type !== "sequence") return 0;
+    let k = s.seqPos;
+    for (const p of [...cells].sort((a, b) => a - b)) {
+      const x = g[p];
+      if (x && !x.lock && x.n !== undefined && k < goal.seq.length && x.n === goal.seq[k]) k++;
+    }
+    return k - s.seqPos;
   }
 
   // ---------- Hedef ----------
@@ -813,6 +875,7 @@
     const goal = s.spec.goal || { type: "score" };
     if (goal.type === "collect") return { have: Math.min(s.collected[goal.t], goal.amount), need: goal.amount };
     if (goal.type === "ice") { const total = s.spec.iceTotal || 1; return { have: total - iceLeft(s), need: total }; }
+    if (goal.type === "sequence") return { have: Math.min(s.seqPos, goal.seq.length), need: goal.seq.length };
     return { have: Math.min(s.score, goal.value), need: goal.value };
   }
   function isWon(s) { const p = progress(s); return p.have >= p.need; }
@@ -829,7 +892,7 @@
     mulberry32, idx, rowOf, colOf, adjacent,
     isStone, isSpecial, matchable, swappable,
     createState, findRuns, hasAnyMove, legalMoves, applyMove, previewMove, abilityCells,
-    progress, isWon, isLost, starsFor, iceLeft, colorCounts
+    progress, isWon, isLost, starsFor, iceLeft, colorCounts, wantedDigit
   };
   root.PiEngine = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
@@ -998,7 +1061,30 @@
     };
   }
 
+  // ---------- Matematik Kulesi (ayrı mod; ana seviyeleri etkilemez) ----------
+  // Kat k (1–5): π'nin ilk k+2 basamağı. Tahta, engel ve palet ilgili durağın BOSS seviyesinden (7k) gelir;
+  // BOSS kuralı (kaya yağmuru) kulede yok. Hamle ve yıldız eşikleri 3. aşamada kalibre edilecek (cal).
+  const PI_DIGITS = [3, 1, 4, 1, 5, 9, 2, 6];
+  const TOWER_FLOORS = 16, TOWER_OPEN = 5;
+  const towerDigits = k => k + 2;                                   // 3, 4, 5, 6, 7 basamak
+  const towerUnlockLevel = k => k * WORLD_SIZE;                     // kat k ← durak k'nın BOSS'u
+  function towerSpec(k, cal) {
+    cal = cal || {};
+    if (k < 1 || k > TOWER_OPEN) return null;
+    const l = towerUnlockLevel(k), palette = paletteFor(l), ob = obstaclesFor(l), L = towerDigits(k);
+    return {
+      level: 0, tower: true, floor: k, world: worldOf(l), pos: 0, boss: false,
+      palette, colors: palette.length, locks: ob.locks, stones: ob.stones, stoneHp: ob.stoneHp,
+      rule: null, ice: null, iceTotal: 0,
+      numbers: { rate: 0.25, boost: 0.35 },
+      moves: cal.moves || 10 + 3 * L,                               // geçici (kalibrasyon öncesi)
+      goal: { type: "sequence", seq: PI_DIGITS.slice(0, L) },
+      stars: { m2: cal.m2 || 3, m3: cal.m3 || 6 }
+    };
+  }
+
   const api = { WORLD_SIZE, WORLD_COUNT, LEVEL_COUNT, WORLD_NAMES, CHAR_INTRO,
+    PI_DIGITS, TOWER_FLOORS, TOWER_OPEN, towerDigits, towerUnlockLevel, towerSpec,
     worldOf, posOf, isBoss, colorsForLevel, paletteFor, unlockedChars, newestChar, introWorldChar, MAX_ON_BOARD, scoreMoves, goalTypeFor, obstaclesFor, ruleFor,
     iceLayout, specFor, dailySpec, dailySeed, defaultCollectAmount, defaultIceCount,
     WEEKLY_BOARDS, WEEKLY_MOVES, weekKey, weekStart, weeklySpec };
