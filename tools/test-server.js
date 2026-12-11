@@ -163,6 +163,19 @@ const FX1 = uid(), FX2 = uid();
   ok(!(await call("GET", "/api/leaderboard")).data.top.some(x => x.name === "Ucuncu Ad"), "verisini silip yeniden katılarak da dönemiyor");
   ok((await call("POST", "/api/admin/block", { id: H, blocked: false }, null, AUTH)).data.blocked === false, "engel kaldırıldı");
   ok((await call("GET", "/api/leaderboard")).data.top.some(x => x.name === "Ucuncu Ad"), "engeli kalkınca listede");
+  // Yönetici silme (uygulama dışı silme talebi): anahtarsız kapalı, oyuncunun bütün verisi gider, engel kaydı kalır
+  const DZ = uid(), wd = play(1, 88, ONE, true);
+  await call("POST", "/api/player", { id: DZ, name: "Silinecek" });
+  await call("POST", "/api/result", { id: DZ, level: 1, seed: wd.seed, moves: wd.moves, upg: ONE });
+  await call("POST", "/api/admin/block", { id: DZ, blocked: true }, null, AUTH);
+  ok((await call("DELETE", "/api/admin/player?id=" + DZ)).status === 401, "yönetici silme anahtarsız: 401");
+  r = await call("DELETE", "/api/admin/player?id=" + DZ, null, null, AUTH);
+  ok(r.status === 200 && r.data.deleted && r.data.name === "Silinecek", "yönetici silme: oyuncu silindi");
+  ok((await call("GET", "/api/admin/players?q=Silinecek", null, null, AUTH)).data.players.length === 0, "silinen oyuncu listede yok");
+  const left2 = JSON.parse(sql(`SELECT (SELECT COUNT(*) FROM level_results WHERE player_id = '${DZ}') + (SELECT COUNT(*) FROM activity WHERE player_id = '${DZ}') + (SELECT COUNT(*) FROM name_keys WHERE player_id = '${DZ}') AS n, (SELECT COUNT(*) FROM blocked WHERE id = '${DZ}') AS b`).toString().match(/\[[\s\S]*\]/)[0])[0].results[0];
+  ok(left2.n === 0 && left2.b === 1, "sonuç, etkinlik ve ad kaydı gitti; engel kaydı kaldı");
+  ok((await call("DELETE", "/api/admin/player?id=" + DZ, null, null, AUTH)).status === 404, "olmayan oyuncu: 404");
+  await call("POST", "/api/admin/block", { id: DZ, blocked: false }, null, AUTH);
   await call("DELETE", "/api/player?id=" + H);
 
   console.log("11) Hız sınırı ve boyut sınırı");

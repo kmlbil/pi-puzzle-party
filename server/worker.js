@@ -29,6 +29,7 @@
 //   GET    /api/admin/players?q=                             (yönetici) oyuncu ara
 //   GET    /api/admin/overview                               (yönetici) aktif oyuncu, geri dönüş, bırakılan seviye
 //   POST   /api/admin/block      {id, blocked}               (yönetici) oyuncuyu listeden gizle / geri al
+//   DELETE /api/admin/player?id=                             (yönetici) oyuncunun tüm verisini sil (uygulama dışı silme talebi)
 //
 // Koruma: takma ad filtresi (namefilter.js), IP başına hız sınırı (429), istek boyutu sınırı (413).
 // Yönetici anahtarı Cloudflare'de "ADMIN_KEY" gizli değişkeninde durur; kodda/depoda yoktur.
@@ -238,22 +239,26 @@ async function postPlayer(req, env) {
   return json(req, { ok: true, me: await myRank(env.DB, b.id) });
 }
 
+/** Oyuncunun sunucudaki tüm verisi (gizlilik politikası "Verilerini silme" ile birebir). Engel kaydı bilerek kalır. */
+function deleteAllStmts(db, id) {
+  return [
+    db.prepare("DELETE FROM players WHERE id = ?").bind(id),
+    db.prepare("DELETE FROM level_results WHERE player_id = ?").bind(id),
+    db.prepare("DELETE FROM tower_results WHERE player_id = ?").bind(id),
+    db.prepare("DELETE FROM daily_scores WHERE player_id = ?").bind(id),
+    db.prepare("DELETE FROM daily_replays WHERE player_id = ?").bind(id),
+    db.prepare("DELETE FROM weekly_scores WHERE player_id = ?").bind(id),
+    db.prepare("DELETE FROM group_members WHERE player_id = ?").bind(id),
+    db.prepare("DELETE FROM badges WHERE player_id = ?").bind(id),
+    db.prepare("DELETE FROM activity WHERE player_id = ?").bind(id),
+    db.prepare("DELETE FROM name_keys WHERE player_id = ?").bind(id),
+    db.prepare("DELETE FROM transfers WHERE player_id = ?").bind(id)
+  ];                                      // engel kaydı (blocked) bilerek silinmez
+}
 async function deletePlayer(req, env, url) {
   const id = url.searchParams.get("id");
   if (!validId(id)) return bad(req, "geçersiz kimlik");
-  await env.DB.batch([
-    env.DB.prepare("DELETE FROM players WHERE id = ?").bind(id),
-    env.DB.prepare("DELETE FROM level_results WHERE player_id = ?").bind(id),
-    env.DB.prepare("DELETE FROM tower_results WHERE player_id = ?").bind(id),
-    env.DB.prepare("DELETE FROM daily_scores WHERE player_id = ?").bind(id),
-    env.DB.prepare("DELETE FROM daily_replays WHERE player_id = ?").bind(id),
-    env.DB.prepare("DELETE FROM weekly_scores WHERE player_id = ?").bind(id),
-    env.DB.prepare("DELETE FROM group_members WHERE player_id = ?").bind(id),
-    env.DB.prepare("DELETE FROM badges WHERE player_id = ?").bind(id),
-    env.DB.prepare("DELETE FROM activity WHERE player_id = ?").bind(id),
-    env.DB.prepare("DELETE FROM name_keys WHERE player_id = ?").bind(id),
-    env.DB.prepare("DELETE FROM transfers WHERE player_id = ?").bind(id)
-  ]);                                     // engel kaydı (blocked) bilerek silinmez
+  await env.DB.batch(deleteAllStmts(env.DB, id));
   return json(req, { ok: true, deleted: true });
 }
 
@@ -650,6 +655,14 @@ async function adminOverview(req, env) {
   return json(req, { ok: true, today, days, d1: ret1.results[0], d7: ret7.results[0], dropoff: drop.results,
     active7: act7.results[0].n, joined: joined.results[0].n });
 }
+async function adminDelete(req, env, url) {
+  const id = url.searchParams.get("id");
+  if (!validId(id)) return bad(req, "geçersiz kimlik");
+  const p = await env.DB.prepare("SELECT name FROM players WHERE id = ?").bind(id).first();
+  if (!p) return bad(req, "bulunamadı", 404);
+  await env.DB.batch(deleteAllStmts(env.DB, id));
+  return json(req, { ok: true, deleted: true, id, name: p.name });
+}
 async function adminBlock(req, env) {
   const b = await req.json().catch(() => null);
   if (!b || !validId(b.id)) return bad(req, "geçersiz kimlik");
@@ -734,6 +747,7 @@ export default {
         if (!adminOk(req, env)) return bad(req, "yetkisiz", 401);
         if (p === "/api/admin/players" && m === "GET") return await adminPlayers(req, env, url);
         if (p === "/api/admin/block" && m === "POST") return await adminBlock(req, env);
+        if (p === "/api/admin/player" && m === "DELETE") return await adminDelete(req, env, url);
         if (p === "/api/admin/overview" && m === "GET") return await adminOverview(req, env);
       }
       if (p === "/" || p === "/api") return json(req, { ok: true, service: "pi-puzzle-api" });

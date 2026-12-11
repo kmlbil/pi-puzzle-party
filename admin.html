@@ -126,7 +126,8 @@ async function load() {
       <td>${p.blocked ? '<span class="tag">gizlendi</span>' : p.hidden ? '<span class="tag">kendisi gizli</span>' : '<span class="tag">listede</span>'}</td>
       <td class="n">${p.max_level}</td><td class="n">${p.stars}</td><td class="n">${p.total_score.toLocaleString("tr")}</td>
       <td class="mut">${ago(p.updated)}</td>
-      <td><button class="${p.blocked ? "good" : "bad"}" data-id="${esc(p.id)}" data-b="${p.blocked ? 0 : 1}">${p.blocked ? "Geri al" : "Gizle"}</button></td>
+      <td style="white-space:nowrap"><button class="${p.blocked ? "good" : "bad"}" data-id="${esc(p.id)}" data-b="${p.blocked ? 0 : 1}">${p.blocked ? "Geri al" : "Gizle"}</button>
+        <button class="ghost" data-del="${esc(p.id)}" data-name="${esc(p.name)}" title="Tüm verisini kalıcı olarak sil (silme talebi)">Sil</button></td>
     </tr>`).join("") || '<tr><td colspan="7" class="mut">Oyuncu yok.</td></tr>';
   } catch (e) { $("listErr").textContent = e.message; if (e.status === 401) logout(); }
 }
@@ -199,7 +200,21 @@ async function login() {
 }
 function logout() { KEY = ""; sessionStorage.removeItem("pi_admin_key"); $("panel").hidden = true; $("login").hidden = false; $("key").value = ""; }
 
+// Sil: iki adımlı onay (tarayıcı diyaloğu yok). Engel kaydı sunucuda kalır; oyuncu yeniden katılırsa sıfırdan başlar.
 $("rows").addEventListener("click", async ev => {
+  const d = ev.target.closest("button[data-del]");
+  if (d) {
+    if (d.dataset.armed !== "1") {
+      d.dataset.armed = "1"; d.className = "bad"; d.textContent = "Emin misin? Tekrar dokun";
+      setTimeout(() => { if (d.isConnected && d.dataset.armed === "1") { d.dataset.armed = ""; d.className = "ghost"; d.textContent = "Sil"; } }, 4000);
+      return;
+    }
+    d.disabled = true;
+    try { const r = await call("DELETE", "/api/admin/player?id=" + encodeURIComponent(d.dataset.del)); await load();
+          $("listErr").textContent = "🗑 " + r.name + " ve tüm verisi silindi."; }
+    catch (e) { $("listErr").textContent = e.message; d.disabled = false; }
+    return;
+  }
   const b = ev.target.closest("button[data-id]"); if (!b) return;
   b.disabled = true;
   try { await call("POST", "/api/admin/block", { id: b.dataset.id, blocked: b.dataset.b === "1" }); await load(); }
